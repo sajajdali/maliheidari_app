@@ -49,7 +49,7 @@ async function submit() {
     <!-- form side -->
     <section class="form-side">
       <div class="brand-hdr">
-        <img src="/assets/heidari-diet-logo.webp" alt="لوگوی Heidari Diet" class="brand-img" />
+        <img src="/assets/heidari-diet-logo-v2.webp" alt="لوگوی Heidari Diet" class="brand-img" />
         <div class="brand-txt">
           <span class="b-fa" dir="ltr">Heidari Diet</span>
           <span class="b-sub">پنل مدیریت</span>

@@ -87,7 +87,7 @@ function callSupport() {
       <!-- top bar -->
       <div class="top-bar up" style="animation-delay: 0.05s">
         <div class="brand-row">
-          <img src="/assets/heidari-diet-logo.webp" alt="لوگوی Heidari Diet" class="brand-logo" />
+          <img src="/assets/heidari-diet-logo-v2.webp" alt="لوگوی Heidari Diet" class="brand-logo" />
           <div class="brand-txt">
             <span class="b-fa" dir="ltr">Heidari Diet</span>
             <span dir="ltr" class="b-en">Heidari Diet</span>

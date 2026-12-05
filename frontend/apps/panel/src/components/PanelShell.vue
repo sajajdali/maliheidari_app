@@ -196,7 +196,7 @@ async function logout() {
       :aria-hidden="isMobile && !navOpen ? 'true' : undefined"
     >
       <div class="brand">
-        <img src="/assets/heidari-diet-logo.webp" alt="لوگوی Heidari Diet" />
+        <img src="/assets/heidari-diet-logo-v2.webp" alt="لوگوی Heidari Diet" />
         <div class="brand-txt">
           <b dir="ltr">Heidari Diet</b>
           <span>پنل مدیریت</span>
@@ -259,7 +259,7 @@ async function logout() {
           </svg>
         </button>
         <div class="topbar-brand">
-          <img src="/assets/heidari-diet-logo.webp" alt="" />
+          <img src="/assets/heidari-diet-logo-v2.webp" alt="" />
           <div class="topbar-txt">
             <b>{{ pageTitle }}</b>
             <span dir="ltr">Heidari Diet</span>
