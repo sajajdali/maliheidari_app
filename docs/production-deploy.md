@@ -69,23 +69,31 @@ cp .deploy.env.example .deploy.env
 # put a long random value (openssl rand -hex 32) — keep it only on the server
 chmod 600 .deploy.env
 
-# Allow www (PHP-FPM) to run ONLY this deploy script as root (php-fpm-83 restart):
+# Optional (legacy): allow www to sudo deploy.sh. Preferred path is trigger+cron
+# because aaPanel PHP often disables exec/shell_exec/proc_open.
 cat >/etc/sudoers.d/maliheidari_app_deploy <<'EOF'
 www ALL=(root) NOPASSWD: /www/wwwroot2/maliheidari_app/deploy.sh
 EOF
 chmod 440 /etc/sudoers.d/maliheidari_app_deploy
 visudo -cf /etc/sudoers.d/maliheidari_app_deploy
+
+# Required: root cron consumes deploy.trigger written by deploy-webhook.php
+chmod +x /www/wwwroot2/maliheidari_app/deploy-cron.sh
+(crontab -l 2>/dev/null | grep -v maliheidari_app/deploy-cron.sh; echo '* * * * * /www/wwwroot2/maliheidari_app/deploy-cron.sh') | crontab -
+
+# API site open_basedir must include project root (Laravel + webhook):
+# open_basedir=/www/wwwroot2/maliheidari_app/:/tmp/
 ```
 
 GitHub → repo **Settings → Webhooks → Add webhook**:
 
-- Payload URL: `https://<api-domain>/deploy-webhook.php`
+- Payload URL: `https://api.maliheidari.ir/deploy-webhook.php`
 - Content type: `application/json`
 - Secret: same as `DEPLOY_WEBHOOK_SECRET` in `.deploy.env`
 - Events: **Just the push event**
 - Active: yes
 
-Push to `main` → signature check → `./deploy.sh` (ff-only pull, composer --no-dev, pnpm build, migrate --force, caches, php-fpm-83 restart).
+Push to `main` → HMAC check → `deploy.trigger` → root cron → `./deploy.sh` (ff-only pull, composer --no-dev, pnpm build, migrate --force, caches, php-fpm-83 restart).
 
 Logs: `/www/wwwroot2/maliheidari_app/deploy.log`
 

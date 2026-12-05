@@ -2,15 +2,22 @@
 /**
  * GitHub webhook → production deploy for THIS site only.
  *
+ * aaPanel PHP often disables exec/shell_exec/proc_open. This endpoint only
+ * validates the GitHub HMAC and drops a trigger file; a root cron for THIS
+ * project runs deploy.sh when the trigger exists.
+ *
  * Setup:
  * 1) On server create /www/wwwroot2/maliheidari_app/.deploy.env with:
  *      DEPLOY_WEBHOOK_SECRET=long-random-secret
- * 2) GitHub → Settings → Webhooks → Add webhook
+ * 2) Cron (root), only this project:
+ *      * * * * * /www/wwwroot2/maliheidari_app/deploy-cron.sh
+ * 3) GitHub → Settings → Webhooks → Add webhook
  *      Payload URL: https://<your-api-host>/deploy-webhook.php
  *      Content type: application/json
  *      Secret: same as DEPLOY_WEBHOOK_SECRET
  *      Events: Just the push event (branch main)
- * 3) Site document root must be backend/public (or alias this file).
+ * 4) Site document root must be backend/public (or alias this file).
+ * 5) open_basedir for the API site must include /www/wwwroot2/maliheidari_app/
  *
  * Secret stays on the server — never commit .deploy.env.
  */
@@ -81,23 +88,28 @@ if ($ref !== 'refs/heads/main') {
 }
 
 $deploy = $root . '/deploy.sh';
-$log = $root . '/deploy.log';
-if (!is_executable($deploy)) {
-    @chmod($deploy, 0755);
-}
 if (!is_file($deploy)) {
     http_response_code(500);
     echo "deploy.sh missing\n";
     exit;
 }
 
-// Run via passwordless sudo (aaPanel www cannot restart php-fpm alone).
-// Sudoers (server-only): /etc/sudoers.d/maliheidari_app_deploy
-//   www ALL=(root) NOPASSWD: /www/wwwroot2/maliheidari_app/deploy.sh
-// deploy.sh holds deploy.lock itself.
-$cmd = 'sudo -n ' . escapeshellarg($deploy)
-    . ' >> ' . escapeshellarg($log) . ' 2>&1 &';
-exec($cmd);
+// Trigger file consumed by deploy-cron.sh (root cron). No shell exec from PHP.
+$trigger = $root . '/deploy.trigger';
+$ok = @file_put_contents(
+    $trigger,
+    json_encode([
+        'queued_at' => gmdate('c'),
+        'ref' => $ref,
+        'after' => is_array($payload) ? ($payload['after'] ?? null) : null,
+    ], JSON_UNESCAPED_SLASHES) . "\n"
+);
+
+if ($ok === false) {
+    http_response_code(500);
+    echo "failed to queue deploy\n";
+    exit;
+}
 
 http_response_code(202);
 echo "deploy queued\n";
