@@ -190,7 +190,7 @@ class ClientAuthController extends Controller
             'address' => Setting::getValue('clinic.address', config('services.clinic.address')),
             'instagram' => Setting::getValue('clinic.instagram', config('services.clinic.instagram')),
             'hours' => Setting::getValue('clinic.hours', 'شنبه تا چهارشنبه ۹ تا ۲۰'),
-            'logo_url' => '/assets/heidari-diet-logo-hd.webp?v=5',
+            'logo_url' => '/assets/heidari-diet-logo-hd.webp?v=6',
             'manager_photo_url' => '/assets/ec0b5230fa33aa3af0511a1ea5aabcb8.jpg',
             'clinic_photo_url' => '/assets/2868d8d23f989ae00bfdeaca8e32cc49.jpg',
             'app_env' => config('app.env'),

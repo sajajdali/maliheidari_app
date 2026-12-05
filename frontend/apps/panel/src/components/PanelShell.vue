@@ -199,8 +199,9 @@ async function logout() {
       :aria-hidden="isMobile && !navOpen ? 'true' : undefined"
     >
       <div class="brand">
-        <img :src="logoHd" alt="M.HEIDARI — Heidari Diet" />
+        <img :src="logoHd" alt="لوگوی Heidari Diet" />
         <div class="brand-txt">
+          <b dir="ltr">Heidari Diet</b>
           <span>پنل مدیریت</span>
         </div>
         <button type="button" class="side-close" aria-label="بستن منو" @click="closeNav">
@@ -261,9 +262,10 @@ async function logout() {
           </svg>
         </button>
         <div class="topbar-brand">
-          <img :src="logoHd" alt="M.HEIDARI" />
+          <img :src="logoHd" alt="" />
           <div class="topbar-txt">
             <b>{{ pageTitle }}</b>
+            <span dir="ltr">Heidari Diet</span>
           </div>
         </div>
         <button type="button" class="topbar-out" aria-label="خروج" @click="logout">
@@ -346,11 +348,11 @@ async function logout() {
   padding: 4px 8px 18px;
 }
 .brand img {
-  width: 56px;
-  height: 56px;
-  border-radius: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
   object-fit: contain;
-  background: #1a1a1a;
+  background: #ffffff;
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.15);
 }
 .brand-txt {
@@ -628,11 +630,11 @@ async function logout() {
     gap: 10px;
   }
   .topbar-brand img {
-    width: 44px;
-    height: 44px;
-    border-radius: 10px;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
     object-fit: contain;
-    background: #1a1a1a;
+    background: #ffffff;
     box-shadow: 0 0 0 1px rgb(13 42 33 / 0.08);
   }
   .topbar-txt {

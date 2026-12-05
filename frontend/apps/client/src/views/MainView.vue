@@ -90,14 +90,11 @@ function callSupport() {
       <!-- top bar -->
       <div class="top-bar up" style="animation-delay: 0.05s">
         <div class="brand-row">
-          <!-- Full official silver HD mark (includes M.HEIDARI) — no duplicate text beside it. -->
-          <img
-            :src="logoHd"
-            alt="M.HEIDARI — Heidari Diet"
-            class="brand-logo"
-            width="72"
-            height="72"
-          />
+          <img :src="logoHd" alt="لوگوی Heidari Diet" class="brand-logo" width="38" height="38" />
+          <div class="brand-txt">
+            <span class="b-fa" dir="ltr">Heidari Diet</span>
+            <span dir="ltr" class="b-en">Heidari Diet</span>
+          </div>
         </div>
         <button type="button" class="icon-btn" aria-label="پشتیبانی" @click="callSupport">
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -321,12 +318,28 @@ function callSupport() {
   gap: 10px;
 }
 .brand-logo {
-  width: 72px;
-  height: 72px;
-  border-radius: 18px;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
   object-fit: contain;
-  background: #1a1a1a;
-  box-shadow: 0 8px 20px rgb(13 42 33 / 0.28);
+  background: #ffffff;
+  box-shadow: 0 6px 16px rgb(13 42 33 / 0.22);
+}
+.brand-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.b-fa {
+  font-size: 13px;
+  font-weight: 800;
+}
+.b-en {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  color: #8a6a32;
+  text-align: right;
 }
 .icon-btn {
   width: 44px;
