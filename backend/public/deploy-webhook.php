@@ -91,10 +91,9 @@ if (!is_file($deploy)) {
     exit;
 }
 
-// Run async so GitHub gets a fast 200; output appends to deploy.log
-$cmd = 'flock -n ' . escapeshellarg($root . '/deploy.lock')
-    . ' bash ' . escapeshellarg($deploy)
-    . ' >> ' . escapeshellarg($log) . ' 2>&1 &';
+// Run async so GitHub gets a fast 202. deploy.sh holds deploy.lock itself.
+$cmd = 'bash ' . escapeshellarg($deploy)
+    . ' >> ' . escapeshellarg($log) . ' 2>&1 &'
 exec($cmd);
 
 http_response_code(202);

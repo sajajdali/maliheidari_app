@@ -45,3 +45,4 @@ Archive.zip
 .deploy.env
 deploy.log
 deploy.lock
+.tools/

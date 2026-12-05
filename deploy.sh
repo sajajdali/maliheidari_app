@@ -48,23 +48,31 @@ log "composer install --no-dev"
 cd "$ROOT/backend"
 "$PHP" "$COMPOSER_BIN" install --no-dev --optimize-autoloader --no-interaction
 
-# Frontend: prefer pnpm; install via corepack/npm if missing (local to deploy, not global site change).
+# Frontend: prefer pnpm via corepack, else project-local install (never npm -g on shared host).
 cd "$ROOT/frontend"
-if ! command -v pnpm >/dev/null 2>&1; then
+PNPM_BIN=""
+if command -v pnpm >/dev/null 2>&1; then
+  PNPM_BIN="$(command -v pnpm)"
+elif command -v corepack >/dev/null 2>&1; then
   log "pnpm missing; enabling via corepack"
-  if command -v corepack >/dev/null 2>&1; then
-    corepack enable || true
-    corepack prepare pnpm@latest --activate || true
-  fi
+  corepack enable || true
+  corepack prepare pnpm@9.15.0 --activate || true
+  PNPM_BIN="$(command -v pnpm || true)"
 fi
-if ! command -v pnpm >/dev/null 2>&1; then
-  log "pnpm still missing; npm install -g pnpm (server tool)"
-  npm install -g pnpm --silent
+if [[ -z "$PNPM_BIN" ]]; then
+  log "pnpm missing; installing project-local under .tools/"
+  mkdir -p "$ROOT/.tools"
+  npm install --prefix "$ROOT/.tools" pnpm@9.15.0 --silent
+  PNPM_BIN="$ROOT/.tools/node_modules/.bin/pnpm"
+fi
+if [[ ! -x "$PNPM_BIN" ]]; then
+  log "ERROR: pnpm unavailable"
+  exit 1
 fi
 
 log "pnpm install + build client/panel"
-pnpm install --frozen-lockfile
-pnpm run build
+"$PNPM_BIN" install --frozen-lockfile
+"$PNPM_BIN" run build
 
 cd "$ROOT/backend"
 if [[ ! -f .env ]]; then
