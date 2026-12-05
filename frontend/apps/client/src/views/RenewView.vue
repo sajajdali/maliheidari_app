@@ -90,9 +90,8 @@ async function pay() {
         </header>
 
         <div class="card app-card">
-          <img :src="logoHd" alt="" class="app-logo" />
+          <img :src="logoHd" alt="M.HEIDARI — Heidari Diet" class="app-logo" />
           <div class="app-txt">
-            <span class="app-t" dir="ltr">Heidari Diet</span>
             <span class="app-s">دسترسی کامل به برنامهٔ غذایی و کارشناس</span>
           </div>
         </div>
@@ -185,9 +184,8 @@ async function pay() {
 .icon-btn { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; color: #0d2a21; border: 1px solid rgb(13 42 33 / 0.08); background: rgb(255 255 255 / 0.7); text-decoration: none; }
 .card { border-radius: 24px; padding: 14px; background: linear-gradient(155deg, rgb(255 255 255 / 0.88), rgb(255 255 255 / 0.62)); box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 22px 44px -26px rgb(40 34 20 / 0.3), 0 0 0 1px rgb(13 42 33 / 0.04); }
 .app-card { display: flex; align-items: center; gap: 12px; }
-.app-logo { width: 48px; height: 48px; border-radius: 14px; object-fit: cover; }
+.app-logo { width: 64px; height: 64px; border-radius: 16px; object-fit: contain; background: #1a1a1a; }
 .app-txt { display: flex; flex-direction: column; gap: 2px; }
-.app-t { font-size: 14px; font-weight: 900; }
 .app-s { font-size: 11.5px; font-weight: 700; color: #5d6a63; }
 .sec-h { margin: 6px 4px 2px; font-size: 15px; font-weight: 900; }
 .plans { display: flex; flex-direction: column; gap: 12px; }

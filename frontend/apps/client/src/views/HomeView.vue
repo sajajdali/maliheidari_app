@@ -806,10 +806,11 @@ async function doDeleteLog() {
   animation: ring 1.8s ease-out infinite;
 }
 .hdr-logo {
-  width: 44px;
-  height: 44px;
+  width: 52px;
+  height: 52px;
   border-radius: 14px;
-  object-fit: cover;
+  object-fit: contain;
+  background: #1a1a1a;
   display: block;
   box-shadow: 0 6px 16px rgb(13 42 33 / 0.2);
 }

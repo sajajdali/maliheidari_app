@@ -52,9 +52,8 @@ async function submit() {
     <!-- form side -->
     <section class="form-side">
       <div class="brand-hdr">
-        <img :src="logoHd" alt="لوگوی Heidari Diet" class="brand-img" />
+        <img :src="logoHd" alt="M.HEIDARI — Heidari Diet" class="brand-img" />
         <div class="brand-txt">
-          <span class="b-fa" dir="ltr">Heidari Diet</span>
           <span class="b-sub">پنل مدیریت</span>
         </div>
       </div>
@@ -187,7 +186,7 @@ async function submit() {
   gap: 22px;
 }
 .brand-hdr { display: flex; align-items: center; gap: 12px; }
-.brand-img { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.4); }
+.brand-img { width: 72px; height: 72px; border-radius: 16px; object-fit: contain; background: #1a1a1a; box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.4); }
 .brand-txt { display: flex; flex-direction: column; gap: 2px; }
 .b-fa { font-size: 16px; font-weight: 900; }
 .b-sub { font-size: 11.5px; font-weight: 700; color: #8a6a32; }
