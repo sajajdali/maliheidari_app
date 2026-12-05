@@ -9,6 +9,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: [
         'favicon.ico',
+        'assets/heidari-diet-logo-hd.webp',
         'assets/heidari-diet-logo-v2.webp',
         'icons/favicon-32.png',
         'icons/apple-touch-icon.png',
@@ -24,33 +25,33 @@ export default defineConfig({
         description: 'اپلیکیشن همراه تغذیه و پیگیری روزانه Heidari Diet',
         dir: 'rtl',
         lang: 'fa',
-        theme_color: '#0f4a37',
+        theme_color: '#1a1a1a',
         background_color: '#1a1a1a',
         display: 'standalone',
         orientation: 'portrait',
-        start_url: '/',
+        start_url: '/?v=3',
         scope: '/',
         icons: [
           {
-            src: '/icons/pwa-192.png?v=2',
+            src: '/icons/pwa-192.png?v=3',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: '/icons/pwa-512.png?v=2',
+            src: '/icons/pwa-512.png?v=3',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: '/icons/pwa-192-maskable.png?v=2',
+            src: '/icons/pwa-192-maskable.png?v=3',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'maskable',
           },
           {
-            src: '/icons/pwa-512-maskable.png?v=2',
+            src: '/icons/pwa-512-maskable.png?v=3',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',
@@ -61,7 +62,12 @@ export default defineConfig({
         // Offline shell: precache app shell + navigate fallback for SPA routes.
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/client\/v1/, /^\/media\//, /^\/panel\//],
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2,woff,jpg,jpeg}'],
+        // Keep hashed JS/CSS + current brand icons; avoid precaching legacy leaf filenames.
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,woff}'],
+        additionalManifestEntries: [
+          { url: 'assets/heidari-diet-logo-hd.webp', revision: 'hd-v3' },
+          { url: 'assets/heidari-diet-logo-v2.webp', revision: 'hd-v3' },
+        ],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,

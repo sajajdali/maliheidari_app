@@ -41,7 +41,7 @@ function dismissIosOnly() {
 <template>
   <section v-if="shouldOffer" class="install-card" data-testid="pwa-install-card" aria-labelledby="pwa-install-title">
     <div class="install-icon" aria-hidden="true">
-      <img src="/icons/pwa-192.png?v=2" width="44" height="44" alt="" />
+      <img src="/icons/pwa-192.png?v=3" width="44" height="44" alt="" />
     </div>
     <div class="install-body">
       <h2 id="pwa-install-title">نصب اپلیکیشن</h2>
