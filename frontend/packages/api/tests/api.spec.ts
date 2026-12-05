@@ -54,5 +54,19 @@ describe('@heidari/api client', () => {
         response: { data: { message: 'کد تایید اشتباه است.' } },
       })
     ).toBe('کد تایید اشتباه است.')
+
+    expect(extractErrorMessage({ message: 'Network Error' })).toBe(
+      'ارتباط با سرور برقرار نشد. اینترنت یا آدرس API را بررسی کنید.',
+    )
+
+    expect(
+      extractErrorMessage({
+        response: { status: 200, data: '<!DOCTYPE html><html></html>' },
+      }),
+    ).toBe('پاسخ نامعتبر از سرور دریافت شد. آدرس API را بررسی کنید.')
+
+    expect(extractErrorMessage({ response: { status: 401, data: {} } })).toBe(
+      'نام کاربری یا رمز عبور درست نیست.',
+    )
   })
 })

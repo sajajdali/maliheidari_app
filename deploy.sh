@@ -68,6 +68,11 @@ do
   fi
 done
 
+# Ensure SPA builds call the API host (relative /panel/v1 on the panel domain returns HTML).
+export VITE_PANEL_API_BASE="${VITE_PANEL_API_BASE:-https://api.maliheidari.ir/panel/v1}"
+export VITE_API_BASE="${VITE_API_BASE:-https://api.maliheidari.ir/client/v1}"
+log "frontend API bases: panel=$VITE_PANEL_API_BASE client=$VITE_API_BASE"
+
 log "pnpm install + build client/panel"
 "$PNPM_BIN" install --frozen-lockfile
 "$PNPM_BIN" run build

@@ -16,7 +16,11 @@ const checking = ref(false)
 const errorMsg = ref('')
 
 async function submit() {
-  if (!identifier.value.trim() || !password.value || checking.value) return
+  if (checking.value) return
+  if (!identifier.value.trim() || !password.value) {
+    errorMsg.value = 'نام کاربری و رمز عبور را وارد کنید.'
+    return
+  }
   checking.value = true
   errorMsg.value = ''
   try {
@@ -24,10 +28,16 @@ async function submit() {
       username: identifier.value.trim(),
       password: password.value,
     })
-    auth.setSession(data.token, data.staff || data.user)
+    const token = data?.token
+    const staff = data?.staff || data?.user
+    if (!token || !staff) {
+      errorMsg.value = 'پاسخ ورود نامعتبر بود. آدرس API یا پیکربندی پنل را بررسی کنید.'
+      return
+    }
+    auth.setSession(token, staff)
     router.replace('/dashboard')
   } catch (err) {
-    errorMsg.value = extractErrorMessage(err) || 'نام کاربری یا رمز عبور درست نیست.'
+    errorMsg.value = extractErrorMessage(err, 'نام کاربری یا رمز عبور درست نیست.')
   } finally {
     checking.value = false
   }
