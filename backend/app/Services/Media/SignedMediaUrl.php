@@ -7,12 +7,12 @@ use Illuminate\Support\Facades\URL;
 class SignedMediaUrl
 {
     /**
-     * Build a temporary signed media URL as a root-relative path.
+     * Build a temporary signed media URL.
      *
-     * Signature is computed against the absolute APP_URL (Laravel requires that),
-     * then scheme/host are stripped so browsers load `/media/...` via the Vite
-     * proxies on 5173/5174. The proxy forwards to the API host, where validation
-     * matches the absolute signature.
+     * Signature is always computed against absolute APP_URL (Laravel requires that).
+     * Local/testing return a root-relative `/media/...` path so Vite proxies on
+     * 5173/5174 can forward to the API. Production returns the absolute URL so
+     * browsers on panel/client hosts do not request `/media` from the SPA vhost.
      */
     public static function make(?string $path, int $minutes = 60): ?string
     {
@@ -29,6 +29,13 @@ class SignedMediaUrl
             ['path' => base64_encode($path)],
             absolute: true,
         );
+
+        $preferRelative = filter_var(env('MEDIA_URLS_RELATIVE', false), FILTER_VALIDATE_BOOLEAN)
+            || app()->environment('local', 'testing');
+
+        if (! $preferRelative) {
+            return $absolute;
+        }
 
         $parts = parse_url($absolute);
         $relative = $parts['path'] ?? '/media/private';

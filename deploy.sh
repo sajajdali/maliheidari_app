@@ -87,6 +87,25 @@ fi
 log "php artisan migrate --force"
 "$PHP" artisan migrate --force
 
+# Writable storage for uploads (this project only) + public/storage symlink.
+mkdir -p \
+  storage/app/public \
+  storage/app/private \
+  storage/framework/cache/data \
+  storage/framework/sessions \
+  storage/framework/views \
+  storage/framework/testing \
+  storage/logs \
+  bootstrap/cache
+chown -R www:www storage bootstrap/cache
+find storage bootstrap/cache -type d -exec chmod 775 {} \;
+find storage bootstrap/cache -type f -exec chmod 664 {} \; || true
+if [[ ! -L public/storage ]]; then
+  log "php artisan storage:link"
+  "$PHP" artisan storage:link
+fi
+chown -h www:www public/storage 2>/dev/null || true
+
 log "optimize caches"
 "$PHP" artisan config:cache
 "$PHP" artisan route:cache
