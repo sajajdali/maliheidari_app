@@ -88,6 +88,11 @@ log "optimize caches"
 "$PHP" artisan view:cache
 "$PHP" artisan event:cache || true
 
+# Release deploy.lock BEFORE php-fpm restart. Otherwise FPM workers inherit FD 9
+# and future cron deploys see "deploy already running; skip" forever.
+flock -u 9 2>/dev/null || true
+exec 9>&- || true
+
 # Restart ONLY this host's PHP 8.3-FPM (aaPanel). Never touch mysql/nginx.
 if [[ -x "$PHP_FPM_INIT" ]]; then
   log "restart php-fpm-83 (site PHP pool only)"
