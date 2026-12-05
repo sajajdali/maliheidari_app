@@ -250,44 +250,62 @@ async function rescanExisting() {
   }
 }
 
+function optionalNum(v: unknown): number | null {
+  const n = num(v)
+  return Number.isFinite(n) && String(v ?? '').trim() !== '' ? n : null
+}
+
 async function confirmAndContinue() {
   if (!scan.value) {
     toast.error('ابتدا فایل PDF یا عکس برگهٔ InBody را بارگذاری کنید.')
     return
   }
+  const clientRouteId = String(route.params.id)
   confirming.value = true
   try {
     const payload: Record<string, any> = {
       weight_kg: num(form.weight_kg),
-      smm_kg: num(form.smm_kg) || null,
-      bfm_kg: num(form.bfm_kg) || null,
-      pbf: num(form.pbf) || null,
-      bmi: num(form.bmi) || null,
-      ffm_kg: num(form.ffm_kg) || null,
-      bmr_kcal: Math.round(num(form.bmr_kcal)) || null,
-      recommended_kcal: Math.round(num(form.recommended_kcal)) || null,
-      visceral_level: Math.round(num(form.visceral_level)) || null,
-      inbody_score: Math.round(num(form.inbody_score)) || null,
-      whr: num(form.whr) || null,
-      target_weight_kg: num(form.target_weight_kg) || null,
-      height_cm: Math.round(num(form.height_cm)) || null,
-      age: Math.round(num(form.age)) || null,
+      smm_kg: optionalNum(form.smm_kg),
+      bfm_kg: optionalNum(form.bfm_kg),
+      pbf: optionalNum(form.pbf),
+      bmi: optionalNum(form.bmi),
+      ffm_kg: optionalNum(form.ffm_kg),
+      bmr_kcal: optionalNum(form.bmr_kcal) !== null ? Math.round(num(form.bmr_kcal)) : null,
+      recommended_kcal: optionalNum(form.recommended_kcal) !== null ? Math.round(num(form.recommended_kcal)) : null,
+      visceral_level: optionalNum(form.visceral_level) !== null ? Math.round(num(form.visceral_level)) : null,
+      inbody_score: optionalNum(form.inbody_score) !== null ? Math.round(num(form.inbody_score)) : null,
+      whr: optionalNum(form.whr),
+      target_weight_kg: optionalNum(form.target_weight_kg),
+      weight_control_kg: optionalNum(form.weight_control_kg),
+      fat_control_kg: optionalNum(form.fat_control_kg),
+      muscle_control_kg: optionalNum(form.muscle_control_kg),
+      height_cm: optionalNum(form.height_cm) !== null ? Math.round(num(form.height_cm)) : null,
+      age: optionalNum(form.age) !== null ? Math.round(num(form.age)) : null,
       gender: String(form.gender).toLowerCase().startsWith('m') ? 'male' : 'female',
-      tbw_l: num(form.tbw_l) || null,
-      protein_kg: num(form.protein_kg) || null,
-      minerals_kg: num(form.minerals_kg) || null,
-      obesity_degree: num(form.obesity_degree) || null,
-      smi: num(form.smi) || null,
+      tbw_l: optionalNum(form.tbw_l),
+      protein_kg: optionalNum(form.protein_kg),
+      minerals_kg: optionalNum(form.minerals_kg),
+      obesity_degree: optionalNum(form.obesity_degree),
+      smi: optionalNum(form.smi),
     }
     for (const short of ['ra', 'la', 'tr', 'rl', 'll']) {
-      payload[`seg_lean_${short}_kg`] = num(form[`seg_lean_${short}_kg`]) || null
-      payload[`seg_lean_${short}_pct`] = num(form[`seg_lean_${short}_pct`]) || null
-      payload[`seg_fat_${short}_kg`] = num(form[`seg_fat_${short}_kg`]) || null
-      payload[`seg_fat_${short}_pct`] = num(form[`seg_fat_${short}_pct`]) || null
+      payload[`seg_lean_${short}_kg`] = optionalNum(form[`seg_lean_${short}_kg`])
+      payload[`seg_lean_${short}_pct`] = optionalNum(form[`seg_lean_${short}_pct`])
+      payload[`seg_fat_${short}_kg`] = optionalNum(form[`seg_fat_${short}_kg`])
+      payload[`seg_fat_${short}_pct`] = optionalNum(form[`seg_fat_${short}_pct`])
     }
     await panelApi.post(`/inbody/${scan.value.id}/confirm`, payload)
+
+    // Toast used to fire before navigation, and push was not awaited — a failed
+    // lazy load / aborted route left the wizard on InBody with a success toast.
+    try {
+      await router.push({ name: 'client-activate', params: { id: clientRouteId } })
+    } catch {
+      window.location.assign(`/clients/${clientRouteId}/activate`)
+      return
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
     toast.ok('داده‌های InBody تأیید شد.')
-    router.push(`/clients/${clientId}/activate`)
   } catch (err) {
     toast.error(extractErrorMessage(err))
   } finally {

@@ -3,6 +3,9 @@ import { usePanelAuthStore } from './stores/auth'
 
 export const router = createRouter({
   history: createWebHistory(),
+  scrollBehavior() {
+    return { top: 0, left: 0 }
+  },
   routes: [
     { path: '/login', name: 'login', component: () => import('./views/AdminLoginView.vue'), meta: { guest: true } },
     { path: '/', redirect: '/dashboard' },
