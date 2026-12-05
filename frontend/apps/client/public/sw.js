@@ -1,6 +1,6 @@
 /* Self-destroying SW: clears legacy precaches (green-leaf era) then unregisters.
  * Kept at /sw.js so browsers still registered to the old filename pick this up
- * once Arvan/nginx revalidate the URL. Real PWA SW is sw-hd4.js. */
+ * once Arvan/nginx revalidate the URL. Real PWA SW is sw-leaf7.js. */
 self.addEventListener('install', (event) => {
   self.skipWaiting()
   event.waitUntil(Promise.resolve())

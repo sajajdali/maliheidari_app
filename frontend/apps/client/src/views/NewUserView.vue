@@ -213,7 +213,8 @@ onMounted(() => {
   width: 44px;
   height: 44px;
   border-radius: 14px;
-  object-fit: cover;
+  object-fit: contain;
+  background: #ffffff;
   box-shadow: 0 0 0 3px #ffffff, 0 8px 18px rgb(0 0 0 / 0.25);
 }
 .hero-txt {

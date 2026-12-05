@@ -450,7 +450,7 @@ async function logout() {
   width: 38px;
   height: 38px;
   border-radius: 9px;
-  object-fit: cover;
+  object-fit: contain;
   object-position: 55% 18%;
   box-shadow: 0 0 0 1.5px #e3c88a;
 }

@@ -7,12 +7,12 @@ export default defineConfig({
     vue(),
     VitePWA({
       registerType: 'autoUpdate',
-      // New filename so Arvan-cached /sw.js cannot pin clients to the green-leaf precache.
-      filename: 'sw-hd4.js',
+      // New filename so Arvan-cached /sw.js cannot pin clients to a stale precache.
+      filename: 'sw-leaf7.js',
       injectRegister: false,
       includeAssets: [
         'favicon.ico',
-        'assets/heidari-diet-logo-hd.webp',
+        'assets/heidari-diet-logo-leaf.webp',
         'icons/favicon-32.png',
         'icons/apple-touch-icon.png',
         'icons/pwa-192.png',
@@ -31,29 +31,29 @@ export default defineConfig({
         background_color: '#1a1a1a',
         display: 'standalone',
         orientation: 'portrait',
-        start_url: '/?v=6',
+        start_url: '/?v=7',
         scope: '/',
         icons: [
           {
-            src: '/icons/pwa-192.png?v=6',
+            src: '/icons/pwa-192.png?v=7',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: '/icons/pwa-512.png?v=6',
+            src: '/icons/pwa-512.png?v=7',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: '/icons/pwa-192-maskable.png?v=6',
+            src: '/icons/pwa-192-maskable.png?v=7',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'maskable',
           },
           {
-            src: '/icons/pwa-512-maskable.png?v=6',
+            src: '/icons/pwa-512-maskable.png?v=7',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',
@@ -65,7 +65,7 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/client\/v1/, /^\/media\//, /^\/panel\//],
         // Do not precache static brand webps by glob — only hashed build assets + icons.
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,woff}'],
-        globIgnores: ['**/sw.js', '**/sw-hd4.js', '**/workbox-*.js'],
+        globIgnores: ['**/sw.js', '**/sw-leaf7.js', '**/workbox-*.js'],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,
