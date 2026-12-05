@@ -6,6 +6,9 @@ import { toFaDigits } from '@heidari/ui'
 import { panelApi } from '../api'
 import { usePanelAuthStore } from '../stores/auth'
 import { usePanelToastStore } from '../stores/toast'
+import { LOGO_HD_SRC } from '../branding/logo'
+
+const logoHd = LOGO_HD_SRC
 
 const route = useRoute()
 const router = useRouter()
@@ -196,7 +199,7 @@ async function logout() {
       :aria-hidden="isMobile && !navOpen ? 'true' : undefined"
     >
       <div class="brand">
-        <img src="/assets/heidari-diet-logo-hd.webp?v=3" alt="لوگوی Heidari Diet" />
+        <img :src="logoHd" alt="لوگوی Heidari Diet" />
         <div class="brand-txt">
           <b dir="ltr">Heidari Diet</b>
           <span>پنل مدیریت</span>
@@ -259,7 +262,7 @@ async function logout() {
           </svg>
         </button>
         <div class="topbar-brand">
-          <img src="/assets/heidari-diet-logo-hd.webp?v=3" alt="" />
+          <img :src="logoHd" alt="" />
           <div class="topbar-txt">
             <b>{{ pageTitle }}</b>
             <span dir="ltr">Heidari Diet</span>

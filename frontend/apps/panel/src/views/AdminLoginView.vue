@@ -4,6 +4,9 @@ import { useRouter } from 'vue-router'
 import { extractErrorMessage } from '@heidari/api'
 import { panelApi } from '../api'
 import { usePanelAuthStore } from '../stores/auth'
+import { LOGO_HD_SRC } from '../branding/logo'
+
+const logoHd = LOGO_HD_SRC
 
 const router = useRouter()
 const auth = usePanelAuthStore()
@@ -49,7 +52,7 @@ async function submit() {
     <!-- form side -->
     <section class="form-side">
       <div class="brand-hdr">
-        <img src="/assets/heidari-diet-logo-hd.webp?v=3" alt="لوگوی Heidari Diet" class="brand-img" />
+        <img :src="logoHd" alt="لوگوی Heidari Diet" class="brand-img" />
         <div class="brand-txt">
           <span class="b-fa" dir="ltr">Heidari Diet</span>
           <span class="b-sub">پنل مدیریت</span>

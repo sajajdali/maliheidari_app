@@ -18,6 +18,9 @@ import { ClientAvatar } from '@heidari/ui'
 import LogChooseSheet from '../components/LogChooseSheet.vue'
 import LogDayGatePanel from '../components/LogDayGatePanel.vue'
 import { evaluateLogDay } from '../utils/programDay'
+import { LOGO_HD_SRC } from '../branding/logo'
+
+const logoHd = LOGO_HD_SRC
 
 const DISMISSED_NOTICES_KEY = 'heidari.client.dismissedHomeNotices'
 
@@ -405,7 +408,7 @@ async function doDeleteLog() {
             <span v-if="(home?.unread_inbox || 0) > 0" aria-hidden="true" class="bell-dot" />
           </router-link>
           <router-link to="/blog" aria-label="مقاله‌ها و آموزش">
-            <img src="/assets/heidari-diet-logo-hd.webp?v=3" alt="لوگوی Heidari Diet" class="hdr-logo" />
+            <img :src="logoHd" alt="لوگوی Heidari Diet" class="hdr-logo" />
           </router-link>
         </div>
       </header>

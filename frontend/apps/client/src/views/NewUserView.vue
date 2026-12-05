@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { useClientAuthStore } from '../stores/auth'
+import { LOGO_HD_SRC } from '../branding/logo'
+
+const logoHd = LOGO_HD_SRC
 
 const auth = useClientAuthStore()
 
@@ -41,7 +44,7 @@ onMounted(() => {
         <div class="up hero">
           <div class="avatar-wrap">
             <img src="/assets/ec0b5230fa33aa3af0511a1ea5aabcb8.jpg" alt="مدیر Heidari Diet" class="doc-photo" />
-            <img src="/assets/heidari-diet-logo-hd.webp?v=3" alt="" class="logo-badge" />
+            <img :src="logoHd" alt="" class="logo-badge" />
           </div>
           <div class="hero-txt">
             <h1>به Heidari Diet خوش آمدی</h1>

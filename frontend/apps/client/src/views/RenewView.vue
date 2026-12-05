@@ -5,6 +5,9 @@ import { addDaysIso, formatJalaliShort, formatNumber, toFaDigits } from '@heidar
 import { clientApi } from '../api'
 import { useClientAuthStore } from '../stores/auth'
 import { useClientToastStore } from '../stores/toast'
+import { LOGO_HD_SRC } from '../branding/logo'
+
+const logoHd = LOGO_HD_SRC
 
 const auth = useClientAuthStore()
 const toast = useClientToastStore()
@@ -87,7 +90,7 @@ async function pay() {
         </header>
 
         <div class="card app-card">
-          <img src="/assets/heidari-diet-logo-hd.webp?v=3" alt="" class="app-logo" />
+          <img :src="logoHd" alt="" class="app-logo" />
           <div class="app-txt">
             <span class="app-t" dir="ltr">Heidari Diet</span>
             <span class="app-s">دسترسی کامل به برنامهٔ غذایی و کارشناس</span>

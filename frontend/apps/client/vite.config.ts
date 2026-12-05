@@ -7,10 +7,12 @@ export default defineConfig({
     vue(),
     VitePWA({
       registerType: 'autoUpdate',
+      // New filename so Arvan-cached /sw.js cannot pin clients to the green-leaf precache.
+      filename: 'sw-hd4.js',
+      injectRegister: false,
       includeAssets: [
         'favicon.ico',
         'assets/heidari-diet-logo-hd.webp',
-        'assets/heidari-diet-logo-v2.webp',
         'icons/favicon-32.png',
         'icons/apple-touch-icon.png',
         'icons/pwa-192.png',
@@ -29,29 +31,29 @@ export default defineConfig({
         background_color: '#1a1a1a',
         display: 'standalone',
         orientation: 'portrait',
-        start_url: '/?v=3',
+        start_url: '/?v=4',
         scope: '/',
         icons: [
           {
-            src: '/icons/pwa-192.png?v=3',
+            src: '/icons/pwa-192.png?v=4',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: '/icons/pwa-512.png?v=3',
+            src: '/icons/pwa-512.png?v=4',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: '/icons/pwa-192-maskable.png?v=3',
+            src: '/icons/pwa-192-maskable.png?v=4',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'maskable',
           },
           {
-            src: '/icons/pwa-512-maskable.png?v=3',
+            src: '/icons/pwa-512-maskable.png?v=4',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',
@@ -59,15 +61,11 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Offline shell: precache app shell + navigate fallback for SPA routes.
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/client\/v1/, /^\/media\//, /^\/panel\//],
-        // Keep hashed JS/CSS + current brand icons; avoid precaching legacy leaf filenames.
+        // Do not precache static brand webps by glob — only hashed build assets + icons.
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,woff}'],
-        additionalManifestEntries: [
-          { url: 'assets/heidari-diet-logo-hd.webp', revision: 'hd-v3' },
-          { url: 'assets/heidari-diet-logo-v2.webp', revision: 'hd-v3' },
-        ],
+        globIgnores: ['**/sw.js', '**/sw-hd4.js', '**/workbox-*.js'],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,
@@ -82,7 +80,6 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     proxy: {
-      // Relative /client/v1 from phone → Vite (LAN) → Laravel on this Mac
       '/client/v1': {
         target: process.env.VITE_API_TARGET || 'http://127.0.0.1:8091',
         changeOrigin: true,

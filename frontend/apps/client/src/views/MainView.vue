@@ -4,8 +4,11 @@ import { useRouter } from 'vue-router'
 import { extractErrorMessage } from '@heidari/api'
 import { normalizeMobile, toEnDigits, toFaDigits } from '@heidari/ui'
 import { clientApi } from '../api'
+import { LOGO_HD_SRC } from '../branding/logo'
 import { useClientAuthStore } from '../stores/auth'
 import { useClientToastStore } from '../stores/toast'
+
+const logoHd = LOGO_HD_SRC
 
 const router = useRouter()
 const auth = useClientAuthStore()
@@ -87,7 +90,7 @@ function callSupport() {
       <!-- top bar -->
       <div class="top-bar up" style="animation-delay: 0.05s">
         <div class="brand-row">
-          <img src="/assets/heidari-diet-logo-hd.webp?v=3" alt="لوگوی Heidari Diet" class="brand-logo" />
+          <img :src="logoHd" alt="لوگوی Heidari Diet" class="brand-logo" width="48" height="48" />
           <div class="brand-txt">
             <span class="b-fa" dir="ltr">Heidari Diet</span>
             <span dir="ltr" class="b-en">Heidari Diet</span>
