@@ -165,8 +165,16 @@ class PanelSettingsController extends Controller
         }
 
         $tpl = ! empty($data['template_id'])
-            ? SmsTemplate::findOrFail($data['template_id'])
-            : SmsTemplate::where('provider_name', 'login-otp')->firstOrFail();
+            ? SmsTemplate::find($data['template_id'])
+            : SmsTemplate::where('provider_name', 'login-otp')->first();
+
+        if (! $tpl) {
+            return response()->json([
+                'message' => ! empty($data['template_id'])
+                    ? 'الگوی پیامک انتخاب‌شده پیدا نشد.'
+                    : 'الگوی پیامک «login-otp» در سیستم ثبت نشده است. از تنظیمات → الگوهای پیامک آن را اضافه یا اصلاح کنید.',
+            ], 404);
+        }
 
         $log = $sms->sendTemplate(
             mobile: $normalized,
