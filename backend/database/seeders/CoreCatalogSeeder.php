@@ -34,6 +34,8 @@ class CoreCatalogSeeder extends Seeder
         $defaults = [
             'clinic.name' => 'Heidari Diet',
             'clinic.phone' => '021-88776655',
+            'clinic.phone_mobile' => '09120000001',
+            'clinic.whatsapp' => '09120000001',
             'clinic.address' => 'تهران، سعادت‌آباد، بلوار فرهنگ، ساختمان پزشکان حیدری، طبقه ۳',
             'clinic.instagram' => '@heidari.clinic',
             'clinic.hours' => 'شنبه تا چهارشنبه ۹ تا ۲۰ — پنج‌شنبه ۹ تا ۱۴',

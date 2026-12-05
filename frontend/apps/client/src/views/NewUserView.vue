@@ -1,19 +1,19 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import ContactPhonesSheet from '../components/ContactPhonesSheet.vue'
 import { useClientAuthStore } from '../stores/auth'
 import { LOGO_HD_SRC } from '../branding/logo'
 
 const logoHd = LOGO_HD_SRC
 
 const auth = useClientAuthStore()
+const contactOpen = ref(false)
 
 const displayMobile = computed(() => {
   const m = auth.pendingMobile || ''
   if (m.length === 11) return `${m.slice(0, 4)} ••• ${m.slice(7)}`
   return m || '0912 ••• 0000'
 })
-
-const clinicPhone = computed(() => auth.clinic?.phone || '02188880000')
 
 onMounted(() => {
   auth.fetchClinicInfo()
@@ -80,18 +80,19 @@ onMounted(() => {
         </ol>
 
         <div class="up foot" style="animation-delay: 0.3s">
-          <a :href="`tel:${clinicPhone}`" class="btn-primary">
+          <button type="button" class="btn-primary" data-testid="appointment-contact-btn" @click="contactOpen = true">
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />
             </svg>
             تماس و رزرو نوبت
-          </a>
+          </button>
           <router-link to="/" class="btn-sec">ورود با شمارهٔ دیگر</router-link>
           <p v-if="auth.clinic?.address" class="clinic-meta">
             {{ auth.clinic.address }}<template v-if="auth.clinic.hours"> · {{ auth.clinic.hours }}</template>
           </p>
         </div>
       </div>
+      <ContactPhonesSheet :open="contactOpen" type="appointment" source="new_user" @close="contactOpen = false" />
     </div>
   </div>
 </template>
@@ -307,11 +308,13 @@ onMounted(() => {
 .btn-primary {
   width: 100%;
   height: 56px;
+  border: 0;
   border-radius: 18px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
+  cursor: pointer;
   font: 800 15px/1 Vazirmatn, sans-serif;
   color: #ffffff;
   background: linear-gradient(180deg, #1b6e52 0%, #0f4a37 100%);

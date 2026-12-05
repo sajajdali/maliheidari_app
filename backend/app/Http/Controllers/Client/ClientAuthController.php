@@ -184,9 +184,14 @@ class ClientAuthController extends Controller
 
     private function clinicInfoPayload(): array
     {
+        $phones = \App\Support\ClinicPhones::list();
+
         return [
             'name' => Setting::getValue('clinic.name', config('services.clinic.name')),
             'phone' => Setting::getValue('clinic.phone', config('services.clinic.phone')),
+            'phone_mobile' => Setting::getValue('clinic.phone_mobile', ''),
+            'whatsapp' => Setting::getValue('clinic.whatsapp', ''),
+            'phones' => $phones,
             'address' => Setting::getValue('clinic.address', config('services.clinic.address')),
             'instagram' => Setting::getValue('clinic.instagram', config('services.clinic.instagram')),
             'hours' => Setting::getValue('clinic.hours', 'شنبه تا چهارشنبه ۹ تا ۲۰'),

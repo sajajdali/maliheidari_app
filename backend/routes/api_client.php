@@ -4,6 +4,7 @@ use App\Http\Controllers\Client\ClientArticleController;
 use App\Http\Controllers\Client\ClientAuthController;
 use App\Http\Controllers\Client\ClientBillingController;
 use App\Http\Controllers\Client\ClientChatController;
+use App\Http\Controllers\Client\ClientContactRequestController;
 use App\Http\Controllers\Client\ClientFoodLogController;
 use App\Http\Controllers\Client\ClientHomeController;
 use App\Http\Controllers\Client\ClientInboxController;
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\Route;
 Route::post('/auth/request-otp', [ClientAuthController::class, 'requestOtp']);
 Route::post('/auth/verify-otp', [ClientAuthController::class, 'verifyOtp']);
 Route::get('/clinic/info', [ClientAuthController::class, 'clinicInfo']);
+Route::post('/contact-requests', [ClientContactRequestController::class, 'store']);
 Route::match(['get', 'post'], '/payments/callback/{gateway}', [ClientBillingController::class, 'callback']);
 
 // Authenticated client endpoints (accessible even if subscription is expired so client can renew or logout)

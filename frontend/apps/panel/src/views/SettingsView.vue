@@ -40,6 +40,8 @@ const sms = reactive({
 const clinic = reactive({
   name: 'Heidari Diet',
   phone: '',
+  phone_mobile: '',
+  whatsapp: '',
   address: '',
   instagram: '',
   hours: '',
@@ -218,7 +220,15 @@ async function saveTab() {
         daily_cap: sms.daily_cap,
       })
     } else if (tab.value === 'app') {
-      await panelApi.patch('/settings/clinic', { ...clinic })
+      await panelApi.patch('/settings/clinic', {
+        name: clinic.name,
+        phone: clinic.phone,
+        phone_mobile: clinic.phone_mobile,
+        whatsapp: clinic.whatsapp,
+        address: clinic.address,
+        instagram: clinic.instagram,
+        hours: clinic.hours,
+      })
     } else if (tab.value === 'meals') {
       for (const m of mealTypes.value) {
         await saveMealRow(m)
@@ -414,10 +424,13 @@ async function saveTab() {
             <h3>مشخصات کلینیک و اپ مراجع</h3>
             <div class="g2">
               <label class="fld">نام کلینیک<input v-model="clinic.name" class="inp" /></label>
-              <label class="fld">شمارهٔ پشتیبانی<input v-model="clinic.phone" class="inp" dir="ltr" /></label>
+              <label class="fld">شمارهٔ پشتیبانی (ثابت)<input v-model="clinic.phone" class="inp" dir="ltr" placeholder="021-…" /></label>
+              <label class="fld">موبایل پذیرش<input v-model="clinic.phone_mobile" class="inp" dir="ltr" placeholder="0912…" /></label>
+              <label class="fld">واتساپ<input v-model="clinic.whatsapp" class="inp" dir="ltr" placeholder="0912…" /></label>
               <label class="fld">آدرس<input v-model="clinic.address" class="inp" /></label>
               <label class="fld">ساعات پاسخ‌گویی<input v-model="clinic.hours" class="inp" /></label>
             </div>
+            <span class="sub" style="font-size: 11.5px">این شماره‌ها در مودال «تماس با پشتیبانی / رزرو نوبت» اپ مراجع نمایش داده می‌شوند.</span>
           </div>
         </template>
 

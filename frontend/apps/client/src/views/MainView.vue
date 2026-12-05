@@ -5,6 +5,7 @@ import { extractErrorMessage } from '@heidari/api'
 import { normalizeMobile, toEnDigits, toFaDigits } from '@heidari/ui'
 import { clientApi } from '../api'
 import { LOGO_HD_SRC } from '../branding/logo'
+import ContactPhonesSheet from '../components/ContactPhonesSheet.vue'
 import { useClientAuthStore } from '../stores/auth'
 import { useClientToastStore } from '../stores/toast'
 
@@ -17,6 +18,7 @@ const toast = useClientToastStore()
 const phone = ref('')
 const sending = ref(false)
 const displayKcal = ref(0)
+const supportOpen = ref(false)
 let timer: number | undefined
 
 const kcalFa = computed(() => toFaDigits(displayKcal.value))
@@ -69,12 +71,7 @@ async function submitPhone() {
 }
 
 function callSupport() {
-  const tel = auth.clinic?.phone
-  if (tel) {
-    window.location.href = `tel:${tel}`
-  } else {
-    toast.info('پشتیبانی Heidari Diet آماده پاسخ‌گویی است.')
-  }
+  supportOpen.value = true
 }
 </script>
 
@@ -96,7 +93,7 @@ function callSupport() {
             <span dir="ltr" class="b-en">Heidari Diet</span>
           </div>
         </div>
-        <button type="button" class="icon-btn" aria-label="پشتیبانی" @click="callSupport">
+        <button type="button" class="icon-btn" aria-label="تماس با پشتیبانی" data-testid="support-contact-btn" @click="callSupport">
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M4 13v-1a8 8 0 0 1 16 0v1" />
             <rect x="3" y="13" width="4" height="6" rx="1.5" />
@@ -105,6 +102,8 @@ function callSupport() {
           </svg>
         </button>
       </div>
+
+      <ContactPhonesSheet :open="supportOpen" type="support" source="main" @close="supportOpen = false" />
 
       <!-- dial showcase -->
       <div class="dial-block">

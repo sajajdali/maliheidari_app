@@ -6,6 +6,7 @@ use App\Http\Controllers\Panel\PanelAutoRuleController;
 use App\Http\Controllers\Panel\PanelBroadcastController;
 use App\Http\Controllers\Panel\PanelChatController;
 use App\Http\Controllers\Panel\PanelClientController;
+use App\Http\Controllers\Panel\PanelContactRequestController;
 use App\Http\Controllers\Panel\PanelDashboardController;
 use App\Http\Controllers\Panel\PanelDietTemplateController;
 use App\Http\Controllers\Panel\PanelFoodLogController;
@@ -92,6 +93,11 @@ Route::middleware(['auth:staff'])->group(function () {
         ->middleware('staff.perm:clients.view,clients.view.own');
 
     // Chat
+    Route::get('/contact-requests', [PanelContactRequestController::class, 'index'])
+        ->middleware('staff.perm:clients.view,clients.view.own');
+    Route::patch('/contact-requests/{contactRequest}', [PanelContactRequestController::class, 'update'])
+        ->middleware('staff.perm:clients.view,clients.view.own');
+
     Route::get('/chat/conversations', [PanelChatController::class, 'index'])
         ->middleware('staff.perm:chat.reply,chat.reply.own');
     Route::get('/chat/conversations/{conversation}', [PanelChatController::class, 'show'])

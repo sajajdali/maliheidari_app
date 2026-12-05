@@ -1,6 +1,18 @@
+export interface ClinicPhone {
+  id: string
+  label: string
+  number: string
+  kind: string
+  tel: string
+  wa?: string | null
+}
+
 export interface ClinicInfo {
   name: string
   phone: string
+  phone_mobile?: string
+  whatsapp?: string
+  phones?: ClinicPhone[]
   address: string
   instagram: string
   hours: string

@@ -17,12 +17,14 @@ const toast = usePanelToastStore()
 
 const activeClientsCount = ref<number | null>(null)
 const unreadChatsCount = ref<number | null>(null)
+const contactRequestsNew = ref<number | null>(null)
 const navOpen = ref(false)
 const isMobile = ref(false)
 
 const ICONS = {
   dash: 'M4 13h7V4H4zM13 20h7v-9h-7zM13 4v5h7V4zM4 20h7v-5H4z',
   add: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M19 8v6M16 11h6',
+  phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',
   users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6',
   meal: 'M4 3v8a3 3 0 0 0 6 0V3M7 3v18M17 3c-2 2-3 5-3 8h4V3zM18 11v10',
   clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
@@ -62,6 +64,14 @@ const navItems = computed(() => {
       badge: unreadChatsCount.value && unreadChatsCount.value > 0 ? toFaDigits(unreadChatsCount.value) : '',
       perm: ['chat.reply', 'chat.reply.own'],
       match: (p: string) => p.startsWith('/chat'),
+    },
+    {
+      to: '/contact-requests',
+      label: 'درخواست‌های تماس',
+      icon: ICONS.phone,
+      badge: contactRequestsNew.value && contactRequestsNew.value > 0 ? toFaDigits(contactRequestsNew.value) : '',
+      perm: ['clients.view', 'clients.view.own'],
+      match: (p: string) => p.startsWith('/contact-requests'),
     },
     { to: '/auto-rules', label: 'پیام‌های خودکار', icon: ICONS.auto, badge: '', perm: 'auto_rules.manage', match: (p: string) => p.startsWith('/auto-rules') },
     { to: '/diets', label: 'الگوهای رژیم', icon: ICONS.diet, badge: '', perm: ['diets.manage', 'programs.manage', 'programs.manage.own'], match: (p: string) => p.startsWith('/diets') },
@@ -123,6 +133,12 @@ async function loadCounts() {
     unreadChatsCount.value = data.counts?.unread_chats ?? data.kpis?.unread_chats ?? null
   } catch {
     // Non-dashboard roles skip badge counts silently
+  }
+  try {
+    const { data } = await panelApi.get('/contact-requests', { params: { status: 'new' } })
+    contactRequestsNew.value = data.counts?.new ?? (data.requests || []).length
+  } catch {
+    contactRequestsNew.value = null
   }
 }
 

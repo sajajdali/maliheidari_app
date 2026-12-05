@@ -19,6 +19,7 @@ export const router = createRouter({
     { path: '/logging', name: 'logging', component: () => import('./views/LoggingMonitorView.vue') },
     { path: '/expired', name: 'expired', component: () => import('./views/ExpiredClientsView.vue') },
     { path: '/chat', name: 'chat', component: () => import('./views/ChatCenterView.vue') },
+    { path: '/contact-requests', name: 'contact-requests', component: () => import('./views/ContactRequestsView.vue') },
     { path: '/auto-rules', name: 'auto-rules', component: () => import('./views/AutoRulesView.vue') },
     { path: '/auto-rules/new', name: 'auto-rule-new', component: () => import('./views/AutoRuleEditView.vue') },
     { path: '/auto-rules/:id', name: 'auto-rule-edit', component: () => import('./views/AutoRuleEditView.vue') },
