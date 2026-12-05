@@ -91,8 +91,11 @@ if (!is_file($deploy)) {
     exit;
 }
 
-// Run async so GitHub gets a fast 202. deploy.sh holds deploy.lock itself.
-$cmd = 'bash ' . escapeshellarg($deploy)
+// Run via passwordless sudo (aaPanel www cannot restart php-fpm alone).
+// Sudoers (server-only): /etc/sudoers.d/maliheidari_app_deploy
+//   www ALL=(root) NOPASSWD: /www/wwwroot2/maliheidari_app/deploy.sh
+// deploy.sh holds deploy.lock itself.
+$cmd = 'sudo -n ' . escapeshellarg($deploy)
     . ' >> ' . escapeshellarg($log) . ' 2>&1 &'
 exec($cmd);
 

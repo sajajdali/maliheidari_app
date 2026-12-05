@@ -68,6 +68,13 @@ cd /www/wwwroot2/maliheidari_app
 cp .deploy.env.example .deploy.env
 # put a long random value (openssl rand -hex 32) — keep it only on the server
 chmod 600 .deploy.env
+
+# Allow www (PHP-FPM) to run ONLY this deploy script as root (php-fpm-83 restart):
+cat >/etc/sudoers.d/maliheidari_app_deploy <<'EOF'
+www ALL=(root) NOPASSWD: /www/wwwroot2/maliheidari_app/deploy.sh
+EOF
+chmod 440 /etc/sudoers.d/maliheidari_app_deploy
+visudo -cf /etc/sudoers.d/maliheidari_app_deploy
 ```
 
 GitHub → repo **Settings → Webhooks → Add webhook**:
