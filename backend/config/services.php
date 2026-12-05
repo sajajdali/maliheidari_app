@@ -35,6 +35,8 @@ return [
         'endpoint' => env('SHSMS_ENDPOINT', 'https://shsms.ir/api/v1/sendms'),
         'api_key' => env('SHSMS_API_TOKEN', env('SHSMS_TOKEN', env('SMS_API_KEY'))),
         'text_template' => env('SHSMS_TEXT_TEMPLATE', 'generic-text'),
+        // SHSMS pattern name for client login OTP; overridable in panel settings (sms.otp_template).
+        'otp_template' => env('SHSMS_OTP_TEMPLATE', 'app-otp'),
         'sandbox' => (bool) env('SMS_SEND_SANDBOX', true),
         'unit_cost_toman' => (int) env('SMS_UNIT_COST_TOMAN', 120),
     ],

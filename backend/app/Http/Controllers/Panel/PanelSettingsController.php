@@ -46,6 +46,7 @@ class PanelSettingsController extends Controller
                 'provider' => Setting::getValue('sms.provider', config('services.sms.driver', 'shsms')),
                 'endpoint' => Setting::getValue('sms.endpoint', config('services.sms.endpoint', 'https://shsms.ir/api/v1/sendms')),
                 'text_template' => Setting::getValue('sms.text_template', config('services.sms.text_template', 'generic-text')),
+                'otp_template' => Setting::getValue('sms.otp_template', config('services.sms.otp_template', 'app-otp')),
                 'sandbox' => $sandbox,
                 'unit_cost_toman' => (int) Setting::getValue('sms.unit_cost_toman', config('services.sms.unit_cost_toman', 120)),
                 'has_api_key' => $hasSmsKey,
@@ -101,6 +102,12 @@ class PanelSettingsController extends Controller
             if ($group === 'ai' && $key === 'socks_port') {
                 $port = is_numeric($val) ? (int) $val : 0;
                 Setting::setValue('ai.socks_port', $port > 0 ? $port : null, false, $staff->id);
+
+                continue;
+            }
+            if ($group === 'sms' && $key === 'otp_template') {
+                $name = trim(ShsmsClient::stripBidiIsolates(is_string($val) ? $val : ''));
+                Setting::setValue('sms.otp_template', $name !== '' ? $name : 'app-otp', false, $staff->id);
 
                 continue;
             }
@@ -167,15 +174,16 @@ class PanelSettingsController extends Controller
             ], 422);
         }
 
+        $otpTemplateName = $sms->otpTemplateName();
         $tpl = ! empty($data['template_id'])
             ? SmsTemplate::find($data['template_id'])
-            : SmsTemplate::where('provider_name', 'login-otp')->first();
+            : SmsTemplate::where('provider_name', $otpTemplateName)->first();
 
         if (! $tpl) {
             return response()->json([
                 'message' => ! empty($data['template_id'])
                     ? 'الگوی پیامک انتخاب‌شده پیدا نشد.'
-                    : 'الگوی پیامک «login-otp» در سیستم ثبت نشده است. از تنظیمات → الگوهای پیامک آن را اضافه یا اصلاح کنید.',
+                    : 'الگوی OTP ورود «'.$otpTemplateName.'» در سیستم ثبت نشده است. نام الگو را در تنظیمات پیامک یا فهرست الگوها بررسی کنید.',
             ], 404);
         }
 

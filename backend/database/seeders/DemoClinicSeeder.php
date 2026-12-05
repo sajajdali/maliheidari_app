@@ -358,12 +358,12 @@ class DemoClinicSeeder extends Seeder
         }
 
         $tplActivated = SmsTemplate::where('provider_name', 'program-activated')->first();
-        $tplOtp = SmsTemplate::where('provider_name', 'login-otp')->first();
+        $tplOtp = SmsTemplate::where('provider_name', 'app-otp')->first();
         $tplRenew = SmsTemplate::where('provider_name', 'renew-reminder')->first();
 
         $seedSms = [
             [$sara->id, $sara->mobile, $tplActivated?->id, 'program-activated', ['سارا', '60'], 1, 120, now()->subDays(17)],
-            [$sara->id, $sara->mobile, $tplOtp?->id, 'login-otp', ['4821'], 1, 120, now()->subDays(1)],
+            [$sara->id, $sara->mobile, $tplOtp?->id, 'app-otp', ['4821'], 1, 120, now()->subDays(1)],
             [$reza->id, $reza->mobile, $tplActivated?->id, 'program-activated', ['رضا', '30'], 1, 120, now()->subDays(26)],
             [$reza->id, $reza->mobile, $tplRenew?->id, 'renew-reminder', ['رضا', '3'], 1, 120, now()->subHours(5)],
             [$maryam->id, $maryam->mobile, $tplActivated?->id, 'program-activated', ['مریم', '30'], 1, 120, now()->subDays(10)],

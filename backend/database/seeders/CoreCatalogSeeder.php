@@ -51,6 +51,7 @@ class CoreCatalogSeeder extends Seeder
             'sms.provider' => 'shsms',
             'sms.endpoint' => 'https://shsms.ir/api/v1/sendms',
             'sms.text_template' => 'generic-text',
+            'sms.otp_template' => 'app-otp',
             'sms.sandbox' => true,
             'sms.unit_cost_toman' => 120,
             'sms.daily_cap' => 3,
@@ -241,9 +242,14 @@ class CoreCatalogSeeder extends Seeder
 
     private function seedSmsTemplatesAndAutoRules(): void
     {
+        // SHSMS pattern name for login OTP is `app-otp` (panel-defined). Migrate any mistaken `login-otp` row.
+        if (! SmsTemplate::where('provider_name', 'app-otp')->exists()) {
+            SmsTemplate::where('provider_name', 'login-otp')->update(['provider_name' => 'app-otp']);
+        }
+
         // SHSMS approved templates strictly using positional %param1%, %param2% placeholders per shsms-setup-guide.md
         $templates = [
-            ['login-otp', 'کد ورود مراجع', [['token' => 'param1', 'var' => 'code']], 'کد تایید Heidari Diet: %param1%', true],
+            ['app-otp', 'کد ورود مراجع', [['token' => 'param1', 'var' => 'code']], 'کد تایید Heidari Diet: %param1%', true],
             ['program-activated', 'فعال‌سازی دوره جدید', [['token' => 'param1', 'var' => 'name'], ['token' => 'param2', 'var' => 'days']], '%param1% عزیز، دوره %param2% روزه Heidari Diet برای شما فعال شد.', true],
             ['missed-meal-reminder', 'یادآوری وعده ثبت‌نشده', [['token' => 'param1', 'var' => 'name'], ['token' => 'param2', 'var' => 'meal']], '%param1% عزیز، ثبت وعده %param2% امروز را فراموش نکنید.', false],
             ['meal-time-now', 'یادآوری زمان وعده', [['token' => 'param1', 'var' => 'name'], ['token' => 'param2', 'var' => 'meal']], '%param1% عزیز، زمان وعده %param2% رسیده است.', false],
