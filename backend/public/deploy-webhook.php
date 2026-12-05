@@ -96,7 +96,7 @@ if (!is_file($deploy)) {
 //   www ALL=(root) NOPASSWD: /www/wwwroot2/maliheidari_app/deploy.sh
 // deploy.sh holds deploy.lock itself.
 $cmd = 'sudo -n ' . escapeshellarg($deploy)
-    . ' >> ' . escapeshellarg($log) . ' 2>&1 &'
+    . ' >> ' . escapeshellarg($log) . ' 2>&1 &';
 exec($cmd);
 
 http_response_code(202);
