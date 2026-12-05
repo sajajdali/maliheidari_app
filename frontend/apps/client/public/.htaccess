@@ -3,6 +3,8 @@
   RewriteBase /
   # Do not SPA-fallback API paths if they ever hit this vhost.
   RewriteRule ^client/v1(?:/|$) - [L]
+  # Missing brand/static files must 404 (never return index.html as a fake image).
+  RewriteRule ^(assets|icons|fonts)/ - [L]
   RewriteRule ^index\.html$ - [L]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
