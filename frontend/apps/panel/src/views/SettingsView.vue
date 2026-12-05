@@ -31,6 +31,7 @@ const sms = reactive({
   endpoint: '',
   api_key: '',
   has_api_key: false,
+  otp_template: 'app-otp',
   sandbox: true,
   window_from: '08:00',
   window_to: '22:00',
@@ -214,6 +215,7 @@ async function saveTab() {
         provider: sms.provider,
         endpoint: sms.endpoint,
         api_key: sms.api_key || undefined,
+        otp_template: (sms.otp_template || '').trim() || 'app-otp',
         sandbox: sms.sandbox,
         window_from: sms.window_from,
         window_to: sms.window_to,
@@ -331,6 +333,20 @@ async function saveTab() {
               <label class="fld">سرویس‌دهنده<select v-model="sms.provider" class="sel"><option value="shsms">SHSMS</option><option value="stub">آزمایشی</option></select></label>
               <label class="fld">آدرس وب‌سرویس<input v-model="sms.endpoint" class="inp" dir="ltr" /></label>
               <label class="fld">کلید API<input v-model="sms.api_key" type="password" class="inp" dir="ltr" placeholder="برای تغییر وارد کنید…" /></label>
+              <label class="fld">
+                نام الگوی OTP ورود (SHSMS)
+                <input
+                  v-model="sms.otp_template"
+                  class="inp"
+                  dir="ltr"
+                  list="otp-template-keys"
+                  placeholder="app-otp"
+                />
+                <datalist id="otp-template-keys">
+                  <option v-for="t in smsTemplates.filter((x) => x.provider_name)" :key="t.id || t.provider_name" :value="t.provider_name" />
+                </datalist>
+                <span class="sub" style="font-size: 11px; margin-top: 4px">همان نام تأییدشده در پنل پیامک؛ با تغییر اینجا ارسال OTP بدون دیپلوی عوض می‌شود.</span>
+              </label>
               <label class="fld">سقف پیامک هر مراجع در روز<input v-model.number="sms.daily_cap" type="number" class="inp" /></label>
               <label class="fld">
                 ساعت مجاز ارسال

@@ -9,6 +9,20 @@ use Carbon\Carbon;
 
 class SmsManager
 {
+    /**
+     * Configured SHSMS pattern key for client login OTP (panel: تنظیمات → پیامک).
+     * Defaults to `app-otp`; staff can change without a code deploy.
+     */
+    public function otpTemplateName(): string
+    {
+        $configured = trim((string) (Setting::getValue('sms.otp_template') ?: ''));
+        if ($configured !== '') {
+            return $configured;
+        }
+
+        return (string) config('services.sms.otp_template', 'app-otp');
+    }
+
     public function client(): SmsClientInterface
     {
         $provider = (string) (Setting::getValue('sms.provider') ?: config('services.sms.driver', 'shsms'));
@@ -73,10 +87,11 @@ class SmsManager
 
         if (! $bypassRestrictions) {
             $dailyCap = (int) Setting::getValue('sms.daily_cap', 3);
+            $otpTemplate = $this->otpTemplateName();
             $sentToday = SmsLog::query()
                 ->where('mobile', $targetMobile)
                 ->whereIn('status', ['sent', 'delivered', 'queued'])
-                ->where('template_name', '!=', 'app-otp')
+                ->where('template_name', '!=', $otpTemplate)
                 ->whereDate('created_at', $nowLocal->toDateString())
                 ->count();
 

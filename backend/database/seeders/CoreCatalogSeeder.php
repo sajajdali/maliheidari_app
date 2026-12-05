@@ -51,6 +51,7 @@ class CoreCatalogSeeder extends Seeder
             'sms.provider' => 'shsms',
             'sms.endpoint' => 'https://shsms.ir/api/v1/sendms',
             'sms.text_template' => 'generic-text',
+            'sms.otp_template' => 'app-otp',
             'sms.sandbox' => true,
             'sms.unit_cost_toman' => 120,
             'sms.daily_cap' => 3,

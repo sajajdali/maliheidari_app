@@ -54,6 +54,29 @@ return new class extends Migration
                 ->where('template_name', 'login-otp')
                 ->update(['template_name' => 'app-otp']);
         }
+
+        // Ensure panel setting points at the OTP pattern key (staff can change later).
+        if (Schema::hasTable('settings')) {
+            $existing = DB::table('settings')->where('key', 'sms.otp_template')->first();
+            $current = $existing ? $this->decodedSettingValue($existing->value ?? null) : null;
+            if (! $existing) {
+                DB::table('settings')->insert([
+                    'key' => 'sms.otp_template',
+                    'value' => 'app-otp',
+                    'is_encrypted' => false,
+                    'updated_by_staff_id' => null,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            } elseif (in_array($current, [null, '', 'login-otp'], true)) {
+                DB::table('settings')
+                    ->where('key', 'sms.otp_template')
+                    ->update([
+                        'value' => 'app-otp',
+                        'updated_at' => now(),
+                    ]);
+            }
+        }
     }
 
     public function down(): void
@@ -76,5 +99,22 @@ return new class extends Migration
                 ->where('template_name', 'app-otp')
                 ->update(['template_name' => 'login-otp']);
         }
+
+        if (Schema::hasTable('settings')) {
+            DB::table('settings')->where('key', 'sms.otp_template')->delete();
+        }
+    }
+
+    private function decodedSettingValue(mixed $raw): ?string
+    {
+        if ($raw === null) {
+            return null;
+        }
+        $decoded = json_decode((string) $raw, true);
+        if (is_string($decoded)) {
+            return $decoded;
+        }
+
+        return is_scalar($raw) ? (string) $raw : null;
     }
 };

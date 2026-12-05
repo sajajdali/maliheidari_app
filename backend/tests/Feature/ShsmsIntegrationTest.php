@@ -129,7 +129,8 @@ it('honors SHSMS sandbox mode without network calls and records failures on HTTP
         ->and($sandboxLog->request_payload['param'] ?? null)->toBe(['یادآوری آزمایشی']);
 
     // Invalid masked mobile never hits network
-    $badLog = app(SmsManager::class)->sendTemplate('0912***9999', 'app-otp', ['code' => '1234'], null, true);
+    $otpKey = app(SmsManager::class)->otpTemplateName();
+    $badLog = app(SmsManager::class)->sendTemplate('0912***9999', $otpKey, ['code' => '1234'], null, true);
     expect($badLog->status)->toBe('failed')
         ->and($badLog->error)->toBe('invalid_mobile_number');
 
