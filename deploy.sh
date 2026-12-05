@@ -71,7 +71,42 @@ done
 # Ensure SPA builds call the API host (relative /panel/v1 on the panel domain returns HTML).
 export VITE_PANEL_API_BASE="${VITE_PANEL_API_BASE:-https://api.maliheidari.ir/panel/v1}"
 export VITE_API_BASE="${VITE_API_BASE:-https://api.maliheidari.ir/client/v1}"
+
+# Reverb/Echo build-time vars: prefer backend/.env REVERB_* so SPA key/host match the API.
+env_get() {
+  local key="$1" file="$ROOT/backend/.env" line=""
+  [[ -f "$file" ]] || return 0
+  line="$(grep -E "^${key}=" "$file" | tail -n1 || true)"
+  [[ -n "$line" ]] || return 0
+  printf '%s' "${line#*=}" | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'$//"
+}
+if [[ -z "${VITE_REVERB_APP_KEY:-}" ]]; then
+  VITE_REVERB_APP_KEY="$(env_get REVERB_APP_KEY || true)"
+fi
+if [[ -z "${VITE_REVERB_HOST:-}" ]]; then
+  _reverb_host="$(env_get REVERB_HOST || true)"
+  # Ignore loopback — that is for local Reverb bind, not the public WSS hostname.
+  if [[ -n "$_reverb_host" && "$_reverb_host" != "127.0.0.1" && "$_reverb_host" != "localhost" ]]; then
+    VITE_REVERB_HOST="$_reverb_host"
+  fi
+fi
+if [[ -z "${VITE_REVERB_SCHEME:-}" ]]; then
+  VITE_REVERB_SCHEME="$(env_get REVERB_SCHEME || true)"
+fi
+if [[ -z "${VITE_REVERB_PORT:-}" ]]; then
+  _reverb_port="$(env_get REVERB_PORT || true)"
+  # Ignore local 8080 when building for public HTTPS (nginx terminates TLS on 443).
+  if [[ -n "$_reverb_port" && "$_reverb_port" != "8080" ]]; then
+    VITE_REVERB_PORT="$_reverb_port"
+  fi
+fi
+export VITE_REVERB_APP_KEY="${VITE_REVERB_APP_KEY:-heidari}"
+export VITE_REVERB_HOST="${VITE_REVERB_HOST:-api.maliheidari.ir}"
+export VITE_REVERB_PORT="${VITE_REVERB_PORT:-443}"
+export VITE_REVERB_SCHEME="${VITE_REVERB_SCHEME:-https}"
+export VITE_BROADCAST_AUTH_URL="${VITE_BROADCAST_AUTH_URL:-https://api.maliheidari.ir/broadcasting/auth}"
 log "frontend API bases: panel=$VITE_PANEL_API_BASE client=$VITE_API_BASE"
+log "frontend Reverb: host=$VITE_REVERB_HOST port=$VITE_REVERB_PORT scheme=$VITE_REVERB_SCHEME key_set=$([[ -n "$VITE_REVERB_APP_KEY" ]] && echo yes || echo no)"
 
 log "pnpm install + build client/panel"
 "$PNPM_BIN" install --frozen-lockfile
