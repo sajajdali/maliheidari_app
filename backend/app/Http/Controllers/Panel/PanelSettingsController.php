@@ -177,7 +177,7 @@ class PanelSettingsController extends Controller
                 'days' => '30',
                 'meal' => 'ناهار',
                 'percent' => '15',
-                'message' => 'پیامک آزمایشی کلینیک لاغری حیدری',
+                'message' => 'پیامک آزمایشی Heidari Diet',
             ],
             bypassRestrictions: true,
         );

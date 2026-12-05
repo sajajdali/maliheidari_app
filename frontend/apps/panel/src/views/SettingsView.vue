@@ -38,7 +38,7 @@ const sms = reactive({
 })
 
 const clinic = reactive({
-  name: 'کلینیک لاغری حیدری',
+  name: 'Heidari Diet',
   phone: '',
   address: '',
   instagram: '',

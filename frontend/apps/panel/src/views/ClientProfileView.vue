@@ -238,7 +238,7 @@ async function sendQuickMessage() {
   sendingQuick.value = true
   try {
     await panelApi.post('/broadcasts', {
-      title: 'پیام از کلینیک حیدری',
+      title: 'پیام از Heidari Diet',
       body: quickMsgBody.value.trim(),
       audience: 'selected',
       client_ids: [clientId.value],

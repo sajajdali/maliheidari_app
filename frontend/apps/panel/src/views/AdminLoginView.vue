@@ -49,9 +49,9 @@ async function submit() {
     <!-- form side -->
     <section class="form-side">
       <div class="brand-hdr">
-        <img src="/assets/ef849425219333f0734b4931ea235c23.webp" alt="لوگوی M.HEIDARI" class="brand-img" />
+        <img src="/assets/heidari-diet-logo.webp" alt="لوگوی Heidari Diet" class="brand-img" />
         <div class="brand-txt">
-          <span class="b-fa">کلینیک لاغری حیدری</span>
+          <span class="b-fa" dir="ltr">Heidari Diet</span>
           <span class="b-sub">پنل مدیریت</span>
         </div>
       </div>
@@ -129,7 +129,7 @@ async function submit() {
         </button>
       </form>
 
-      <span class="copy">© کلینیک لاغری حیدری · فقط برای کارکنان کلینیک</span>
+      <span class="copy">© Heidari Diet · فقط برای کارکنان کلینیک</span>
     </section>
 
     <!-- brand side -->
@@ -137,7 +137,7 @@ async function submit() {
       <img src="/assets/2868d8d23f989ae00bfdeaca8e32cc49.jpg" alt="" class="brand-bg" />
       <span class="brand-grad" />
       <div class="brand-in">
-        <span class="gold-tag">M.HEIDARI · Admin</span>
+        <span class="gold-tag">Heidari Diet · Admin</span>
         <h2>همهٔ مراجعان، در یک نگاه.</h2>
         <p>پیگیری ثبت وعده‌ها، سقف‌های InBody، چت و پیغام روزانه و اشتراک‌ها از یک پنل.</p>
         <div class="feats">

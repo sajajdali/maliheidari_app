@@ -83,7 +83,7 @@ onMounted(load)
           <div class="author-row">
             <img src="/assets/ec0b5230fa33aa3af0511a1ea5aabcb8.jpg" alt="" class="author-av" />
             <div class="author-txt">
-              <span class="author-n">{{ article.author_name || 'مدیر کلینیک حیدری' }}</span>
+              <span class="author-n">{{ article.author_name || 'مدیر Heidari Diet' }}</span>
               <span class="author-m">
                 {{ article.published_at ? formatJalaliShort(article.published_at) : '' }} · {{ toFaDigits(article.read_minutes || 4) }} دقیقه مطالعه
               </span>

@@ -87,9 +87,9 @@ async function pay() {
         </header>
 
         <div class="card app-card">
-          <img src="/assets/ef849425219333f0734b4931ea235c23.webp" alt="" class="app-logo" />
+          <img src="/assets/heidari-diet-logo.webp" alt="" class="app-logo" />
           <div class="app-txt">
-            <span class="app-t">پنل رژیم کلینیک حیدری</span>
+            <span class="app-t" dir="ltr">Heidari Diet</span>
             <span class="app-s">دسترسی کامل به برنامهٔ غذایی و کارشناس</span>
           </div>
         </div>

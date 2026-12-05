@@ -166,7 +166,7 @@ function logout() {
             <div class="me-meta">
               <h2 id="me-title">{{ fullName }}</h2>
               <span dir="ltr" class="me-mob">{{ maskedMobile }}</span>
-              <span class="me-role">مراجع کلینیک لاغری حیدری</span>
+              <span class="me-role">مراجع Heidari Diet</span>
             </div>
           </div>
 

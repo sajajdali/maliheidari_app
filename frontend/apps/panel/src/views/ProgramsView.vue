@@ -101,7 +101,7 @@ async function sendBulk() {
   sendingBulk.value = true
   try {
     await panelApi.post('/broadcasts', {
-      title: 'پیام گروهی کلینیک حیدری',
+      title: 'پیام گروهی Heidari Diet',
       body: bulkBody.value.trim(),
       audience: 'selected',
       client_ids: selectedIds.value,

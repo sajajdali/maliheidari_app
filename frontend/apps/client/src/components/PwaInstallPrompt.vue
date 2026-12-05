@@ -45,7 +45,7 @@ function dismissIosOnly() {
     </div>
     <div class="install-body">
       <h2 id="pwa-install-title">نصب اپلیکیشن</h2>
-      <p>کلینیک حیدری را روی گوشی نصب کن تا مثل یک اپ واقعی باز شود.</p>
+      <p>Heidari Diet را روی گوشی نصب کن تا مثل یک اپ واقعی باز شود.</p>
       <div class="install-acts">
         <button type="button" class="install-btn" data-testid="pwa-install-cta" :disabled="installing" @click="onInstallClick">
           {{ installing ? 'در حال نصب…' : canNativeInstall ? 'نصب روی گوشی' : 'راهنمای نصب' }}

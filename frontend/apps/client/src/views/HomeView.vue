@@ -405,7 +405,7 @@ async function doDeleteLog() {
             <span v-if="(home?.unread_inbox || 0) > 0" aria-hidden="true" class="bell-dot" />
           </router-link>
           <router-link to="/blog" aria-label="مقاله‌ها و آموزش">
-            <img src="/assets/ef849425219333f0734b4931ea235c23.webp" alt="لوگوی M.HEIDARI" class="hdr-logo" />
+            <img src="/assets/heidari-diet-logo.webp" alt="لوگوی Heidari Diet" class="hdr-logo" />
           </router-link>
         </div>
       </header>

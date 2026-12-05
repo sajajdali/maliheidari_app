@@ -8,6 +8,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: [
+        'favicon.ico',
+        'assets/heidari-diet-logo.webp',
         'icons/favicon-32.png',
         'icons/apple-touch-icon.png',
         'icons/pwa-192.png',
@@ -17,9 +19,9 @@ export default defineConfig({
         'fonts/**/*',
       ],
       manifest: {
-        name: 'کلینیک لاغری حیدری',
-        short_name: 'کلینیک حیدری',
-        description: 'اپلیکیشن همراه تغذیه و پیگیری روزانه کلینیک لاغری حیدری',
+        name: 'Heidari Diet',
+        short_name: 'Heidari Diet',
+        description: 'اپلیکیشن همراه تغذیه و پیگیری روزانه Heidari Diet',
         dir: 'rtl',
         lang: 'fa',
         theme_color: '#0f4a37',

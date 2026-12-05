@@ -126,7 +126,7 @@ onUnmounted(() => {
             <path d="M9 6l6 6-6 6" />
           </svg>
         </router-link>
-        <span dir="ltr" class="brand-en">M.HEIDARI</span>
+        <span dir="ltr" class="brand-en">Heidari Diet</span>
         <span style="width: 44px" />
       </header>
 

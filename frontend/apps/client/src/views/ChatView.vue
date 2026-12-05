@@ -155,7 +155,7 @@ onUnmounted(() => {
           />
         </div>
         <div class="hdr-txt">
-          <h1>پشتیبانی کلینیک حیدری</h1>
+          <h1>پشتیبانی Heidari Diet</h1>
           <span :style="{ color: closed ? '#8a968f' : '#1b6e52' }">
             {{ closed ? 'گفتگو بسته است' : 'آنلاین · معمولاً در چند دقیقه پاسخ می‌دهد' }}
           </span>
@@ -197,7 +197,7 @@ onUnmounted(() => {
               <img :src="m.article.cover_url || '/assets/2868d8d23f989ae00bfdeaca8e32cc49.jpg'" alt="" class="art-e-img" />
               <span class="art-e-txt">
                 <span class="art-e-t">{{ m.article.title }}</span>
-                <span class="art-e-m">مقاله · کلینیک حیدری</span>
+                <span class="art-e-m">مقاله · Heidari Diet</span>
               </span>
             </router-link>
             <span class="meta">

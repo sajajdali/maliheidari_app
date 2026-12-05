@@ -42,7 +42,7 @@ test.describe.serial('Heidari Clinic — Full 6-Flow E2E Suite', () => {
     await page.getByTestId('client-mobile-input').fill('09991112233')
     await page.getByTestId('client-request-otp').click()
     await page.waitForURL(/\/new-user/)
-    await expect(page.getByText('به کلینیک حیدری خوش آمدی')).toBeVisible()
+    await expect(page.getByText('به Heidari Diet خوش آمدی')).toBeVisible()
 
     // Known active client (Sara) -> OTP 1234 -> Home
     await loginClientOtp(page, '09121112233', '1234')

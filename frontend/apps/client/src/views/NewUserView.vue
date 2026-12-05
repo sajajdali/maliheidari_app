@@ -32,7 +32,7 @@ onMounted(() => {
             <path d="M9 6l6 6-6 6" />
           </svg>
         </router-link>
-        <span dir="ltr" class="brand-en">M.HEIDARI</span>
+        <span dir="ltr" class="brand-en">Heidari Diet</span>
         <span style="width: 44px" />
       </header>
 
@@ -40,11 +40,11 @@ onMounted(() => {
         <!-- hero -->
         <div class="up hero">
           <div class="avatar-wrap">
-            <img src="/assets/ec0b5230fa33aa3af0511a1ea5aabcb8.jpg" alt="مدیر کلینیک لاغری حیدری" class="doc-photo" />
-            <img src="/assets/ef849425219333f0734b4931ea235c23.webp" alt="" class="logo-badge" />
+            <img src="/assets/ec0b5230fa33aa3af0511a1ea5aabcb8.jpg" alt="مدیر Heidari Diet" class="doc-photo" />
+            <img src="/assets/heidari-diet-logo.webp" alt="" class="logo-badge" />
           </div>
           <div class="hero-txt">
-            <h1>به کلینیک حیدری خوش آمدی</h1>
+            <h1>به Heidari Diet خوش آمدی</h1>
             <p>
               این اپلیکیشن <b>ویژهٔ مراجعان کلینیک</b> است. شمارهٔ <b dir="ltr">{{ displayMobile }}</b> هنوز ثبت نشده؛ بعد از اولین مراجعه، دسترسی تو فعال می‌شود.
             </p>

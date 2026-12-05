@@ -50,7 +50,7 @@ return [
         'timezone' => env('CLINIC_TIMEZONE', 'Asia/Tehran'),
         'client_url' => env('CLIENT_APP_URL', 'http://127.0.0.1:5173'),
         'panel_url' => env('PANEL_APP_URL', 'http://127.0.0.1:5174'),
-        'name' => env('CLINIC_NAME', 'کلینیک لاغری حیدری'),
+        'name' => env('CLINIC_NAME', 'Heidari Diet'),
         'phone' => env('CLINIC_PHONE', '021-88776655'),
         'address' => env('CLINIC_ADDRESS', 'تهران، سعادت‌آباد، بلوار فرهنگ، ساختمان پزشکان حیدری، طبقه ۳'),
         'instagram' => env('CLINIC_INSTAGRAM', '@heidari.clinic'),

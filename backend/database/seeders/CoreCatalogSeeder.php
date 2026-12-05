@@ -32,7 +32,7 @@ class CoreCatalogSeeder extends Seeder
     private function seedSettings(): void
     {
         $defaults = [
-            'clinic.name' => 'کلینیک لاغری حیدری',
+            'clinic.name' => 'Heidari Diet',
             'clinic.phone' => '021-88776655',
             'clinic.address' => 'تهران، سعادت‌آباد، بلوار فرهنگ، ساختمان پزشکان حیدری، طبقه ۳',
             'clinic.instagram' => '@heidari.clinic',
@@ -241,15 +241,15 @@ class CoreCatalogSeeder extends Seeder
     {
         // SHSMS approved templates strictly using positional %param1%, %param2% placeholders per shsms-setup-guide.md
         $templates = [
-            ['login-otp', 'کد ورود مراجع', [['token' => 'param1', 'var' => 'code']], 'کد تایید کلینیک لاغری حیدری: %param1%', true],
-            ['program-activated', 'فعال‌سازی دوره جدید', [['token' => 'param1', 'var' => 'name'], ['token' => 'param2', 'var' => 'days']], '%param1% عزیز، دوره %param2% روزه کلینیک لاغری حیدری برای شما فعال شد.', true],
+            ['login-otp', 'کد ورود مراجع', [['token' => 'param1', 'var' => 'code']], 'کد تایید Heidari Diet: %param1%', true],
+            ['program-activated', 'فعال‌سازی دوره جدید', [['token' => 'param1', 'var' => 'name'], ['token' => 'param2', 'var' => 'days']], '%param1% عزیز، دوره %param2% روزه Heidari Diet برای شما فعال شد.', true],
             ['missed-meal-reminder', 'یادآوری وعده ثبت‌نشده', [['token' => 'param1', 'var' => 'name'], ['token' => 'param2', 'var' => 'meal']], '%param1% عزیز، ثبت وعده %param2% امروز را فراموش نکنید.', false],
             ['meal-time-now', 'یادآوری زمان وعده', [['token' => 'param1', 'var' => 'name'], ['token' => 'param2', 'var' => 'meal']], '%param1% عزیز، زمان وعده %param2% رسیده است.', false],
             ['no-log-today', 'ثبت نکردن امروز', [['token' => 'param1', 'var' => 'name']], '%param1% عزیز، امروز هنوز وعده‌ای ثبت نکرده‌اید.', false],
             ['we-miss-you', 'پیگیری عدم ثبت متوالی', [['token' => 'param1', 'var' => 'name'], ['token' => 'param2', 'var' => 'days']], '%param1% عزیز، %param2% روز است گزارشی ثبت نکرده‌اید. همراهتان هستیم!', false],
             ['renew-reminder', 'یادآوری نزدیک شدن پایان دوره', [['token' => 'param1', 'var' => 'name'], ['token' => 'param2', 'var' => 'days']], '%param1% عزیز، تا پایان دوره شما %param2% روز باقی مانده است.', false],
             ['renew-discount', 'پیشنهاد تمدید پس از پایان دوره', [['token' => 'param1', 'var' => 'name'], ['token' => 'param2', 'var' => 'percent']], '%param1% عزیز، دوره جدید خود را با %param2% درصد تخفیف تمدید کنید.', false],
-            ['generic-text', 'پیام آزاد / اطلاع‌رسانی کلینیک', [['token' => 'param1', 'var' => 'message']], 'کلینیک لاغری حیدری: %param1%', true],
+            ['generic-text', 'پیام آزاد / اطلاع‌رسانی کلینیک', [['token' => 'param1', 'var' => 'message']], 'Heidari Diet: %param1%', true],
         ];
 
         $map = [];

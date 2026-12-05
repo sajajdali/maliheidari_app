@@ -50,7 +50,7 @@ class ClientBillingController extends Controller
         $callbackUrl = url('/client/v1/payments/callback/'.$gateway->gatewayName().'?order_id='.$order->id);
         $init = $gateway->requestPayment(
             amountToman: (int) $order->amount_toman,
-            description: 'تمدید دوره کلینیک لاغری حیدری — '.$package->name,
+            description: 'تمدید دوره Heidari Diet — '.$package->name,
             callbackUrl: $callbackUrl,
             mobile: $client->mobile
         );

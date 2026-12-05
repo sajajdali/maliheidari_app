@@ -103,7 +103,7 @@ async function sendGroup(channel: 'app' | 'sms') {
   try {
     await panelApi.post('/broadcasts', {
       title: 'یادآوری ثبت وعده',
-      body: 'سلام، یادآوری ثبت وعده‌های امروز در اپلیکیشن کلینیک حیدری.',
+      body: 'سلام، یادآوری ثبت وعده‌های امروز در اپلیکیشن Heidari Diet.',
       audience: 'selected',
       client_ids: selectedIds.value,
       channel,

@@ -70,7 +70,7 @@ function callSupport() {
   if (tel) {
     window.location.href = `tel:${tel}`
   } else {
-    toast.info('پشتیبانی کلینیک لاغری حیدری آماده پاسخ‌گویی است.')
+    toast.info('پشتیبانی Heidari Diet آماده پاسخ‌گویی است.')
   }
 }
 </script>
@@ -87,10 +87,10 @@ function callSupport() {
       <!-- top bar -->
       <div class="top-bar up" style="animation-delay: 0.05s">
         <div class="brand-row">
-          <img src="/assets/ef849425219333f0734b4931ea235c23.webp" alt="لوگوی M.HEIDARI" class="brand-logo" />
+          <img src="/assets/heidari-diet-logo.webp" alt="لوگوی Heidari Diet" class="brand-logo" />
           <div class="brand-txt">
-            <span class="b-fa">کلینیک لاغری حیدری</span>
-            <span dir="ltr" class="b-en">M.HEIDARI</span>
+            <span class="b-fa" dir="ltr">Heidari Diet</span>
+            <span dir="ltr" class="b-en">Heidari Diet</span>
           </div>
         </div>
         <button type="button" class="icon-btn" aria-label="پشتیبانی" @click="callSupport">
