@@ -48,27 +48,25 @@ log "composer install --no-dev"
 cd "$ROOT/backend"
 "$PHP" "$COMPOSER_BIN" install --no-dev --optimize-autoloader --no-interaction
 
-# Frontend: prefer pnpm via corepack, else project-local install (never npm -g on shared host).
+# Frontend: use preinstalled pnpm only (never download/install tooling on production).
 cd "$ROOT/frontend"
-PNPM_BIN=""
-if command -v pnpm >/dev/null 2>&1; then
-  PNPM_BIN="$(command -v pnpm)"
-elif command -v corepack >/dev/null 2>&1; then
-  log "pnpm missing; enabling via corepack"
-  corepack enable || true
-  corepack prepare pnpm@9.15.0 --activate || true
-  PNPM_BIN="$(command -v pnpm || true)"
-fi
-if [[ -z "$PNPM_BIN" ]]; then
-  log "pnpm missing; installing project-local under .tools/"
-  mkdir -p "$ROOT/.tools"
-  npm install --prefix "$ROOT/.tools" pnpm@9.15.0 --silent
-  PNPM_BIN="$ROOT/.tools/node_modules/.bin/pnpm"
-fi
-if [[ ! -x "$PNPM_BIN" ]]; then
-  log "ERROR: pnpm unavailable"
+if ! command -v pnpm >/dev/null 2>&1; then
+  log "ERROR: pnpm not found on PATH. Install/approve tooling separately — refuse to auto-install on production."
   exit 1
 fi
+PNPM_BIN="$(command -v pnpm)"
+
+# aaPanel may drop immutable .user.ini into dist/; Vite emptyDir then fails (ENOTDIR/EPERM).
+for spa_dist in \
+  "$ROOT/frontend/apps/client/dist/.user.ini" \
+  "$ROOT/frontend/apps/panel/dist/.user.ini"
+do
+  if [[ -e "$spa_dist" ]]; then
+    chattr -i "$spa_dist" 2>/dev/null || true
+    rm -f "$spa_dist" || true
+    log "removed aaPanel dist .user.ini: $spa_dist"
+  fi
+done
 
 log "pnpm install + build client/panel"
 "$PNPM_BIN" install --frozen-lockfile
