@@ -190,7 +190,47 @@ class PanelSettingsController extends Controller
             bypassRestrictions: true,
         );
 
-        return response()->json(['log' => $log]);
+        if ($log->status !== 'sent' && $log->status !== 'delivered' && $log->status !== 'queued') {
+            return response()->json([
+                'message' => $this->humanizeSmsFailure($log, $tpl->provider_name),
+                'log' => $log,
+            ], 422);
+        }
+
+        return response()->json([
+            'message' => $log->is_sandbox
+                ? 'پیامک آزمایشی در حالت Sandbox ثبت شد (ارسال واقعی انجام نشد).'
+                : 'پیامک آزمایشی ارسال شد.',
+            'log' => $log,
+        ]);
+    }
+
+    private function humanizeSmsFailure(SmsLog $log, string $templateName): string
+    {
+        $error = (string) ($log->error ?? '');
+
+        if ($error === 'missing_shsms_api_token' || str_contains($error, 'missing_shsms_api_token')) {
+            return 'کلید API سرویس پیامک تنظیم نشده است. در تنظیمات → پیامک، کلید SHSMS را وارد کنید.';
+        }
+
+        if ($error === 'invalid_mobile_number') {
+            return 'شماره موبایل معتبر نیست. فرمت صحیح: 09123456789';
+        }
+
+        if ($log->http_status === 401 || $log->http_status === 403) {
+            return 'احراز هویت SHSMS ناموفق بود. کلید API را در پنل shsms.ir بررسی و دوباره در تنظیمات ذخیره کنید.';
+        }
+
+        if ($log->http_status === 409 || str_contains($error, 'تأییدشده پیدا نشد') || str_contains($error, 'تاییدشده پیدا نشد')) {
+            return 'الگوی «'.$templateName.'» در پنل shsms.ir وجود ندارد یا هنوز تأیید نشده است. '
+                .'نام الگو باید دقیقاً همین باشد؛ متن را با %param1% بسازید، منتظر تأیید اپراتور بمانید، سپس دوباره تست کنید.';
+        }
+
+        if ($error !== '') {
+            return 'ارسال پیامک ناموفق بود: '.$error;
+        }
+
+        return 'ارسال پیامک ناموفق بود. وضعیت: '.(string) $log->status;
     }
 
     public function storeMealType(Request $request): JsonResponse

@@ -139,9 +139,19 @@ async function saveSmsTpl() {
 }
 
 async function sendTestSms() {
+  const mobile = testPhone.value.trim()
+  if (!mobile) {
+    toast.error('شماره موبایل برای تست لازم است.')
+    return
+  }
   try {
-    await panelApi.post('/settings/sms-test', { mobile: testPhone.value.trim() || undefined })
-    toast.ok('پیامک آزمایشی ارسال شد.')
+    const { data } = await panelApi.post('/settings/sms-test', { mobile })
+    const log = data?.log
+    if (log && log.status && !['sent', 'delivered', 'queued'].includes(log.status)) {
+      toast.error(data?.message || extractErrorMessage({ response: { data, status: 422 } }))
+      return
+    }
+    toast.ok(data?.message || (log?.is_sandbox ? 'ثبت در Sandbox (بدون ارسال واقعی).' : 'پیامک آزمایشی ارسال شد.'))
   } catch (err) {
     toast.error(extractErrorMessage(err))
   }
