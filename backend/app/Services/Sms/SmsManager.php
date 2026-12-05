@@ -76,7 +76,7 @@ class SmsManager
             $sentToday = SmsLog::query()
                 ->where('mobile', $targetMobile)
                 ->whereIn('status', ['sent', 'delivered', 'queued'])
-                ->where('template_name', '!=', 'login-otp')
+                ->where('template_name', '!=', 'app-otp')
                 ->whereDate('created_at', $nowLocal->toDateString())
                 ->count();
 

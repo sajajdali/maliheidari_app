@@ -69,7 +69,7 @@ class ClientAuthController extends Controller
 
         $sms->sendTemplate(
             mobile: $mobile,
-            templateName: 'login-otp',
+            templateName: 'app-otp',
             variables: ['code' => $code],
             clientId: $client->id,
             bypassRestrictions: true,
