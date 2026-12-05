@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>پلن ۴ – API و امنیت</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap">
+<style>
+body{margin:0;background:#f3f4f0}
+*{box-sizing:border-box}
+.doc{font-family:Vazirmatn,Tahoma,sans-serif;color:#0d2a21;background:#f3f4f0;padding:44px 52px 60px;display:flex;flex-direction:column;gap:26px;line-height:2}
+h1{margin:0;font-size:30px;font-weight:900;line-height:1.5}
+h2{margin:0;font-size:20px;font-weight:900;display:flex;align-items:center;gap:10px}
+h2 i{font-style:normal;min-width:32px;height:32px;padding:0 8px;border-radius:8px;display:grid;place-items:center;font-size:13px;color:#fff;background:#0f4a37}
+h3{margin:0;font-size:15px;font-weight:900}
+p{margin:0;font-size:13.5px;color:#34433c}
+.lead{font-size:14.5px;color:#4f5d56}
+.box{border-radius:14px;padding:18px 20px;background:#fff;border:1px solid rgb(13 42 33 / .08);display:flex;flex-direction:column;gap:10px}
+.hero{border-radius:16px;padding:22px 24px;color:#fff;background:linear-gradient(160deg,#134b39,#0b3a2b);display:flex;flex-direction:column;gap:8px}
+.hero p{color:rgb(255 255 255 / .85)}
+.hero b.big{font-size:22px;font-weight:900;color:#e3c88a}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ul,ol{margin:0;padding:0 20px 0 0;font-size:13px;color:#34433c}
+li{margin:3px 0}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:right;font-size:11.5px;font-weight:800;color:#6a776f;padding:7px 9px;border-bottom:1.5px solid rgb(13 42 33 / .12);white-space:nowrap}
+td{padding:7px 9px;border-bottom:1px solid rgb(13 42 33 / .06);vertical-align:top;line-height:1.8}
+td.c{font-family:ui-monospace,Menlo,monospace;font-size:12px;direction:ltr;text-align:left;white-space:nowrap;color:#0f4a37;font-weight:700}
+td.t{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;direction:ltr;text-align:left;white-space:nowrap;color:#6a776f}
+code{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;background:rgb(13 42 33 / .06);padding:1px 6px;border-radius:5px;direction:ltr;unicode-bidi:embed}
+pre{margin:0;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.7;direction:ltr;text-align:left;background:#0f2a21;color:#d9efe4;padding:14px 16px;border-radius:10px;white-space:pre-wrap}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:1px 8px;border-radius:5px;background:rgb(27 110 82 / .1);color:#14553f}
+.tag.g{background:rgb(201 162 90 / .2);color:#7a5a22}
+.tag.r{background:rgb(200 65 47 / .1);color:#a4321f}
+.tbl{border-radius:14px;background:#fff;border:1px solid rgb(13 42 33 / .08);overflow:hidden}
+.tbl-h{display:flex;align-items:baseline;gap:12px;padding:12px 16px;background:rgb(27 110 82 / .06);border-bottom:1px solid rgb(13 42 33 / .08)}
+.tbl-h b{font-family:ui-monospace,Menlo,monospace;font-size:14px;direction:ltr;color:#0f4a37}
+.tbl-h span{font-size:12.5px;color:#4f5d56;font-weight:600}
+.tbl-n{padding:8px 16px 12px;font-size:12px;color:#5d6a63;background:rgb(201 162 90 / .06);border-top:1px solid rgb(13 42 33 / .06)}
+.step{display:grid;grid-template-columns:54px 1fr;gap:16px;padding:16px 18px;border-radius:14px;background:#fff;border:1px solid rgb(13 42 33 / .08)}
+.step>i{font-style:normal;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:17px;font-weight:900;color:#fff;background:linear-gradient(180deg,#1b6e52,#0f4a37)}
+.done{font-size:12px;color:#14553f;font-weight:700;background:rgb(27 110 82 / .07);padding:6px 10px;border-radius:8px}
+.toc{display:flex;flex-wrap:wrap;gap:6px}
+.toc span{font-size:12px;font-weight:800;padding:4px 10px;border-radius:7px;background:#fff;border:1px solid rgb(13 42 33 / .1)}
+.toc span.on{background:#0f4a37;color:#fff;border-color:#0f4a37}
+</style>
+</helmet>
+<article class="doc" dir="rtl">
+<nav class="toc" aria-label="بخش‌های پلن"><span class="">۱. نمای کلی و مراحل ساخت</span><span class="">۲. دیتابیس کامل</span><span class="">۳. منطق، فرمول‌ها و هوش مصنوعی</span><span class="on">۴. API، دسترسی‌ها، کارهای زمان‌بندی‌شده و امنیت</span></nav>
+
+<header style="display:flex;flex-direction:column;gap:8px">
+  <h1>بخش ۴ — API، دسترسی‌ها، کارهای زمان‌بندی‌شده و امنیت</h1>
+  <p class="lead">همهٔ پاسخ‌ها JSON. خطاها با ساختار یکسان <code>{"error": {"code", "message", "fields"}}</code> و پیام فارسی. صفحه‌بندی با <code>?page&amp;per_page</code>. مستندات خودکار OpenAPI از روی کد (Scramble) تا کلاینت تایپ‌شدهٔ فرانت از آن ساخته شود.</p>
+</header>
+
+<section style="display:flex;flex-direction:column;gap:14px">
+  <h2><i>۱</i>API اپ مراجع — <code>/client/v1</code></h2>
+<div style="display:flex;flex-direction:column;gap:8px"><h3>ورود و پروفایل</h3><div class="box" style="padding:6px 8px"><table><thead><tr><th style="width:60px">متد</th><th style="width:300px">مسیر</th><th>کار</th><th style="width:130px">صفحهٔ کانواس</th></tr></thead><tbody><tr><td><code>POST</code></td><td><code>/auth/otp</code></td><td>ارسال کد؛ پاسخ not_client برای موبایل ناشناس</td><td>Main, NewUser</td></tr><tr><td><code>POST</code></td><td><code>/auth/verify</code></td><td>بررسی کد و دادن توکن</td><td>LoginCode</td></tr><tr><td><code>POST</code></td><td><code>/auth/logout</code></td><td>خروج</td><td>Profile</td></tr><tr><td><code>GET</code></td><td><code>/me</code></td><td>اطلاعات مراجع، کد HD، برنامهٔ فعال، روزهای مانده، وضعیت</td><td>Profile, Home</td></tr><tr><td><code>PATCH</code></td><td><code>/me</code></td><td>نام و عکس پروفایل</td><td>Profile</td></tr><tr><td><code>GET</code></td><td><code>/me/inbody/latest</code></td><td>مقادیر فقط‌خواندنی InBody و سقف‌ها</td><td>Profile</td></tr></tbody></table></div></div><div style="display:flex;flex-direction:column;gap:8px"><h3>خانه، ثبت غذا و تقویم</h3><div class="box" style="padding:6px 8px"><table><thead><tr><th style="width:60px">متد</th><th style="width:300px">مسیر</th><th>کار</th><th style="width:130px">صفحهٔ کانواس</th></tr></thead><tbody><tr><td><code>GET</code></td><td><code>/today?date=</code></td><td>سقف‌ها، خورده‌شده‌ها، باقی‌مانده‌ها، وعده‌های برنامهٔ خودش با وضعیت و غذاهای هر وعده</td><td>Home</td></tr><tr><td><code>GET</code></td><td><code>/calendar?month=</code></td><td>وضعیت هر روز ماه از daily_summaries</td><td>Calendar</td></tr><tr><td><code>POST</code></td><td><code>/logs</code></td><td>شروع ثبت: وعده، روز، روش، اسم، متن</td><td>LogChoose, LogManual</td></tr><tr><td><code>POST</code></td><td><code>/logs/{id}/photo</code></td><td>آپلود عکس غذا</td><td>LogPhoto</td></tr><tr><td><code>GET</code></td><td><code>/logs/{id}</code></td><td>وضعیت تحلیل و نتیجه (پولینگ)</td><td>LogPhoto, LogManual</td></tr><tr><td><code>POST</code></td><td><code>/logs/{id}/retry</code></td><td>تشخیص اشتباه + توضیح ← تحلیل دوباره</td><td>LogPhoto</td></tr><tr><td><code>POST</code></td><td><code>/logs/{id}/confirm</code></td><td>تأیید با مقدارهای نهایی اقلام</td><td>LogPhoto, LogManual</td></tr><tr><td><code>PATCH</code></td><td><code>/logs/{id}/items/{item}</code></td><td>تغییر مقدار</td><td>Home (باتم‌شیت)</td></tr><tr><td><code>DELETE</code></td><td><code>/logs/{id}</code></td><td>حذف (بعد از تأیید در اپ)</td><td>Home</td></tr></tbody></table></div></div><div style="display:flex;flex-direction:column;gap:8px"><h3>ارتباط، محتوا و تمدید</h3><div class="box" style="padding:6px 8px"><table><thead><tr><th style="width:60px">متد</th><th style="width:300px">مسیر</th><th>کار</th><th style="width:130px">صفحهٔ کانواس</th></tr></thead><tbody><tr><td><code>GET</code></td><td><code>/inbox</code></td><td>پیغام‌ها؛ <code>?unread=1</code> برای هشدارها</td><td>Messages, Push</td></tr><tr><td><code>POST</code></td><td><code>/inbox/{id}/read</code></td><td>خوانده شد</td><td>Messages</td></tr><tr><td><code>GET</code></td><td><code>/chat</code></td><td>پیام‌ها + باز یا بسته بودن</td><td>Chat, ChatClosed</td></tr><tr><td><code>POST</code></td><td><code>/chat/messages</code></td><td>ارسال (403 اگر بسته است)</td><td>Chat</td></tr><tr><td><code>GET</code></td><td><code>/articles?category=&amp;type=</code></td><td>مجله</td><td>Blog</td></tr><tr><td><code>GET</code></td><td><code>/articles/featured</code></td><td>خواندنی امروز</td><td>Home</td></tr><tr><td><code>GET</code></td><td><code>/articles/{id}</code></td><td>مقاله یا ویدئو + ثبت بازدید</td><td>Article</td></tr><tr><td><code>GET</code></td><td><code>/packages?renew=1</code></td><td>بسته‌های قابل تمدید</td><td>Renew</td></tr><tr><td><code>POST</code></td><td><code>/orders</code></td><td>سفارش و آدرس درگاه</td><td>Renew</td></tr><tr><td><code>GET</code></td><td><code>/payments/callback</code></td><td>بازگشت از درگاه (سمت سرور تأیید می‌کند)</td><td>Renew</td></tr></tbody></table></div></div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:14px">
+  <h2><i>۲</i>API پنل — <code>/panel/v1</code></h2>
+<div style="display:flex;flex-direction:column;gap:8px"><h3>ورود، داشبورد، مراجعان</h3><div class="box" style="padding:6px 8px"><table><thead><tr><th style="width:60px">متد</th><th style="width:300px">مسیر</th><th>کار</th><th style="width:130px">صفحهٔ کانواس</th></tr></thead><tbody><tr><td><code>POST</code></td><td><code>/auth/login</code></td><td>نام کاربری و رمز</td><td>AdminLogin</td></tr><tr><td><code>POST</code></td><td><code>/auth/password</code></td><td>تعویض رمز</td><td>—</td></tr><tr><td><code>GET</code></td><td><code>/dashboard</code></td><td>شاخص‌ها، نمودار ۱۴ روز، دونات، پیگیری، چت‌ها، رو به پایان</td><td>AdminDash</td></tr><tr><td><code>GET</code></td><td><code>/clients?status=&amp;template=&amp;package=&amp;q=&amp;sort=</code></td><td>فهرست مراجعان و برنامه‌ها</td><td>APrograms</td></tr><tr><td><code>POST</code></td><td><code>/clients</code></td><td>مراجع جدید (مرحلهٔ ۱)</td><td>AUserNew</td></tr><tr><td><code>GET/PATCH</code></td><td><code>/clients/{id}</code></td><td>پرونده و ویرایش</td><td>AUserProfile</td></tr><tr><td><code>GET</code></td><td><code>/questions?set=</code></td><td>سؤال‌های پرسش‌نامه</td><td>AUserNew</td></tr><tr><td><code>PUT</code></td><td><code>/clients/{id}/questionnaire/{set}/answers/{question}</code></td><td>ذخیرهٔ یک پاسخ</td><td>AUserNew</td></tr><tr><td><code>POST</code></td><td><code>/clients/{id}/inbody</code></td><td>آپلود برگه</td><td>AUserInBody</td></tr><tr><td><code>GET/PATCH</code></td><td><code>/inbody/{id}</code></td><td>نتیجهٔ استخراج و ویرایش</td><td>AUserInBody</td></tr><tr><td><code>POST</code></td><td><code>/inbody/{id}/confirm</code></td><td>تأیید</td><td>AUserInBody</td></tr><tr><td><code>GET</code></td><td><code>/clients/{id}/program-suggestion</code></td><td>پیشنهاد سقف‌ها بر اساس هدف و سرعت</td><td>AUserActivate</td></tr><tr><td><code>POST</code></td><td><code>/clients/{id}/programs</code></td><td>فعال‌سازی یا تمدید</td><td>AUserActivate</td></tr><tr><td><code>PATCH</code></td><td><code>/programs/{id}</code></td><td>تغییر سقف یا وعده‌های یک برنامه</td><td>AUserProfile</td></tr><tr><td><code>GET</code></td><td><code>/clients/{id}/days?from=&amp;to=</code></td><td>روزها با وضعیت و جزئیات غذا و عکس</td><td>AUserProfile</td></tr><tr><td><code>GET</code></td><td><code>/clients/{id}/weights</code></td><td>وزن‌ها در همهٔ دوره‌ها</td><td>AUserProfile</td></tr><tr><td><code>GET</code></td><td><code>/clients/{id}/communications?type=</code></td><td>چت، پیامک و پیغام‌ها</td><td>AUserProfile</td></tr><tr><td><code>POST/DELETE</code></td><td><code>/clients/{id}/notes</code></td><td>یادداشت مدیر</td><td>AUserProfile</td></tr><tr><td><code>POST</code></td><td><code>/clients/{id}/progress-photos</code></td><td>عکس پیشرفت</td><td>AUserProfile</td></tr></tbody></table></div></div><div style="display:flex;flex-direction:column;gap:8px"><h3>پایش و ارسال</h3><div class="box" style="padding:6px 8px"><table><thead><tr><th style="width:60px">متد</th><th style="width:300px">مسیر</th><th>کار</th><th style="width:130px">صفحهٔ کانواس</th></tr></thead><tbody><tr><td><code>GET</code></td><td><code>/monitoring?day=&amp;filter=&amp;meal_type=</code></td><td>هر مراجع با وعده‌های خودش و وضعیت هر وعده</td><td>ALogging</td></tr><tr><td><code>GET</code></td><td><code>/expired?range=&amp;from=&amp;to=</code></td><td>تمام‌شده و تمدیدنشده</td><td>AExpired</td></tr><tr><td><code>POST</code></td><td><code>/send</code></td><td>ارسال تکی یا گروهی: client_ids، channel، متن یا sms_template_id</td><td>ALogging, AExpired, APrograms</td></tr><tr><td><code>GET</code></td><td><code>/conversations?filter=&amp;q=</code></td><td>فهرست چت‌ها</td><td>AChat</td></tr><tr><td><code>GET/POST</code></td><td><code>/conversations/{id}/messages</code></td><td>پیام‌ها و پاسخ</td><td>AChat</td></tr><tr><td><code>POST</code></td><td><code>/conversations/{id}/close | /open</code></td><td>بستن و باز کردن چت</td><td>AChat, AUserProfile</td></tr><tr><td><code>GET/POST/PATCH/DELETE</code></td><td><code>/auto-rules</code></td><td>قانون‌های خودکار + <code>/{id}/test</code></td><td>AAutoMsg, AAutoMsgEdit</td></tr></tbody></table></div></div><div style="display:flex;flex-direction:column;gap:8px"><h3>پیکربندی، محتوا و کارکنان</h3><div class="box" style="padding:6px 8px"><table><thead><tr><th style="width:60px">متد</th><th style="width:300px">مسیر</th><th>کار</th><th style="width:130px">صفحهٔ کانواس</th></tr></thead><tbody><tr><td><code>CRUD</code></td><td><code>/meal-types</code></td><td>وعده‌ها</td><td>ASettings</td></tr><tr><td><code>CRUD</code></td><td><code>/diet-templates</code></td><td>الگوها با وعده‌های مرتب و سهم کالری</td><td>ADiets</td></tr><tr><td><code>CRUD</code></td><td><code>/packages</code></td><td>بسته‌ها</td><td>APackages</td></tr><tr><td><code>GET/PUT</code></td><td><code>/settings/{group}</code></td><td>ai, sms, app</td><td>ASettings</td></tr><tr><td><code>CRUD</code></td><td><code>/sms-templates</code></td><td>تعریف الگو و نگاشت پارامترها + <code>/{id}/test</code></td><td>ASettings</td></tr><tr><td><code>GET/PUT</code></td><td><code>/client-form-fields</code></td><td>فیلدهای فرم مراجع</td><td>ASettings</td></tr><tr><td><code>CRUD</code></td><td><code>/article-categories</code></td><td>دسته‌ها</td><td>AArticles</td></tr><tr><td><code>CRUD</code></td><td><code>/articles</code></td><td>مقاله و ویدئو + آپلود فایل</td><td>AArticles, AArticleEdit</td></tr><tr><td><code>PUT</code></td><td><code>/featured-articles/{day}</code></td><td>خواندنی امروز</td><td>AArticles</td></tr><tr><td><code>CRUD</code></td><td><code>/staff</code></td><td>کارکنان + <code>/{id}/reset-password</code></td><td>AStaff, AStaffNew</td></tr><tr><td><code>GET</code></td><td><code>/roles</code></td><td>نقش‌ها و دسترسی‌های پیش‌فرض</td><td>AStaffNew</td></tr><tr><td><code>GET</code></td><td><code>/audit-logs</code></td><td>لاگ فعالیت (فقط مالک)</td><td>—</td></tr></tbody></table></div></div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:12px">
+  <h2><i>۳</i>جدول دسترسی نقش‌ها (پیش‌فرض)</h2>
+<div class="box" style="padding:6px 8px"><table><thead><tr><th>بخش</th><th>مالک</th><th>مدیر</th><th>کارشناس تغذیه</th><th>پذیرش</th><th>محتوا</th></tr></thead><tbody><tr><td>داشبورد</td><td>ویرایش</td><td>ویرایش</td><td>دیدن (فقط مراجعان خودش)</td><td>دیدن</td><td>—</td></tr><tr><td>مراجع جدید و InBody</td><td>ویرایش</td><td>ویرایش</td><td>—</td><td>ویرایش</td><td>—</td></tr><tr><td>فعال‌سازی و تمدید</td><td>ویرایش</td><td>ویرایش</td><td>دیدن</td><td>ویرایش</td><td>—</td></tr><tr><td>مراجعان و برنامه‌ها</td><td>ویرایش</td><td>ویرایش</td><td>دیدن (خودش)</td><td>ویرایش</td><td>—</td></tr><tr><td>پرونده و یادداشت مدیر</td><td>ویرایش</td><td>ویرایش</td><td>ویرایش (خودش)</td><td>دیدن، بدون یادداشت</td><td>—</td></tr><tr><td>پایش ثبت وعده‌ها</td><td>ویرایش</td><td>ویرایش</td><td>دیدن (خودش)</td><td>—</td><td>—</td></tr><tr><td>چت و ارسال پیام</td><td>ویرایش</td><td>ویرایش</td><td>ویرایش (خودش)</td><td>—</td><td>—</td></tr><tr><td>پیام‌های خودکار</td><td>ویرایش</td><td>ویرایش</td><td>—</td><td>—</td><td>—</td></tr><tr><td>الگوها، بسته‌ها</td><td>ویرایش</td><td>ویرایش</td><td>دیدن</td><td>دیدن</td><td>—</td></tr><tr><td>مقاله‌ها و ویدئوها</td><td>ویرایش</td><td>ویرایش</td><td>دیدن</td><td>—</td><td>ویرایش</td></tr><tr><td>تنظیمات</td><td>ویرایش</td><td>دیدن</td><td>—</td><td>—</td><td>—</td></tr><tr><td>کارکنان و لاگ فعالیت</td><td>ویرایش</td><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div>
+  <p>بررسی دسترسی همیشه در بک‌اند (Policy) است؛ مخفی شدن منو در پنل فقط برای راحتی است.</p>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:12px">
+  <h2><i>۴</i>کارهای زمان‌بندی‌شده و صف‌ها</h2>
+<div class="box" style="padding:6px 8px"><table><thead><tr><th style="width:220px">کار</th><th style="width:170px">زمان</th><th>چه می‌کند</th></tr></thead><tbody><tr><td><code>auto-rules:run</code></td><td>هر ۵ دقیقه</td><td>موتور پیام‌های خودکار (بخش ۳)</td></tr><tr><td><code>summaries:close-day</code></td><td>هر شب ۰۰:۰۵</td><td>جمع روز قبل برای همهٔ مراجعان فعال</td></tr><tr><td><code>programs:rollover</code></td><td>هر شب ۰۰:۱۰</td><td>پایان برنامه‌ها، فعال کردن scheduledها، تغییر وضعیت مراجع</td></tr><tr><td><code>articles:publish-scheduled</code></td><td>هر ۵ دقیقه</td><td>انتشار مطالب زمان‌بندی‌شده</td></tr><tr><td><code>sms:release-held</code></td><td>هر روز ساعت شروع بازهٔ مجاز</td><td>ارسال پیامک‌های نگه‌داشته‌شده</td></tr><tr><td><code>sms:sync-status</code></td><td>هر ۱۰ دقیقه</td><td>گرفتن وضعیت تحویل از سرویس پیامک</td></tr><tr><td><code>payments:reconcile</code></td><td>هر ۱۵ دقیقه</td><td>بررسی تراکنش‌های نیمه‌کاره با درگاه</td></tr><tr><td><code>dashboard:warm-cache</code></td><td>هر ۵ دقیقه</td><td>کش اعداد داشبورد</td></tr><tr><td><code>backup:run</code></td><td>هر شب ۰۳:۰۰</td><td>بکاپ دیتابیس و فایل‌ها به جای دیگر</td></tr></tbody></table></div><div class="box" style="padding:6px 8px"><table><thead><tr><th style="width:120px">صف</th><th style="width:300px">کارها</th><th>نکته</th></tr></thead><tbody><tr><td><code>ai</code></td><td>AnalyzeFood, ExtractInBody</td><td>هم‌زمانی محدود (مثلاً ۵) تا سقف سرویس رد نشود</td></tr><tr><td><code>sms</code></td><td>SendSms</td><td>تلاش دوباره ۳ بار با فاصلهٔ افزایشی</td></tr><tr><td><code>default</code></td><td>RecalcDailySummary, SendInbox, Broadcast</td><td></td></tr><tr><td><code>media</code></td><td>ساخت تصویر کوچک، فشرده‌سازی</td><td></td></tr></tbody></table></div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:12px">
+  <h2><i>۵</i>امنیت و حریم خصوصی</h2>
+  <div class="g2">
+    <div class="box"><h3>دسترسی و ورود</h3><ul>
+      <li>HTTPS اجباری؛ توکن‌ها با انقضا (مراجع ۹۰ روز، کارکنان ۱۲ ساعت).</li>
+      <li>محدودیت درخواست: OTP (بالا)، ورود کارکنان ۵ در دقیقه، تحلیل غذا طبق سقف روزانه.</li>
+      <li>رمز کارکنان حداقل ۸ کاراکتر؛ هش argon2.</li>
+      <li>امکان محدود کردن پنل به IP کلینیک.</li>
+      <li>هر کار کارکنان در <code>audit_logs</code>.</li>
+    </ul></div>
+    <div class="box"><h3>داده‌های حساس</h3><ul>
+      <li>بیماری‌ها، InBody، عکس‌ها: فایل‌ها در فضای خصوصی با لینک موقت امضاشده (۱۰ دقیقه)، نه آدرس عمومی.</li>
+      <li>کلیدهای API در دیتابیس رمزنگاری‌شده؛ هرگز در پاسخ API.</li>
+      <li>یادداشت مدیر فقط در API پنل.</li>
+      <li>داده‌ای که به سرویس هوش مصنوعی می‌رود بدون نام و موبایل.</li>
+      <li>حذف حساب مراجع: حذف نرم + پاک کردن فایل‌ها بعد از دورهٔ نگهداری مشخص کلینیک.</li>
+    </ul></div>
+    <div class="box"><h3>بکاپ و پایداری</h3><ul>
+      <li>بکاپ شبانهٔ دیتابیس (۳۰ روز نگهداری) و فایل‌ها، در محلی جدا از سرور اصلی.</li>
+      <li>یک بار در ماه بازگردانی آزمایشی روی staging.</li>
+      <li>Horizon برای دیدن صف‌ها؛ هشدار اگر صف ai یا sms بیش از ۵ دقیقه عقب بماند.</li>
+      <li>Sentry برای خطاهای بک‌اند و فرانت.</li>
+    </ul></div>
+    <div class="box"><h3>تست‌ها</h3><ul>
+      <li>واحد: فرمول‌ها، وضعیت روز، وعدهٔ موعدگذشته، هر شرط پیام خودکار، run_key.</li>
+      <li>دسترسی: برای هر نقش، هر مسیر پنل (مجاز / 403).</li>
+      <li>یکپارچه: فعال‌سازی، ثبت غذا تا جمع روز، تمدید با درگاه ساختگی.</li>
+      <li>Playwright: ورود مراجع ← ثبت غذا ← دیدن در پایش پنل.</li>
+      <li>سرویس‌های بیرونی در تست با نسخهٔ ساختگی (fake) جایگزین می‌شوند.</li>
+    </ul></div>
+  </div>
+</section>
+
+</article>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":2000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

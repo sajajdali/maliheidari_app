@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تنظیمات</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap">
+<style>
+body{margin:0;background:#eef0ec}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+.root{min-height:100vh;display:flex;flex-wrap:wrap;align-items:flex-start;font-family:Vazirmatn,Tahoma,sans-serif;color:#0d2a21;background:radial-gradient(60% 50% at 85% 0%,rgb(31 138 95 / .16),rgb(31 138 95 / 0) 70%),radial-gradient(50% 45% at 10% 100%,rgb(201 162 90 / .18),rgb(201 162 90 / 0) 70%),linear-gradient(rgb(13 42 33 / .035) 1px,transparent 1px) 0 0/100% 32px,linear-gradient(90deg,rgb(13 42 33 / .035) 1px,transparent 1px) 0 0/32px 100%,#eef0ec}
+.side{flex:0 0 264px;min-width:0;align-self:stretch;position:sticky;top:0;height:100vh;padding:24px 14px 18px;display:flex;flex-direction:column;gap:2px;color:#fff;background:linear-gradient(180deg,rgb(14 46 36 / .9),rgb(8 30 23 / .95));backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-left:1px solid rgb(255 255 255 / .08)}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px 14px}
+.brand img{width:42px;height:42px;border-radius:9px;object-fit:cover}
+.brand b{display:block;font-size:15px;font-weight:900}.brand span{font-size:11px;font-weight:600;color:#e3c88a}
+.nav-lbl{font-size:10.5px;font-weight:800;color:rgb(255 255 255 / .38);padding:8px 12px 6px}
+.nav-i{position:relative;display:flex;align-items:center;gap:12px;min-height:38px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:600;color:rgb(255 255 255 / .68)}
+.nav-i:hover{background:rgb(255 255 255 / .06);color:#fff}
+.nav-i.on{background:linear-gradient(270deg,rgb(227 200 138 / .16),rgb(255 255 255 / .04));color:#fff;font-weight:800}
+.nav-i.on::before{content:"";position:absolute;right:-14px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:#e3c88a}
+.me{margin-top:auto;padding-top:14px;display:flex;align-items:center;gap:10px;border-top:1px solid rgb(255 255 255 / .1)}
+.me img{width:36px;height:36px;border-radius:9px;object-fit:cover;object-position:55% 18%}
+.me b{display:block;font-size:12.5px}.me span{font-size:11px;color:rgb(255 255 255 / .6)}
+.main{flex:999 1 640px;min-width:0;padding:22px 28px 32px;display:flex;flex-direction:column;gap:16px}
+.crumb{font-size:12px;font-weight:600;color:#6a776f}
+.h1{margin:2px 0 0;font-size:24px;font-weight:900}
+.card{position:relative;border-radius:14px;padding:18px;background:linear-gradient(160deg,rgb(255 255 255 / .74),rgb(255 255 255 / .5));backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border:1px solid rgb(255 255 255 / .75);box-shadow:0 1px 0 rgb(255 255 255 / .9) inset,0 18px 40px -26px rgb(13 42 33 / .35);min-width:0}
+.h2{margin:0;font-size:16px;font-weight:900}
+.sub{font-size:12px;font-weight:600;color:#5d6a63}
+.btn{min-height:38px;padding:0 14px;border-radius:9px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:800 12.5px/1 Vazirmatn,sans-serif;white-space:nowrap}
+.btn.pri{color:#fff;background:linear-gradient(180deg,#1b6e52,#0f4a37);box-shadow:0 10px 22px -12px rgb(15 74 55 / .8)}
+.btn.gh{color:#0d2a21;background:rgb(255 255 255 / .75);border:1px solid rgb(13 42 33 / .1)}
+.btn.gold{color:#2a1f0c;background:linear-gradient(180deg,#f3dfaa,#c9a25a)}
+.btn.red{color:#a4321f;background:rgb(200 65 47 / .08);border:1px solid rgb(200 65 47 / .25)}
+.btn.sm{min-height:32px;padding:0 10px;font-size:11.5px}
+.tabs{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:10px;background:rgb(13 42 33 / .06)}
+.tabs button{min-height:34px;padding:0 13px;border:0;border-radius:7px;cursor:pointer;font:800 12px/1 Vazirmatn,sans-serif;color:#4f5d56;background:transparent}
+.tabs button.on{background:#fff;color:#0d2a21;box-shadow:0 2px 8px -3px rgb(13 42 33 / .3)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:6px;white-space:nowrap}
+.inp,.sel{width:100%;height:40px;border-radius:9px;border:1px solid rgb(13 42 33 / .12);background:rgb(255 255 255 / .85);padding:0 12px;font:600 13px/1 Vazirmatn,sans-serif;color:#0d2a21;outline:none}
+.inp:focus,.sel:focus,textarea:focus{border-color:#1b6e52;box-shadow:0 0 0 3px rgb(27 110 82 / .14)}
+textarea{width:100%;min-height:84px;resize:vertical;border-radius:9px;border:1px solid rgb(13 42 33 / .12);background:rgb(255 255 255 / .85);padding:10px 12px;font:500 13px/1.8 Vazirmatn,sans-serif;color:#0d2a21;outline:none}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:800;color:#34433c;min-width:0}
+.toggle{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font:700 12.5px/1 Vazirmatn,sans-serif;color:#34433c;border:0;background:none;padding:0}
+.sw{width:38px;height:22px;border-radius:999px;background:rgb(13 42 33 / .18);position:relative;flex:0 0 auto;display:inline-block}
+.sw::after{content:"";position:absolute;top:3px;right:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:right .2s;box-shadow:0 1px 3px rgb(0 0 0 / .2)}
+.sw.on{background:#1b6e52}.sw.on::after{right:19px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:right;font-size:11.5px;font-weight:800;color:#6a776f;padding:10px 12px;border-bottom:1px solid rgb(13 42 33 / .1);white-space:nowrap}
+td{padding:12px;border-bottom:1px solid rgb(13 42 33 / .06);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:12px 18px;border-radius:10px;color:#fff;background:#0f4a37;font-size:13px;font-weight:800;box-shadow:0 18px 40px -16px rgb(0 0 0 / .5);z-index:50;animation:up .3s both}
+.modal-bg{position:fixed;inset:0;background:rgb(8 30 23 / .35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:grid;place-items:center;z-index:40}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.up{animation:up .5s cubic-bezier(.2,.8,.2,1) both}
+@media (max-width:900px){.side{flex:1 1 100%;height:auto;position:static}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important}}
+.stabs{display:flex;flex-direction:column;gap:2px}
+.st{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:right;width:100%;border:0;background:transparent;cursor:pointer;padding:10px 12px;border-radius:10px;font-family:Vazirmatn,sans-serif;color:#0d2a21}
+.st:hover{background:rgb(255 255 255 / .6)}
+.st.on{background:#fff;box-shadow:0 0 0 1.5px rgb(27 110 82 / .45)}
+.st b{font-size:13.5px}.st span{font-size:11px;font-weight:600;color:#6a776f}
+.grp{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:12px;background:rgb(255 255 255 / .55);border:1px solid rgb(13 42 33 / .06)}
+.grp h3{margin:0;font-size:14px;font-weight:900}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgb(13 42 33 / .06)}
+.trow:last-child{border-bottom:0}
+.trow b{font-size:13px;display:block}.trow span.sub{font-size:11px}
+.ok{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#14553f}
+.ok i{width:8px;height:8px;border-radius:50%;background:#1f8a5f}
+.mt{display:grid;grid-template-columns:minmax(0,1.4fr) 100px 100px 110px auto;gap:8px;align-items:center}
+.ib{width:34px;height:34px;border-radius:8px;border:1px solid rgb(200 65 47 / .25);background:rgb(200 65 47 / .06);cursor:pointer;color:#a4321f;font:800 14px/1 Vazirmatn,sans-serif}
+.rng{width:100%;accent-color:#1b6e52}
+.ti{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgb(13 42 33 / .07);background:rgb(255 255 255 / .7);cursor:pointer;color:#0d2a21}
+.ti.on{background:#fff;box-shadow:0 0 0 1.5px #1b6e52}
+</style>
+</helmet>
+<div class="root" dir="rtl">
+  <aside class="side" aria-label="منوی پنل">
+    <div class="brand"><img src="/_blob/ef849425219333f0734b4931ea235c23" alt="لوگوی M.HEIDARI"><div><b>کلینیک حیدری</b><span>پنل مدیریت</span></div></div>
+    <span class="nav-lbl">منوی اصلی</span>
+    <nav style="display: flex; flex-direction: column; gap: 2px">
+      <sc-for list="{{nav}}" as="n" hint-placeholder-count="11">
+        <a href="{{n.href}}" class="{{n.cls}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{n.icon}}"></path></svg>{{n.name}}</a>
+      </sc-for>
+    </nav>
+    <div class="me"><img src="/_blob/ec0b5230fa33aa3af0511a1ea5aabcb8" alt=""><div><b>مدیر کلینیک</b><span>دسترسی کامل</span></div></div>
+  </aside>
+
+  <main class="main">
+    <div><span class="crumb">سیستم</span><h1 class="h1">تنظیمات</h1></div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+      <nav class="card up stabs" aria-label="بخش‌های تنظیمات" style="flex: 0 0 240px; padding: 10px">
+        <sc-for list="{{tabs}}" as="t" hint-placeholder-count="5"><button type="button" class="{{t.cls}}" onClick="{{t.pick}}" aria-current="{{t.cur}}"><b>{{t.t}}</b><span>{{t.d}}</span></button></sc-for>
+      </nav>
+
+      <section class="card up" style="flex: 1 1 640px; display: flex; flex-direction: column; gap: 14px; animation-delay: .05s" aria-label="{{tabName}}">
+
+        <sc-if value="{{isAI}}" hint-placeholder-val="{{ true }}">
+          <div class="grp">
+            <div style="display: flex; justify-content: space-between; align-items: center"><h3>اتصال سرویس تحلیل</h3><span class="ok"><i></i>متصل · آخرین درخواست ۲ دقیقه پیش</span></div>
+            <div class="g2">
+              <label class="fld">سرویس‌دهنده<select class="sel"><option>Claude (Anthropic)</option><option>سرویس دیگر</option></select></label>
+              <label class="fld">مدل<select class="sel" dir="ltr"><option>claude-sonnet-5-5</option><option>claude-haiku-5-5</option><option>claude-opus-5-5</option></select></label>
+              <label class="fld">کلید API<input class="inp" type="password" value="sk-ant-placeholder-0000" dir="ltr" autocomplete="off"></label>
+              <label class="fld">سقف درخواست روزانه برای هر مراجع<input class="inp" type="number" value="40"></label>
+            </div>
+          </div>
+          <div class="grp">
+            <h3>رفتار تحلیل غذا</h3>
+            <div class="trow"><div><b>تحلیل عکس غذا</b><span class="sub">مراجع اول اسم غذا را می‌نویسد، بعد عکس می‌گیرد</span></div><button type="button" class="toggle" onClick="{{t_photo}}" aria-pressed="{{p_photo}}"><span class="{{s_photo}}" aria-hidden="true"></span></button></div>
+            <div class="trow"><div><b>تحلیل متنی (نوشتن غذا)</b><span class="sub">مواد تشکیل‌دهنده و مقدار پیشنهادی را نشان می‌دهد</span></div><button type="button" class="toggle" onClick="{{t_text}}" aria-pressed="{{p_text}}"><span class="{{s_text}}" aria-hidden="true"></span></button></div>
+            <div class="trow"><div><b>پیشنهاد مقدار مجاز</b><span class="sub">بر اساس باقی‌ماندهٔ کالری و درشت‌مغذی‌های همان روز</span></div><button type="button" class="toggle" onClick="{{t_sugg}}" aria-pressed="{{p_sugg}}"><span class="{{s_sugg}}" aria-hidden="true"></span></button></div>
+            <div class="trow"><div><b>استخراج خودکار برگهٔ InBody</b><span class="sub">مقادیر کم‌اطمینان برای بررسی، زرد نشان داده می‌شوند</span></div><button type="button" class="toggle" onClick="{{t_inbody}}" aria-pressed="{{p_inbody}}"><span class="{{s_inbody}}" aria-hidden="true"></span></button></div>
+            <label class="fld">حد اطمینان برای علامت «بررسی کن»: {{conf}}٪<input class="rng" type="range" min="50" max="95" value="{{confV}}" onInput="{{onConf}}"></label>
+          </div>
+          <div class="grp">
+            <h3>دستور پایه برای تحلیل</h3>
+            <textarea style="min-height: 120px">واحدهای خانگی ایرانی (کفگیر، قاشق غذاخوری، کف دست، لیوان) را به گرم تبدیل کن. اگر مطمئن نیستی، مقدار متوسط را بگو و صادقانه بنویس که حدس است. خروجی: نام غذا، مواد، مقدار، کالری، کربوهیدرات، پروتئین، چربی، فیبر.</textarea>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{isSMS}}" hint-placeholder-val="{{ false }}">
+          <div class="grp">
+            <div style="display: flex; justify-content: space-between; align-items: center"><h3>اتصال سرویس پیامک</h3><span class="ok"><i></i>متصل · اعتبار ۱٬۲۴۰٬۰۰۰ تومان</span></div>
+            <div class="g2">
+              <label class="fld">سرویس‌دهنده<select class="sel"><option>کاوه‌نگار</option><option>ملی پیامک</option><option>فراز اس‌ام‌اس</option><option>sms.ir</option></select></label>
+              <label class="fld">کلید API<input class="inp" type="password" value="placeholder-key" dir="ltr" autocomplete="off"></label>
+              <label class="fld">شمارهٔ خط فرستنده<input class="inp" value="10000000000" dir="ltr"></label>
+              <label class="fld">روش ارسال<select class="sel"><option>فقط با الگو (Pattern) — پیشنهادی</option><option>متن آزاد</option></select></label>
+              <label class="fld">ساعت مجاز ارسال<span style="display: flex; gap: 6px; align-items: center"><input class="inp" type="time" value="08:00" dir="ltr"><span class="sub">تا</span><input class="inp" type="time" value="22:00" dir="ltr"></span></label>
+              <label class="fld">سقف پیامک هر مراجع در روز<input class="inp" type="number" value="2"></label>
+            </div>
+            <div style="display: flex; gap: 8px"><button type="button" class="btn gh" onClick="{{testSms}}">ارسال پیامک آزمایشی</button></div>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start">
+            <div class="grp" style="flex: 1 1 360px">
+              <div style="display: flex; justify-content: space-between; align-items: center"><h3>الگوهای پیامک</h3><button type="button" class="btn pri sm" onClick="{{newTpl}}">+ تعریف الگو</button></div>
+              <span class="sub" style="font-size: 11px; line-height: 1.8">متن هر الگو در پنل سرویس پیامک ثبت و تأیید می‌شود. سیستم فقط «نام الگو» و مقدار پارامترها را از طریق API می‌فرستد.</span>
+              <sc-for list="{{tpls}}" as="t" hint-placeholder-count="7">
+                <button type="button" class="{{t.cls}}" onClick="{{t.pick}}">
+                  <span style="display: flex; flex-direction: column; gap: 3px; text-align: right; min-width: 0"><b dir="ltr" style="text-align: right; font-size: 13px">{{t.n}}</b><span class="sub" style="font-size: 11px">{{t.d}} · {{t.used}}</span></span>
+                  <span class="pill" style="background: {{t.bg}}; color: {{t.fg}}">{{t.st}}</span>
+                </button>
+              </sc-for>
+            </div>
+
+            <div class="grp" style="flex: 1 1 420px; background: #fff">
+              <div style="display: flex; justify-content: space-between; align-items: center"><h3>{{tf.head}}</h3><sc-if value="{{tf.canDel}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn red sm" onClick="{{askTplDel}}">حذف</button></sc-if></div>
+              <div class="g2">
+                <label class="fld">نام الگو در پنل پیامک<input class="inp" dir="ltr" value="{{tf.n}}" onInput="{{onTplN}}" placeholder="missed-meal-reminder"></label>
+                <label class="fld">عنوان فارسی<input class="inp" value="{{tf.d}}" onInput="{{onTplD}}" placeholder="یادآوری وعده"></label>
+              </div>
+              <div class="fld"><span>پارامترها ← مقدار از سیستم</span>
+                <sc-for list="{{tf.params}}" as="r" hint-placeholder-count="2">
+                  <div style="display: grid; grid-template-columns: 130px minmax(0, 1fr) 34px; gap: 8px; align-items: center">
+                    <input class="inp" dir="ltr" value="{{r.k}}" onInput="{{r.onK}}" aria-label="نام پارامتر">
+                    <select class="sel" onChange="{{r.onV}}" aria-label="مقدار"><sc-for list="{{r.opts}}" as="o" hint-placeholder-count="7"><option value="{{o.v}}" selected="{{o.sel}}">{{o.t}}</option></sc-for></select>
+                    <button type="button" class="ib" onClick="{{r.del}}" aria-label="حذف پارامتر">×</button>
+                  </div>
+                </sc-for>
+                <button type="button" class="btn gh sm" onClick="{{addParam}}" style="align-self: flex-start">+ پارامتر</button>
+              </div>
+              <label class="fld">متن تأییدشده در پنل (فقط برای پیش‌نمایش)<textarea value="{{tf.text}}" onInput="{{onTplText}}"></textarea></label>
+              <div class="fld"><span>پیش‌نمایش برای «سارا محمدی»</span><div style="padding: 12px; border-radius: 12px 12px 4px 12px; background: rgb(27 110 82 / .08); font-size: 13px; line-height: 1.9; max-width: 360px">{{tf.prev}}</div></div>
+              <div style="padding: 10px 12px; border-radius: 9px; background: rgb(13 42 33 / .04); font-size: 11.5px; line-height: 1.9" dir="ltr">{{tf.api}}</div>
+              <button type="button" class="btn pri" onClick="{{saveTpl}}">ذخیرهٔ الگو</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{isApp}}" hint-placeholder-val="{{ false }}">
+          <div class="grp">
+            <h3>فیلدهای فرم مراجع جدید</h3>
+            <span class="sub" style="font-size: 11.5px">نام، نام خانوادگی و موبایل همیشه اجباری‌اند. بقیه را روشن یا خاموش کن.</span>
+            <sc-for list="{{fields}}" as="f" hint-placeholder-count="7">
+              <div class="trow"><div><b>{{f.t}}</b></div><span style="display: flex; gap: 14px; align-items: center"><button type="button" class="toggle" onClick="{{f.tShow}}" aria-pressed="{{f.pShow}}"><span class="{{f.sShow}}" aria-hidden="true"></span>نمایش</button><button type="button" class="toggle" onClick="{{f.tReq}}" aria-pressed="{{f.pReq}}" disabled="{{f.noReq}}" style="opacity: {{f.reqOp}}"><span class="{{f.sReq}}" aria-hidden="true"></span>اجباری</button></span></div>
+            </sc-for>
+          </div>
+          <div class="grp">
+            <h3>اپ مراجع</h3>
+            <div class="g2">
+              <label class="fld">نام اپ<input class="inp" value="کلینیک لاغری حیدری"></label>
+              <label class="fld">شمارهٔ پشتیبانی<input class="inp" value="021-00000000" dir="ltr"></label>
+              <label class="fld">آستانهٔ هشدار زرد (درصد سقف کالری)<input class="inp" type="number" value="85"></label>
+              <label class="fld">روزهای هشدار پایان اشتراک<input class="inp" type="number" value="7"></label>
+            </div>
+            <div class="trow"><div><b>چت آنلاین برای همه</b><span class="sub">برای یک مراجع خاص از پروندهٔ او بسته می‌شود</span></div><button type="button" class="toggle" onClick="{{t_chat}}" aria-pressed="{{p_chat}}"><span class="{{s_chat}}" aria-hidden="true"></span></button></div>
+            <div class="trow"><div><b>ثبت غذا برای روزهای گذشته</b><span class="sub">تا ۲ روز قبل از تقویم</span></div><button type="button" class="toggle" onClick="{{t_past}}" aria-pressed="{{p_past}}"><span class="{{s_past}}" aria-hidden="true"></span></button></div>
+            <div class="trow"><div><b>قفل اپ بعد از پایان اشتراک</b><span class="sub">فقط پروفایل و صفحهٔ تمدید باز می‌ماند</span></div><button type="button" class="toggle" onClick="{{t_lock}}" aria-pressed="{{p_lock}}"><span class="{{s_lock}}" aria-hidden="true"></span></button></div>
+            <div class="trow"><div><b>آپلود عکس پیشرفت توسط مراجع</b><span class="sub">در غیر این صورت فقط کلینیک آپلود می‌کند</span></div><button type="button" class="toggle" onClick="{{t_prog}}" aria-pressed="{{p_prog}}"><span class="{{s_prog}}" aria-hidden="true"></span></button></div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{isMeals}}" hint-placeholder-val="{{ false }}">
+          <div class="grp">
+            <div style="display: flex; justify-content: space-between; align-items: center"><h3>کتابخانهٔ وعده‌ها</h3><a href="ADiets.dc.html" class="btn gh sm">چیدن وعده‌ها در الگوها ←</a></div>
+            <span class="sub" style="font-size: 11.5px; line-height: 1.8">وعده‌هایی که اینجا تعریف شوند در «الگوهای رژیم» قابل انتخاب‌اند. بازهٔ زمانی برای رنگ‌گرفتن وعدهٔ دیرشده در اپ و یادآوری خودکار استفاده می‌شود.</span>
+            <div class="mt sub" style="font-size: 11px; font-weight: 800"><span>نام وعده</span><span>از ساعت</span><span>تا ساعت</span><span>یادآوری بعد از</span><span></span></div>
+            <sc-for list="{{meals}}" as="m" hint-placeholder-count="7">
+              <div class="mt">
+                <input class="inp" value="{{m.n}}" onInput="{{m.onN}}" aria-label="نام وعده">
+                <input class="inp" type="time" value="{{m.a}}" onInput="{{m.onA}}" dir="ltr" aria-label="شروع">
+                <input class="inp" type="time" value="{{m.b}}" onInput="{{m.onB}}" dir="ltr" aria-label="پایان">
+                <select class="sel" aria-label="یادآوری"><option>پایان بازه</option><option>۳۰ دقیقه بعد</option><option>بدون یادآوری</option></select>
+                <button type="button" class="ib" onClick="{{m.ask}}" aria-label="حذف {{m.n}}">×</button>
+              </div>
+            </sc-for>
+            <button type="button" class="btn gh" onClick="{{addMeal}}" style="align-self: flex-start">+ وعدهٔ جدید</button>
+          </div>
+        </sc-if>
+
+
+        <div style="display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid rgb(13 42 33 / .08); padding-top: 14px"><button type="button" class="btn pri" onClick="{{save}}">ذخیرهٔ تغییرات</button></div>
+      </section>
+    </div>
+
+    <sc-if value="{{confirm}}" hint-placeholder-val="{{ false }}">
+      <div class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="cf">
+        <div class="card" style="width: 400px; display: flex; flex-direction: column; gap: 12px; background: #fff">
+          <b id="cf" style="font-size: 15px">«{{delName}}» حذف شود؟</b>
+          <span class="sub" style="line-height: 1.9">{{delNote}}</span>
+          <div style="display: flex; gap: 8px"><button type="button" class="btn red" style="flex: 1" onClick="{{doDel}}">بله، حذف کن</button><button type="button" class="btn gh" style="flex: 1" onClick="{{noDel}}">انصراف</button></div>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status">{{toastT}}</div></sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1250}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      tab: 'sms', conf: 75, toast: '', del: -1, newTpl: '',
+      sw: { photo: true, text: true, sugg: true, inbody: true, chat: true, past: true, lock: true, prog: false },
+      fields: [['ایمیل', true, false], ['جنسیت', true, true], ['تاریخ تولد', true, true], ['کد ملی', false, false], ['شهر', true, false], ['شغل', true, false], ['معرف', false, false]],
+      tsel: 0, tdel: false,
+      tpls: [
+        { n: 'missed-meal-reminder', d: 'یادآوری وعدهٔ ثبت‌نشده', p: [['token', 'name'], ['token2', 'meal']], text: '%token% جان، %token2% امروز هنوز ثبت نشده. ثبتش فقط چند ثانیه وقت می‌گیرد. کلینیک حیدری', st: 'ok', used: 2 },
+        { n: 'no-log-today', d: 'هیچ ثبتی امروز', p: [['token', 'name']], text: '%token% جان، امروز هنوز چیزی ثبت نکردی. کلینیک حیدری', st: 'ok', used: 1 },
+        { n: 'we-miss-you', d: 'چند روز بدون ثبت', p: [['token', 'name']], text: '%token% جان، چند روزی است از تو خبری نیست. منتظرت هستیم.', st: 'ok', used: 1 },
+        { n: 'program-activated', d: 'فعال شدن برنامه', p: [['token', 'name'], ['token2', 'days']], text: '%token% جان، برنامهٔ %token2% روزهٔ تو فعال شد. ورود: heidari.app', st: 'ok', used: 1 },
+        { n: 'renew-reminder', d: 'یادآوری تمدید', p: [['token', 'name'], ['token2', 'days']], text: '%token% جان، %token2% روز از برنامه‌ات مانده. برای تمدید وارد اپ شو.', st: 'ok', used: 2 },
+        { n: 'renew-discount', d: 'تمدید با تخفیف', p: [['token', 'name'], ['token2', 'percent']], text: '%token% جان، تمدید این هفته با %token2% درصد تخفیف.', st: 'wait', used: 0 },
+        { n: 'login-otp', d: 'کد ورود مراجع', p: [['token', 'code']], text: 'کد ورود شما: %token%', st: 'ok', used: 0 }
+      ],
+      meals: [['صبحانه', '07:00', '10:00'], ['میان‌وعدهٔ صبح', '10:00', '12:00'], ['ناهار', '12:00', '15:00'], ['میان‌وعدهٔ عصر', '16:00', '18:00'], ['شام', '19:00', '22:00'], ['قبل از خواب', '22:00', '23:59'], ['قبل از ورزش', '', '']]
+    };
+  }
+  renderVals() {
+    const fa = (x) => String(x).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    const I = {
+      dash: 'M4 13h7V4H4zM13 20h7v-9h-7zM13 4v5h7V4zM4 20h7v-5H4z', add: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M19 8v6M16 11h6',
+      users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6', meal: 'M4 3v8a3 3 0 0 0 6 0V3M7 3v18M17 3c-2 2-3 5-3 8h4V3zM18 11v10',
+      exp: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2', chat: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z', auto: 'M13 3 4 14h7l-1 7 9-11h-7z',
+      diet: 'M5 20c0-8.5 6-15 15-15 0 9-6.5 15-15 15zM5 20l8.5-8.5', pkg: 'M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10', book: 'M4 5h11a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3zM8 9h6M8 13h6',
+      gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z'
+    };
+    const NAV = [['داشبورد', 'AdminDash', I.dash], ['مراجع جدید', 'AUserNew', I.add], ['مراجعان و برنامه‌ها', 'APrograms', I.users], ['پایش ثبت وعده‌ها', 'ALogging', I.meal], ['تمام‌شده و تمدیدنشده', 'AExpired', I.exp], ['چت آنلاین', 'AChat', I.chat], ['پیام‌های خودکار', 'AAutoMsg', I.auto], ['الگوهای رژیم', 'ADiets', I.diet], ['بسته‌ها', 'APackages', I.pkg], ['مقاله‌ها و ویدئوها', 'AArticles', I.book], ['کارشناسان و مدیران', 'AStaff', I.users], ['تنظیمات', 'ASettings', I.gear]];
+    const nav = NAV.map((n) => ({ name: n[0], href: n[1] + '.dc.html', icon: n[2], cls: n[1] === 'ASettings' ? 'nav-i on' : 'nav-i' }));
+    const s = this.state;
+    const TABS = [['ai', 'هوش مصنوعی', 'تحلیل غذا و InBody'], ['sms', 'پیامک', 'سرویس، فرستنده، الگوها'], ['app', 'اپ', 'فیلدها و رفتار اپ مراجع'], ['meals', 'وعده‌ها', 'نام و بازهٔ زمانی وعده‌ها']];
+    const flash = (t) => { this.setState({ toast: t }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 2200); };
+    const tog = {};
+    Object.keys(s.sw).forEach((k) => { tog['t_' + k] = () => this.setState((st) => ({ sw: Object.assign({}, st.sw, { [k]: !st.sw[k] }) })); tog['p_' + k] = s.sw[k] ? 'true' : 'false'; tog['s_' + k] = s.sw[k] ? 'sw on' : 'sw'; });
+    const setMeal = (i, j, v) => this.setState((st) => ({ meals: st.meals.map((m, k) => { if (k !== i) return m; const c = m.slice(); c[j] = v; return c; }) }));
+    const setF = (i, j) => this.setState((st) => ({ fields: st.fields.map((f, k) => { if (k !== i) return f; const c = f.slice(); c[j] = !c[j]; if (j === 1 && !c[1]) c[2] = false; return c; }) }));
+    return Object.assign({
+      nav,
+      tabs: TABS.map((t) => ({ t: t[1], d: t[2], cls: s.tab === t[0] ? 'st on' : 'st', cur: s.tab === t[0] ? 'page' : 'false', pick: () => this.setState({ tab: t[0] }) })),
+      tabName: TABS.find((t) => t[0] === s.tab)[1],
+      isAI: s.tab === 'ai', isSMS: s.tab === 'sms', isApp: s.tab === 'app', isMeals: s.tab === 'meals',
+      conf: fa(s.conf), confV: s.conf, onConf: (e) => this.setState({ conf: +e.target.value }),
+      tpls: s.tpls.map((t, i) => ({ n: t.n, d: t.d, used: t.used ? 'در ' + fa(t.used) + ' قانون خودکار' : 'استفادهٔ دستی', st: t.st === 'ok' ? 'تأییدشده' : 'در انتظار تأیید', bg: t.st === 'ok' ? 'rgb(27 110 82 / .1)' : 'rgb(210 154 30 / .16)', fg: t.st === 'ok' ? '#14553f' : '#7a5410', cls: i === s.tsel ? 'ti on' : 'ti', pick: () => this.setState({ tsel: i }) })),
+      newTpl: () => this.setState((st) => ({ tpls: st.tpls.concat([{ n: '', d: '', p: [['token', 'name']], text: '%token% جان، ', st: 'wait', used: 0 }]), tsel: st.tpls.length })),
+      tf: (() => {
+        const t = s.tpls[s.tsel] || s.tpls[0];
+        const VARS = [['name', 'نام کوچک مراجع', 'سارا'], ['fullname', 'نام کامل', 'سارا محمدی'], ['meal', 'نام وعده', 'ناهار'], ['days', 'روز مانده / مدت', '۳'], ['enddate', 'تاریخ پایان', '۲ دی'], ['percent', 'درصد تخفیف', '۱۰'], ['code', 'کد ورود', '۴۸۲۱']];
+        const val = (v) => (VARS.find((x) => x[0] === v) || ['', '', ''])[2];
+        let prev = t.text; t.p.forEach((r) => { prev = prev.split('%' + r[0] + '%').join(val(r[1])); });
+        const setP = (fn) => this.setState((st) => ({ tpls: st.tpls.map((x, i) => i === st.tsel ? Object.assign({}, x, { p: fn(x.p.map((r) => r.slice())) }) : x) }));
+        return {
+          head: t.n ? 'تعریف الگو' : 'الگوی جدید', canDel: !!t.n, n: t.n, d: t.d, text: t.text, prev,
+          api: 'POST /verify/lookup  template=' + (t.n || '…') + '  receptor=0912•••1100  ' + t.p.map((r) => r[0] + '=' + r[1]).join('  '),
+          params: t.p.map((r, j) => ({ k: r[0], opts: VARS.map((v) => ({ v: v[0], t: v[1], sel: v[0] === r[1] })),
+            onK: (e) => setP((p) => { if (p[j]) p[j][0] = e.target.value; return p; }), onV: (e) => setP((p) => { if (p[j]) p[j][1] = e.target.value; return p; }), del: () => setP((p) => p.filter((_, k) => k !== j)) }))
+        };
+      })(),
+      addParam: () => this.setState((st) => ({ tpls: st.tpls.map((x, i) => i === st.tsel ? Object.assign({}, x, { p: x.p.concat([['token' + (x.p.length + 1), 'name']]) }) : x) })),
+      onTplN: (e) => this.setState((st) => ({ tpls: st.tpls.map((x, i) => i === st.tsel ? Object.assign({}, x, { n: e.target.value.replace(/[^a-z0-9-_]/gi, '') }) : x) })),
+      onTplD: (e) => this.setState((st) => ({ tpls: st.tpls.map((x, i) => i === st.tsel ? Object.assign({}, x, { d: e.target.value }) : x) })),
+      onTplText: (e) => this.setState((st) => ({ tpls: st.tpls.map((x, i) => i === st.tsel ? Object.assign({}, x, { text: e.target.value }) : x) })),
+      saveTpl: () => { const t = s.tpls[s.tsel]; flash(t && t.n ? 'الگو ذخیره شد؛ در پیام‌های خودکار قابل انتخاب است' : 'نام الگو را بنویس'); },
+      askTplDel: () => this.setState({ tdel: true }),
+      testSms: () => flash('پیامک آزمایشی به شمارهٔ مدیر ارسال شد'),
+      fields: s.fields.map((f, i) => ({ t: f[0], pShow: f[1] ? 'true' : 'false', sShow: f[1] ? 'sw on' : 'sw', tShow: () => setF(i, 1), pReq: f[2] ? 'true' : 'false', sReq: f[2] ? 'sw on' : 'sw', tReq: () => setF(i, 2), noReq: !f[1], reqOp: f[1] ? 1 : 0.4 })),
+      meals: s.meals.map((m, i) => ({ n: m[0], a: m[1], b: m[2], onN: (e) => setMeal(i, 0, e.target.value), onA: (e) => setMeal(i, 1, e.target.value), onB: (e) => setMeal(i, 2, e.target.value), ask: () => this.setState({ del: i }) })),
+      addMeal: () => this.setState((st) => ({ meals: st.meals.concat([['وعدهٔ جدید', '', '']]) })),
+      confirm: s.del >= 0 || s.tdel, delName: s.tdel ? 'الگوی ' + (s.tpls[s.tsel] || {}).n : s.del >= 0 ? s.meals[s.del][0] : '',
+      delNote: s.tdel ? 'قانون‌های خودکاری که از این الگو استفاده می‌کنند، دیگر پیامک نمی‌فرستند.' : 'از همهٔ الگوهایی که این وعده را دارند هم برداشته می‌شود. ثبت‌های قبلی مراجعان حفظ می‌شوند.',
+      doDel: () => { if (s.tdel) { this.setState((st) => ({ tpls: st.tpls.filter((_, k) => k !== st.tsel), tsel: 0, tdel: false })); flash('الگو حذف شد'); return; } this.setState((st) => ({ meals: st.meals.filter((_, k) => k !== st.del), del: -1 })); flash('وعده حذف شد'); },
+      noDel: () => this.setState({ del: -1, tdel: false }),
+      save: () => flash('تنظیمات ذخیره شد'),
+      toast: !!s.toast, toastT: s.toast
+    }, tog);
+  }
+}
+
+</script>
+</body>
+</html>

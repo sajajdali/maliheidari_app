@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>چت آنلاین</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap">
+<style>
+body{margin:0;background:#eef0ec}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+.root{min-height:100vh;display:flex;flex-wrap:wrap;align-items:flex-start;font-family:Vazirmatn,Tahoma,sans-serif;color:#0d2a21;background:radial-gradient(60% 50% at 85% 0%,rgb(31 138 95 / .16),rgb(31 138 95 / 0) 70%),radial-gradient(50% 45% at 10% 100%,rgb(201 162 90 / .18),rgb(201 162 90 / 0) 70%),linear-gradient(rgb(13 42 33 / .035) 1px,transparent 1px) 0 0/100% 32px,linear-gradient(90deg,rgb(13 42 33 / .035) 1px,transparent 1px) 0 0/32px 100%,#eef0ec}
+.side{flex:0 0 264px;min-width:0;align-self:stretch;position:sticky;top:0;height:100vh;padding:24px 14px 18px;display:flex;flex-direction:column;gap:2px;color:#fff;background:linear-gradient(180deg,rgb(14 46 36 / .9),rgb(8 30 23 / .95));backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-left:1px solid rgb(255 255 255 / .08)}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px 14px}
+.brand img{width:42px;height:42px;border-radius:9px;object-fit:cover}
+.brand b{display:block;font-size:15px;font-weight:900}.brand span{font-size:11px;font-weight:600;color:#e3c88a}
+.nav-lbl{font-size:10.5px;font-weight:800;color:rgb(255 255 255 / .38);padding:8px 12px 6px}
+.nav-i{position:relative;display:flex;align-items:center;gap:12px;min-height:38px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:600;color:rgb(255 255 255 / .68)}
+.nav-i:hover{background:rgb(255 255 255 / .06);color:#fff}
+.nav-i.on{background:linear-gradient(270deg,rgb(227 200 138 / .16),rgb(255 255 255 / .04));color:#fff;font-weight:800}
+.nav-i.on::before{content:"";position:absolute;right:-14px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:#e3c88a}
+.me{margin-top:auto;padding-top:14px;display:flex;align-items:center;gap:10px;border-top:1px solid rgb(255 255 255 / .1)}
+.me img{width:36px;height:36px;border-radius:9px;object-fit:cover;object-position:55% 18%}
+.me b{display:block;font-size:12.5px}.me span{font-size:11px;color:rgb(255 255 255 / .6)}
+.main{flex:999 1 640px;min-width:0;height:100vh;padding:22px 28px 22px;display:flex;flex-direction:column;gap:14px}
+.crumb{font-size:12px;font-weight:600;color:#6a776f}
+.card{position:relative;border-radius:14px;background:linear-gradient(160deg,rgb(255 255 255 / .74),rgb(255 255 255 / .5));backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border:1px solid rgb(255 255 255 / .75);box-shadow:0 1px 0 rgb(255 255 255 / .9) inset,0 18px 40px -26px rgb(13 42 33 / .35);min-width:0}
+.sub{font-size:12px;font-weight:600;color:#5d6a63}
+.btn{min-height:38px;padding:0 14px;border-radius:9px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:800 12.5px/1 Vazirmatn,sans-serif}
+.btn.pri{color:#fff;background:linear-gradient(180deg,#1b6e52,#0f4a37);box-shadow:0 10px 22px -12px rgb(15 74 55 / .8)}
+.btn.gh{color:#0d2a21;background:rgb(255 255 255 / .75);border:1px solid rgb(13 42 33 / .1)}
+.btn.red{color:#a4321f;background:rgb(200 65 47 / .08);border:1px solid rgb(200 65 47 / .25)}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:10px;background:rgb(13 42 33 / .06)}
+.tabs button{flex:1;min-height:32px;padding:0 8px;border:0;border-radius:7px;cursor:pointer;font:800 11.5px/1 Vazirmatn,sans-serif;color:#4f5d56;background:transparent}
+.tabs button.on{background:#fff;color:#0d2a21;box-shadow:0 2px 8px -3px rgb(13 42 33 / .3)}
+.inp{width:100%;height:40px;border-radius:9px;border:1px solid rgb(13 42 33 / .12);background:rgb(255 255 255 / .85);padding:0 12px;font:600 13px/1 Vazirmatn,sans-serif;color:#0d2a21;outline:none}
+.inp:focus{border-color:#1b6e52;box-shadow:0 0 0 3px rgb(27 110 82 / .14)}
+.conv{width:100%;border:0;background:transparent;cursor:pointer;text-align:right;font-family:Vazirmatn,sans-serif;color:#0d2a21;display:flex;gap:10px;align-items:center;padding:10px;border-radius:10px}
+.conv:hover{background:rgb(255 255 255 / .6)}
+.conv.on{background:#fff;box-shadow:0 0 0 1.5px rgb(27 110 82 / .5)}
+.av{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto;font-weight:900;font-size:15px;color:#fff;position:relative}
+.dot{position:absolute;bottom:-2px;left:-2px;width:11px;height:11px;border-radius:50%;background:#1f8a5f;border:2px solid #fff}
+.badge{min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:inline-grid;place-items:center;font-size:11px;font-weight:900;color:#fff;background:#1b6e52}
+.b{max-width:70%;padding:10px 13px;border-radius:12px;font-size:13px;line-height:1.9;display:flex;flex-direction:column;gap:4px}
+.b.them{align-self:flex-start;background:#fff;border:1px solid rgb(13 42 33 / .07);border-top-right-radius:4px}
+.b.us{align-self:flex-end;color:#fff;background:linear-gradient(170deg,#1b6e52,#0f4a37);border-top-left-radius:4px}
+.b small{font-size:10.5px;font-weight:600;opacity:.65}
+.ph{width:200px;height:130px;border-radius:9px;display:grid;place-items:center;font-size:11px;color:#e3c88a;background:radial-gradient(90% 80% at 50% 40%,#1c4536,#0b1a15)}
+.toggle{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font:800 12.5px/1 Vazirmatn,sans-serif;color:#34433c;border:0;background:none;padding:0}
+.sw{width:38px;height:22px;border-radius:999px;background:rgb(13 42 33 / .18);position:relative;flex:0 0 auto}
+.sw::after{content:"";position:absolute;top:3px;right:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:right .2s}
+.sw.on{background:#c8412f}.sw.on::after{right:19px}
+.qr{border:1px solid rgb(13 42 33 / .1);background:rgb(255 255 255 / .7);border-radius:999px;padding:6px 11px;font:700 11.5px/1 Vazirmatn,sans-serif;color:#34433c;cursor:pointer}
+.row{display:flex;justify-content:space-between;font-size:12.5px;gap:8px}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.up{animation:up .45s cubic-bezier(.2,.8,.2,1) both}
+@media (max-width:900px){.side{flex:1 1 100%;height:auto;position:static}.main{height:auto}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important}}
+</style>
+</helmet>
+<div class="root" dir="rtl">
+  <aside class="side" aria-label="منوی پنل">
+    <div class="brand"><img src="/_blob/ef849425219333f0734b4931ea235c23" alt="لوگوی M.HEIDARI"><div><b>کلینیک حیدری</b><span>پنل مدیریت</span></div></div>
+    <span class="nav-lbl">منوی اصلی</span>
+    <nav style="display: flex; flex-direction: column; gap: 2px">
+      <sc-for list="{{nav}}" as="n" hint-placeholder-count="11">
+        <a href="{{n.href}}" class="{{n.cls}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{n.icon}}"></path></svg>{{n.name}}</a>
+      </sc-for>
+    </nav>
+    <div class="me"><img src="/_blob/ec0b5230fa33aa3af0511a1ea5aabcb8" alt=""><div><b>مدیر کلینیک</b><span>دسترسی کامل</span></div></div>
+  </aside>
+
+  <main class="main">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px">
+      <div><span class="crumb">ارتباط</span><h1 style="margin: 2px 0 0; font-size: 24px; font-weight: 900">چت آنلاین</h1></div>
+      <span class="sub">{{openCount}} گفتگوی باز · {{unreadTotal}} پیام خوانده‌نشده · میانگین پاسخ ۱۲ دقیقه</span>
+    </div>
+
+    <div style="flex: 1; min-height: 0; display: flex; gap: 14px">
+      <!-- list -->
+      <section class="card up" aria-label="گفتگوها" style="flex: 0 0 320px; display: flex; flex-direction: column; gap: 10px; padding: 14px; min-height: 0">
+        <label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">جستجو</label>
+        <input id="q" class="inp" placeholder="جستجوی نام یا شماره…" value="{{q}}" onInput="{{onQ}}">
+        <div class="tabs" role="tablist" aria-label="فیلتر"><sc-for list="{{filters}}" as="f" hint-placeholder-count="4"><button type="button" role="tab" aria-selected="{{f.sel}}" class="{{f.cls}}" onClick="{{f.pick}}">{{f.t}}</button></sc-for></div>
+        <div style="flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 2px">
+          <sc-for list="{{list}}" as="c" hint-placeholder-count="8">
+            <button type="button" class="{{c.cls}}" onClick="{{c.pick}}" aria-current="{{c.cur}}">
+              <span class="av" style="background: {{c.col}}">{{c.ini}}<sc-if value="{{c.online}}" hint-placeholder-val="{{ false }}"><i class="dot" aria-label="آنلاین"></i></sc-if></span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+                <span style="display: flex; justify-content: space-between; gap: 6px"><b style="font-size: 13px">{{c.name}}</b><span class="sub" style="font-size: 10.5px">{{c.time}}</span></span>
+                <span style="display: flex; justify-content: space-between; gap: 6px; align-items: center"><span class="sub" style="font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.last}}</span>
+                  <sc-if value="{{c.unread}}" hint-placeholder-val="{{ false }}"><span class="badge">{{c.u}}</span></sc-if>
+                  <sc-if value="{{c.closed}}" hint-placeholder-val="{{ false }}"><span style="font-size: 10.5px; font-weight: 800; color: #a4321f">بسته</span></sc-if>
+                </span>
+              </span>
+            </button>
+          </sc-for>
+          <sc-if value="{{noList}}" hint-placeholder-val="{{ false }}"><span class="sub" style="padding: 20px; text-align: center">گفتگویی پیدا نشد</span></sc-if>
+        </div>
+      </section>
+
+      <!-- conversation -->
+      <section class="card up" aria-label="گفتگو" style="flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; animation-delay: .05s">
+        <header style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-bottom: 1px solid rgb(13 42 33 / .07)">
+          <div style="display: flex; align-items: center; gap: 10px"><span class="av" style="background: {{cur.col}}">{{cur.ini}}</span><div><b style="font-size: 14.5px">{{cur.name}}</b><div class="sub" style="font-size: 11px">{{cur.status}}</div></div></div>
+          <button type="button" class="toggle" onClick="{{toggle}}" aria-pressed="{{closedP}}"><span class="{{swCls}}" aria-hidden="true"></span>{{toggleT}}</button>
+        </header>
+        <div style="flex: 1; min-height: 0; overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+          <span class="sub" style="align-self: center; font-size: 11px; padding: 3px 10px; border-radius: 6px; background: rgb(13 42 33 / .05)">امروز</span>
+          <sc-for list="{{msgs}}" as="m" hint-placeholder-count="5">
+            <div class="{{m.cls}}"><sc-if value="{{m.photo}}" hint-placeholder-val="{{ false }}"><span class="ph" role="img" aria-label="عکس ارسالی مراجع">عکس غذا</span></sc-if><span>{{m.t}}</span><small>{{m.meta}}</small></div>
+          </sc-for>
+          <sc-if value="{{closed}}" hint-placeholder-val="{{ false }}"><span style="align-self: center; font-size: 12px; font-weight: 800; color: #a4321f; padding: 6px 12px; border-radius: 8px; background: rgb(200 65 47 / .08)">چت توسط مدیر بسته شد · مراجع نمی‌تواند پیام جدید بفرستد</span></sc-if>
+        </div>
+        <footer style="padding: 12px 16px; border-top: 1px solid rgb(13 42 33 / .07); display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{quick}}" as="r" hint-placeholder-count="3"><button type="button" class="qr" onClick="{{r.use}}">{{r.t}}</button></sc-for></div>
+          <div style="display: flex; gap: 8px">
+            <label for="msg" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">متن پیام</label>
+            <input id="msg" class="inp" placeholder="پاسخ بنویس…" value="{{draft}}" onInput="{{onDraft}}" onKeyDown="{{onKey}}">
+            <button type="button" class="btn gh" aria-label="پیوست عکس یا مقاله">پیوست</button>
+            <button type="button" class="btn pri" onClick="{{send}}">ارسال</button>
+          </div>
+        </footer>
+      </section>
+
+      <!-- context -->
+      <aside class="card up" aria-label="اطلاعات مراجع" style="flex: 0 0 270px; padding: 16px; display: flex; flex-direction: column; gap: 10px; animation-delay: .1s">
+        <b style="font-size: 14px">خلاصهٔ مراجع</b>
+        <div class="row"><span class="sub">برنامه</span><b>{{cur.plan}}</b></div>
+        <div class="row"><span class="sub">روز مانده</span><b>{{cur.days}}</b></div>
+        <div class="row"><span class="sub">امروز</span><b>{{cur.today}}</b></div>
+        <div class="row"><span class="sub">تغییر وزن</span><b style="color: #14553f" dir="ltr">{{cur.dw}}</b></div>
+        <div class="row"><span class="sub">پایبندی</span><b>{{cur.adh}}</b></div>
+        <a href="AUserProfile.dc.html" class="btn gh" style="margin-top: 4px">پروندهٔ کامل</a>
+        <div style="margin-top: auto; padding: 10px; border-radius: 10px; background: rgb(201 162 90 / .1); border: 1px solid rgb(201 162 90 / .25); font-size: 12px; line-height: 1.9">
+          <b style="display: block; font-size: 11.5px; color: #7a5a22">یادداشت مدیر</b>{{cur.note}}
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      sel: 0, filter: 'all', q: '', draft: '', closed: { 4: true },
+      extra: {}
+    };
+  }
+  renderVals() {
+    const fa = (x) => String(x).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    const I = {
+      dash: 'M4 13h7V4H4zM13 20h7v-9h-7zM13 4v5h7V4zM4 20h7v-5H4z', add: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M19 8v6M16 11h6',
+      users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6', meal: 'M4 3v8a3 3 0 0 0 6 0V3M7 3v18M17 3c-2 2-3 5-3 8h4V3zM18 11v10',
+      exp: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2', chat: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z', auto: 'M13 3 4 14h7l-1 7 9-11h-7z',
+      diet: 'M5 20c0-8.5 6-15 15-15 0 9-6.5 15-15 15zM5 20l8.5-8.5', pkg: 'M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10', book: 'M4 5h11a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3zM8 9h6M8 13h6',
+      gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z'
+    };
+    const CUR = 'AChat';
+    const NAV = [['داشبورد', 'AdminDash', I.dash], ['مراجع جدید', 'AUserNew', I.add], ['مراجعان و برنامه‌ها', 'APrograms', I.users], ['پایش ثبت وعده‌ها', 'ALogging', I.meal], ['تمام‌شده و تمدیدنشده', 'AExpired', I.exp], ['چت آنلاین', 'AChat', I.chat], ['پیام‌های خودکار', 'AAutoMsg', I.auto], ['الگوهای رژیم', 'ADiets', I.diet], ['بسته‌ها', 'APackages', I.pkg], ['مقاله‌ها و ویدئوها', 'AArticles', I.book], ['کارشناسان و مدیران', 'AStaff', I.users], ['تنظیمات', 'ASettings', I.gear]];
+    const s = this.state;
+    const COLS = ['#1f8a5f', '#c9a25a', '#3f6f8f', '#8a5a9a', '#b5603a', '#2f7d74', '#6d7b3a', '#a14a64'];
+    const C = [
+      { name: 'سارا محمدی', last: 'برای شام امشب چی پیشنهاد می‌دید؟', time: '۱۹:۰۸', u: 2, online: true, plan: 'سه‌ماهه · کاهش وزن', days: '۲۰', today: '۷۶۰ از ۱۴۰۰', dw: '−6.4 kg', adh: '۷۸٪', note: 'به شیرینی بعد از شام حساس است.',
+        msgs: [['them', 'سلام، ناهارم رو یادم رفت ثبت کنم.', '۱۴:۰۲'], ['us', 'اشکالی نداره؛ از تقویم برای همون روز ثبت کن.', 'کارشناس · ۱۴:۱۰ · خوانده شد'], ['them', 'این برای میان‌وعده خوبه؟', '۱۷:۴۰', true], ['us', 'آره، فقط نصفش رو بخور و ماست کم‌چرب کنارش بذار.', 'کارشناس · ۱۷:۵۲ · خوانده شد'], ['them', 'برای شام امشب چی پیشنهاد می‌دید؟', '۱۹:۰۸']] },
+      { name: 'رضا کریمی', last: 'امروز وزنم ۹۰۰ گرم کم شد!', time: '۱۸:۳۰', u: 1, online: true, plan: 'دوماهه · فستینگ', days: '۳۴', today: '۱۲۱۰ از ۱۸۰۰', dw: '−3.1 kg', adh: '۸۶٪', note: 'ورزش صبحگاهی دارد.',
+        msgs: [['them', 'امروز وزنم ۹۰۰ گرم کم شد!', '۱۸:۳۰']] },
+      { name: 'مریم احمدی', last: 'ممنون از راهنمایی‌تون', time: '۱۶:۱۵', u: 0, online: false, plan: 'یک‌ماهه · کاهش وزن', days: '۶', today: '—', dw: '−1.8 kg', adh: '۵۲٪', note: 'ثبت شام را اغلب جا می‌اندازد.',
+        msgs: [['us', 'مریم جان، دیروز شام ثبت نشده بود.', 'کارشناس · ۱۵:۴۰ · خوانده شد'], ['them', 'ممنون از راهنمایی‌تون', '۱۶:۱۵']] },
+      { name: 'حمید رضایی', last: 'نان سنگک جایگزین داره؟', time: '۱۳:۰۲', u: 3, online: false, plan: 'سه‌ماهه · پروتئین بالا', days: '۷۱', today: '۹۵۰ از ۲۱۰۰', dw: '−2.2 kg', adh: '۷۱٪', note: '—',
+        msgs: [['them', 'سلام', '۱۲:۵۸'], ['them', 'نان سنگک جایگزین داره؟', '۱۳:۰۲']] },
+      { name: 'نگار صادقی', last: 'چرا رژیم من جواب نمیده؟؟', time: 'دیروز', u: 0, online: false, plan: 'دوماهه · کاهش وزن', days: '۱۲', today: '۰ از ۱۳۰۰', dw: '+0.4 kg', adh: '۳۱٪', note: 'پیام‌های تکراری زیاد؛ چت بسته شد، تماس تلفنی گرفته شود.',
+        msgs: [['them', 'چرا رژیم من جواب نمیده؟؟', 'دیروز ۲۲:۱۰']] },
+      { name: 'علی بیرامی', last: 'برنامه فعال شد، ممنون', time: 'دیروز', u: 0, online: false, plan: 'یک‌ماهه · کاهش وزن', days: '۲۹', today: '۴۲۰ از ۲۱۸۹', dw: '0.0 kg', adh: '—', note: 'مراجع جدید.',
+        msgs: [['them', 'برنامه فعال شد، ممنون', 'دیروز ۱۱:۲۰']] }
+    ];
+    const ex = s.extra;
+    const listed = C.map((c, i) => ({ c, i })).filter(({ c, i }) => {
+      if (s.q && c.name.indexOf(s.q) < 0) return false;
+      if (s.filter === 'unread') return c.u > 0 && i !== s.sel;
+      if (s.filter === 'open') return !s.closed[i];
+      if (s.filter === 'closed') return !!s.closed[i];
+      return true;
+    });
+    const cur = C[s.sel];
+    const closed = !!s.closed[s.sel];
+    const msgs = cur.msgs.concat((ex[s.sel] || []).map((t) => ['us', t, 'کارشناس · الان · ارسال شد']));
+    const unreadTotal = C.reduce((a, c, i) => a + (i === s.sel ? 0 : c.u), 0);
+    const send = () => {
+      const t = s.draft.trim(); if (!t) return;
+      this.setState((st) => ({ draft: '', extra: Object.assign({}, st.extra, { [st.sel]: (st.extra[st.sel] || []).concat([t]) }) }));
+    };
+    return {
+      nav: NAV.map((n) => ({ name: n[0], href: n[1] + '.dc.html', icon: n[2], cls: n[1] === CUR ? 'nav-i on' : 'nav-i' })),
+      openCount: fa(C.length - Object.keys(s.closed).filter((k) => s.closed[k]).length), unreadTotal: fa(unreadTotal),
+      q: s.q, onQ: (e) => this.setState({ q: e.target.value }),
+      filters: [['all', 'همه'], ['unread', 'خوانده‌نشده'], ['open', 'باز'], ['closed', 'بسته']].map((f) => ({ t: f[1], cls: s.filter === f[0] ? 'on' : '', sel: s.filter === f[0] ? 'true' : 'false', pick: () => this.setState({ filter: f[0] }) })),
+      list: listed.map(({ c, i }) => ({
+        name: c.name, ini: c.name[0], col: COLS[i], last: (ex[i] && ex[i].length) ? 'شما: ' + ex[i][ex[i].length - 1] : c.last, time: c.time, online: c.online,
+        unread: c.u > 0 && i !== s.sel, u: fa(c.u), closed: !!s.closed[i],
+        cls: i === s.sel ? 'conv on' : 'conv', cur: i === s.sel ? 'true' : 'false', pick: () => this.setState({ sel: i })
+      })),
+      noList: listed.length === 0,
+      cur: { name: cur.name, ini: cur.name[0], col: COLS[s.sel], status: cur.online ? 'آنلاین' : 'آخرین بازدید ' + cur.time, plan: cur.plan, days: cur.days, today: cur.today, dw: cur.dw.replace('-', '−'), adh: cur.adh, note: cur.note },
+      msgs: msgs.map((m) => ({ cls: 'b ' + m[0], t: m[1], meta: m[2], photo: !!m[3] })),
+      closed,
+      toggle: () => this.setState((st) => ({ closed: Object.assign({}, st.closed, { [st.sel]: !st.closed[st.sel] }) })),
+      closedP: closed ? 'true' : 'false', swCls: closed ? 'sw on' : 'sw', toggleT: closed ? 'چت بسته است' : 'بستن چت',
+      quick: ['از تقویم برای همون روز ثبت کن 🌿', 'مقدار رو دقیق‌تر بنویس تا درست حساب بشه', 'عالیه، همین‌طور ادامه بده'].map((t) => ({ t, use: () => this.setState({ draft: t }) })),
+      draft: s.draft, onDraft: (e) => this.setState({ draft: e.target.value }),
+      onKey: (e) => { if (e.key === 'Enter') send(); },
+      send
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>فاز ۲ – خانه با رژیم پیشنهادی</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap">
+<style>
+body{margin:0;background:#efece5}
+*{box-sizing:border-box}
+a{color:#0f5a43}a:hover{color:#0a3d2d}
+.glass{position:relative;background:linear-gradient(155deg,rgb(255 255 255 / 0.80),rgb(255 255 255 / 0.52));backdrop-filter:blur(26px) saturate(160%);-webkit-backdrop-filter:blur(26px) saturate(160%);box-shadow:0 1px 0 rgb(255 255 255 / 0.9) inset,0 22px 44px -26px rgb(40 34 20 / 0.30),0 0 0 1px rgb(13 42 33 / 0.04)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(160deg,rgb(255 255 255 / 1),rgb(255 255 255 / 0.3) 40%,rgb(255 255 255 / 0.2) 70%,rgb(176 138 69 / 0.4));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.icon-btn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;cursor:pointer;color:#0d2a21;border:1px solid rgb(13 42 33 / 0.08);background:rgb(255 255 255 / 0.65);position:relative}
+.icon-btn:hover{background:#ffffff}
+.stat{display:flex;flex-direction:column;align-items:center;gap:1px;position:relative}
+.stat + .stat::before{content:"";position:absolute;right:0;top:15%;bottom:15%;width:1px;background:rgb(13 42 33 / 0.08)}
+.stat dt{font-size:9.5px;font-weight:600;color:#5d6a63}
+.stat dd{margin:0;font-size:14px;font-weight:900;color:#0d2a21;display:inline-flex;align-items:baseline;gap:2px}
+.stat dd span{font-size:9px;font-weight:600;color:#5d6a63}
+.arrow{width:30px;height:52px;border-radius:12px;border:0;cursor:pointer;display:grid;place-items:center;color:#0d2a21;background:rgb(255 255 255 / 0.55);transition:background .2s}
+.arrow:hover{background:#ffffff}
+.day{width:39px;height:52px;border-radius:16px;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:Vazirmatn,sans-serif;background:transparent;color:#4f5d56;transition:background .25s,color .25s,transform .25s}
+.day:hover{background:rgb(255 255 255 / 0.6)}
+.day.on{background:#0f4a37;color:#ffffff;box-shadow:0 10px 22px -10px rgb(15 74 55 / 0.8);transform:translateY(-2px)}
+.day.today{box-shadow:inset 0 0 0 1.5px #c9a25a;background:rgb(201 162 90 / 0.08)}
+.day.today .d1{font-size:9px;font-weight:900;color:#8a6a32}
+.day.today.on .d1{color:#f3dfaa}
+.day.today.on{box-shadow:0 10px 22px -10px rgb(15 74 55 / 0.8),0 0 0 2px #c9a25a}
+.day.over{background:#c8412f;color:#ffffff;box-shadow:0 10px 22px -10px rgb(200 65 47 / 0.8)}
+.day.near.on{background:#b9861d}
+.d-dot{width:5px;height:5px;border-radius:50%;margin-top:1px}
+.day.on .d-dot{box-shadow:0 0 0 1.5px rgb(255 255 255 / 0.8)}
+.alert{display:flex;align-items:center;gap:10px;border-radius:14px;padding:9px 12px;font-size:12px;font-weight:800;line-height:1.6}
+.alert.near{color:#7a5410;background:rgb(217 166 43 / 0.16);border:1px solid rgb(217 166 43 / 0.35)}
+.alert.over{color:#ffffff;background:linear-gradient(180deg,#d4513d,#b8382a);box-shadow:0 10px 24px -10px rgb(200 65 47 / 0.8);animation:alarm 1.4s ease-in-out infinite}
+@keyframes alarm{0%,100%{box-shadow:0 0 0 0 rgb(200 65 47 / 0.55)}50%{box-shadow:0 0 0 6px rgb(200 65 47 / 0)}}
+.day .d1{font-size:11px;font-weight:600}
+.day .d2{font-size:15px;font-weight:800}
+.macro{display:flex;flex-direction:column;align-items:center;gap:3px;padding:0 6px;position:relative}
+.macro + .macro::before{content:"";position:absolute;right:0;top:10%;bottom:10%;width:1px;background:linear-gradient(180deg,rgb(13 42 33 / 0),rgb(13 42 33 / 0.10),rgb(13 42 33 / 0))}
+.m-name{font-size:10px;font-weight:600;color:#4f5d56;display:inline-flex;align-items:center;gap:5px}
+.m-name::before{content:"";width:6px;height:6px;border-radius:2px;background:var(--c);flex:0 0 auto}
+.m-val{font-size:16px;font-weight:900;line-height:1.3;color:#0d2a21;display:inline-flex;align-items:baseline;gap:3px}
+.m-unit{font-size:9px;font-weight:600;color:#4f5d56}
+.m-of{font-size:9.5px;font-weight:500;color:#5d6a63;white-space:nowrap}
+.m-left{color:#1b6e52;font-weight:800}
+.m-track{margin-top:5px;width:62%;height:3px;border-radius:999px;background:rgb(13 42 33 / 0.08);overflow:hidden}
+.m-fill{display:block;height:100%;border-radius:999px;background:var(--c);animation:bar 1.4s cubic-bezier(.2,.8,.2,1) both}
+.mrow{width:100%;min-height:50px;padding:7px 12px;border:0;border-radius:18px;cursor:pointer;display:flex;align-items:center;gap:10px;font-family:Vazirmatn,sans-serif;text-align:right;position:relative;background:linear-gradient(155deg,rgb(255 255 255 / 0.82),rgb(255 255 255 / 0.56));box-shadow:0 1px 0 rgb(255 255 255 / 0.9) inset,0 14px 30px -22px rgb(40 34 20 / 0.35),0 0 0 1px rgb(13 42 33 / 0.05);transition:transform .15s}
+.mrow:hover{transform:translateY(-1px)}
+.mrow.missed{background:linear-gradient(155deg,rgb(255 244 241 / 0.95),rgb(255 236 231 / 0.75));box-shadow:0 0 0 1.5px rgb(200 65 47 / 0.35),0 14px 30px -22px rgb(200 65 47 / 0.5)}
+.mrow.due{background:linear-gradient(155deg,rgb(255 250 236 / 0.95),rgb(255 243 214 / 0.75));animation:dueRing 2s ease-in-out infinite}
+.mrow.upcoming{background:rgb(255 255 255 / 0.4)}
+@keyframes dueRing{0%,100%{box-shadow:0 0 0 1.5px rgb(217 166 43 / 0.45)}50%{box-shadow:0 0 0 4px rgb(217 166 43 / 0.18)}}
+.m-ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto}
+.m-ic.logged{color:#ffffff;background:#1b6e52}
+.m-ic.missed{color:#ffffff;background:#c8412f}
+.m-ic.due{color:#7a5410;background:rgb(217 166 43 / 0.28)}
+.m-ic.upcoming{color:#7d8a83;background:rgb(13 42 33 / 0.06)}
+.meal-time{font-size:10px;font-weight:600;color:#7d8a83}
+.toast{position:absolute;top:48px;left:12px;right:12px;z-index:5;border-radius:22px;padding:12px 12px 12px 10px;display:flex;align-items:flex-start;gap:10px;background:linear-gradient(160deg,rgb(255 255 255 / 0.97),rgb(255 255 255 / 0.9));backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 24px 50px -20px rgb(13 42 33 / 0.45),0 0 0 1px rgb(13 42 33 / 0.06);animation:toastIn .6s cubic-bezier(.2,.9,.3,1.2) .9s both}
+.toast.missed{box-shadow:0 24px 50px -20px rgb(200 65 47 / 0.45),0 0 0 1.5px rgb(200 65 47 / 0.35)}
+.toast.due{box-shadow:0 24px 50px -20px rgb(185 134 29 / 0.45),0 0 0 1.5px rgb(217 166 43 / 0.45)}
+.toast.read{box-shadow:0 24px 50px -20px rgb(15 74 55 / 0.45),0 0 0 1.5px rgb(27 110 82 / 0.3)}
+@keyframes toastIn{from{opacity:0;transform:translateY(-24px) scale(0.96)}to{opacity:1;transform:none}}
+.t-ico{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;color:#ffffff;background:#1b6e52}
+.toast.missed .t-ico{background:#c8412f}
+.toast.due .t-ico{background:#d9a62b}
+.t-title{font-size:13.5px;font-weight:900;color:#0d2a21}
+.t-count{font-size:10px;font-weight:800;color:#4f5d56;background:rgb(13 42 33 / 0.07);padding:2px 7px;border-radius:999px}
+.t-body{font-size:12px;line-height:1.75;font-weight:500;color:#4f5d56}
+.t-cta{min-height:34px;padding:0 14px;border-radius:11px;display:inline-flex;align-items:center;font-size:12px;font-weight:800;color:#ffffff;background:#0f4a37}
+.t-next{min-height:34px;padding:0 12px;border-radius:11px;border:1px solid rgb(13 42 33 / 0.1);background:#ffffff;cursor:pointer;font:700 12px/1 Vazirmatn,sans-serif;color:#0d2a21}
+.t-close{width:30px;height:30px;border-radius:10px;border:0;cursor:pointer;display:grid;place-items:center;color:#4f5d56;background:rgb(13 42 33 / 0.05);flex:0 0 auto}
+.scrim{position:absolute;inset:0;z-index:8;border:0;padding:0;cursor:pointer;background:rgb(13 42 33 / 0.38);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:fadeIn .3s ease both}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:9;max-height:780px;border-radius:34px 34px 48px 48px;padding:12px 20px 24px;display:flex;flex-direction:column;gap:12px;background:linear-gradient(160deg,rgb(255 255 255 / 0.97),rgb(255 255 255 / 0.9));backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);box-shadow:0 -24px 60px -20px rgb(13 42 33 / 0.4);animation:sheetUp .45s cubic-bezier(.2,.9,.2,1) both}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.sheet-add{min-height:52px;border:0;border-radius:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font:800 14px/1 Vazirmatn,sans-serif;color:#ffffff;background:linear-gradient(180deg,#1b6e52,#0f4a37);box-shadow:0 12px 24px -10px rgb(15 74 55 / 0.7)}
+.sheet-add:disabled{opacity:0.45;cursor:not-allowed}
+.other{min-height:48px;border-radius:16px;border:1.5px dashed rgb(27 110 82 / 0.4);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font:800 13.5px/1 Vazirmatn,sans-serif;color:#14553f}
+.other:hover{background:rgb(27 110 82 / 0.06)}
+.pick{width:100%;border:0;cursor:pointer;font-family:Vazirmatn,sans-serif;text-align:right;display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:16px;background:rgb(255 255 255 / 0.7);box-shadow:0 0 0 1px rgb(13 42 33 / 0.07);transition:box-shadow .2s,background .2s}
+.pick.on{background:#ffffff;box-shadow:0 0 0 2px #1b6e52,0 10px 20px -14px rgb(15 74 55 / 0.6)}
+.pick .ck{width:24px;height:24px;border-radius:8px;flex:0 0 auto;display:grid;place-items:center;color:transparent;border:1.5px solid rgb(13 42 33 / 0.22)}
+.pick.on .ck{color:#ffffff;background:#1b6e52;border-color:#1b6e52}
+.pbox{border-radius:16px;background:rgb(255 255 255 / 0.72);box-shadow:0 0 0 1px rgb(13 42 33 / 0.07);transition:box-shadow .2s,background .2s}
+.pbox.open{background:#ffffff;box-shadow:0 0 0 1px rgb(13 42 33 / 0.12),0 14px 26px -18px rgb(13 42 33 / 0.45)}
+.pbox.on{background:#ffffff;box-shadow:0 0 0 2px #1b6e52,0 14px 26px -18px rgb(15 74 55 / 0.6)}
+.pick-head{width:100%;border:0;background:none;cursor:pointer;font-family:Vazirmatn,sans-serif;text-align:right;display:flex;align-items:center;gap:10px;padding:9px 10px;min-height:52px}
+.num{width:28px;height:28px;border-radius:9px;flex:0 0 auto;display:grid;place-items:center;font-size:13px;font-weight:900;color:#7a5a22;background:rgb(201 162 90 / 0.18)}
+.pbox.on .num{color:#ffffff;background:#1b6e52}
+.chosen-tag{font-size:10.5px;font-weight:800;color:#14553f;background:rgb(27 110 82 / 0.12);padding:3px 8px;border-radius:999px;white-space:nowrap}
+.chev{transition:transform .25s;flex:0 0 auto}
+.chev.open{transform:rotate(180deg)}
+.pick-body{padding:0 12px 12px;display:flex;flex-direction:column;gap:10px;animation:up .3s cubic-bezier(.2,.8,.2,1) both}
+.portion{display:flex;flex-direction:column;gap:1px;border-radius:12px;padding:9px 12px;background:linear-gradient(160deg,rgb(27 110 82 / 0.08),rgb(201 162 90 / 0.10))}
+.ing{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.ing li{display:flex;justify-content:space-between;gap:10px;padding:5px 2px;font-size:12.5px;border-bottom:1px dashed rgb(13 42 33 / 0.08)}
+.ing li:last-child{border-bottom:0}
+.ing li span{font-weight:600;color:#34433c}
+.ing li b{font-weight:800;color:#0d2a21;white-space:nowrap}
+.choose{height:44px;border-radius:13px;border:1.5px solid #1b6e52;cursor:pointer;font:800 13.5px/1 Vazirmatn,sans-serif;color:#14553f;background:#ffffff}
+.choose.on{color:#ffffff;background:#1b6e52}
+.pk-name{font-size:13.5px;font-weight:800;color:#0d2a21}
+.pk-sub{font-size:10.5px;font-weight:600;color:#5d6a63}
+.pk-k{font-size:13px;font-weight:900;color:#0d2a21;white-space:nowrap}
+.opt{position:relative;overflow:hidden;display:flex;align-items:flex-start;gap:14px;border-radius:26px;padding:18px;text-decoration:none;transition:transform .2s}
+.opt:hover{transform:translateY(-2px)}
+.opt-ai{color:#ffffff;background:linear-gradient(160deg,#1b6e52 0%,#0f4a37 60%,#0b3a2b 100%);box-shadow:0 1px 0 rgb(255 255 255 / 0.2) inset,0 20px 40px -18px rgb(15 74 55 / 0.8)}
+.opt-man{color:#0d2a21;background:rgb(255 255 255 / 0.85);border:1px solid rgb(13 42 33 / 0.08)}
+.opt-ico{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;flex:0 0 auto}
+.confirm{position:absolute;left:28px;right:28px;top:300px;z-index:11;border-radius:28px;padding:22px 18px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;background:linear-gradient(160deg,rgb(255 255 255 / 0.98),rgb(255 255 255 / 0.92));backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);box-shadow:0 40px 80px -30px rgb(0 0 0 / 0.5);animation:pop .4s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes pop{from{opacity:0;transform:scale(0.9)}to{opacity:1;transform:none}}
+.cf-del{flex:1 1 0;height:48px;border:0;border-radius:15px;cursor:pointer;font:800 14px/1 Vazirmatn,sans-serif;color:#ffffff;background:linear-gradient(180deg,#d4513d,#b8382a);box-shadow:0 10px 22px -10px rgb(200 65 47 / 0.8)}
+.cf-cancel{flex:1 1 0;height:48px;border:1px solid rgb(13 42 33 / 0.1);border-radius:15px;cursor:pointer;font:700 14px/1 Vazirmatn,sans-serif;color:#0d2a21;background:#ffffff}
+.food{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid rgb(13 42 33 / 0.06)}
+.food-dot{width:6px;height:6px;border-radius:2px;background:#c9a25a;flex:0 0 auto}
+.food-name{font-size:13px;font-weight:700;color:#0d2a21}
+.food-sub{font-size:10.5px;font-weight:500;color:#5d6a63}
+.del{width:36px;height:36px;border-radius:11px;border:0;cursor:pointer;display:grid;place-items:center;color:#8f3f2a;background:rgb(196 109 85 / 0.08);flex:0 0 auto;transition:background .2s}
+.del:hover{background:rgb(196 109 85 / 0.18)}
+.meal-name{font-size:14px;font-weight:800;color:#0d2a21}
+.meal-sub{font-size:11px;font-weight:500;color:#5d6a63}
+.tab{flex:1 1 0;min-width:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:0;cursor:pointer;font:600 10px/1 Vazirmatn,sans-serif;color:#6a776f}
+.tab.on{color:#0f4a37;font-weight:800}
+.tab:hover{color:#0d2a21}
+.fab{width:58px;height:58px;border-radius:20px;border:0;cursor:pointer;display:grid;place-items:center;color:#ffffff;background:linear-gradient(180deg,#1b6e52,#0f4a37);box-shadow:0 1px 0 rgb(255 255 255 / 0.25) inset,0 16px 30px -10px rgb(15 74 55 / 0.75);margin-top:-30px;transition:transform .2s}
+.fab:hover{transform:translateY(-2px) rotate(90deg)}
+.tab,.fab{position:relative;z-index:1;text-decoration:none}
+.tab:hover{text-decoration:none}
+
+@keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes needle{from{transform:rotate(0deg)}}
+@keyframes arc{from{stroke-dashoffset:471.24}}
+@keyframes bar{from{width:0}}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgb(201 162 90 / 0.6)}100%{box-shadow:0 0 0 8px rgb(201 162 90 / 0)}}
+@keyframes shine{0%{left:-60%}55%,100%{left:120%}}
+.up{animation:up .8s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){*,*::after{animation:none !important}}
+</style>
+</helmet>
+<div dir="rtl" style="position: relative; width: 390px; height: 844px; overflow: hidden; border-radius: 48px; font-family: Vazirmatn, Tahoma, sans-serif; color: #0d2a21; background: radial-gradient(130% 70% at 50% 18%, #fbfaf7 0%, #f3f0e9 55%, #e9e5dc 100%)">
+
+  <div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none">
+    <div style="position: absolute; top: -120px; left: 50%; width: 520px; height: 520px; margin-left: -260px; border-radius: 50%; border: 1px solid rgb(13 42 33 / 0.05)"></div>
+    <div style="position: absolute; bottom: -280px; left: 50%; width: 620px; height: 520px; margin-left: -310px; border-radius: 50%; background: radial-gradient(closest-side, rgb(27 110 82 / 0.14), rgb(27 110 82 / 0))"></div>
+  </div>
+
+  <!-- header -->
+  <header class="up" style="position: absolute; top: 52px; left: 20px; right: 20px; display: flex; align-items: center; justify-content: space-between">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <span aria-hidden="true" style="width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; font-weight: 800; color: #ffffff; background: linear-gradient(160deg, #1b6e52, #0f4a37); box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px rgb(201 162 90 / 0.7)">س</span>
+      <div style="display: flex; flex-direction: column; gap: 1px">
+        <h1 style="margin: 0; font-size: 17px; font-weight: 900; letter-spacing: -0.01em">سارا محمدی</h1>
+        <span style="font-size: 11px; font-weight: 600; color: #5d6a63">پنج‌شنبه، ۱۲ آذر</span>
+      </div>
+    </div>
+    <div style="display: flex; gap: 8px">
+      <a href="Messages.dc.html" class="icon-btn" aria-label="پیغام‌ها، ۲ خوانده‌نشده">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+        <span aria-hidden="true" style="position: absolute; top: 11px; left: 12px; width: 8px; height: 8px; border-radius: 50%; background: #c9a25a; border: 2px solid #ffffff; animation: ring 1.8s ease-out infinite"></span>
+      </a>
+      <img src="/_blob/ef849425219333f0734b4931ea235c23" alt="لوگوی M.HEIDARI" style="width: 44px; height: 44px; border-radius: 14px; object-fit: cover; box-shadow: 0 6px 16px rgb(13 42 33 / 0.2)">
+    </div>
+  </header>
+
+  <!-- profile stats -->
+  <dl class="glass up" aria-label="مشخصات شما" style="position: absolute; top: 108px; left: 16px; right: 16px; margin: 0; border-radius: 20px; padding: 9px 4px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); animation-delay: .04s">
+    <div class="stat"><dt>وزن فعلی</dt><dd>۷۸<span>کیلو</span></dd></div>
+    <div class="stat"><dt>وزن هدف</dt><dd>۶۶<span>کیلو</span></dd></div>
+    <div class="stat"><dt>اضافه‌وزن</dt><dd style="color: #b0573f">۱۲<span>کیلو</span></dd></div>
+    <div class="stat"><dt>کالری پایه</dt><dd>۱۴۵۰</dd></div>
+  </dl>
+
+  <!-- week strip -->
+  <nav class="up" aria-label="روزهای هفته" style="position: absolute; top: 172px; left: 16px; right: 16px; display: flex; justify-content: space-between; animation-delay: .08s">
+    <button type="button" class="arrow" onClick="{{prevDay}}" aria-label="روز قبل">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+    <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+      <button type="button" class="{{d.cls}}" onClick="{{d.pick}}" aria-label="{{d.label}}">
+        <span class="d1">{{d.short}}</span>
+        <span class="d2">{{d.num}}</span>
+        <span aria-hidden="true" class="d-dot" style="background: {{d.dot}}"></span>
+      </button>
+    </sc-for>
+    <button type="button" class="arrow" onClick="{{nextDay}}" aria-label="روز بعد">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+  </nav>
+
+  <!-- summary card -->
+  <section class="glass up" aria-label="خلاصهٔ امروز" style="position: absolute; top: 238px; left: 16px; right: 16px; border-radius: 28px; padding: 18px 16px 16px; display: flex; flex-direction: column; gap: 14px; animation-delay: .16s">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px">
+      <div style="display: flex; flex-direction: column; gap: 1px">
+        <span style="font-size: 34px; font-weight: 900; line-height: 1.15; letter-spacing: -0.02em; color: {{kcalColor}}; transition: color .4s">{{kcal}}</span>
+        <span style="font-size: 12px; font-weight: 700">کالری امروز دریافت کردی</span>
+        <span style="font-size: 11px; font-weight: 600; color: {{subColor}}"><b style="font-weight: 900">{{subNum}}</b>{{subText}}</span>
+      </div>
+      <svg role="img" aria-label="{{gaugeLabel}}" width="136" height="81" viewBox="0 0 320 190" style="overflow: visible; flex: 0 0 auto">
+        <defs>
+          <linearGradient id="harc2" x1="1" y1="0" x2="0" y2="0">
+            <stop offset="0" stop-color="#1b6e52"/>
+            <stop offset="1" stop-color="#c9a25a"/>
+          </linearGradient>
+        </defs>
+        <path d="M310 170 A150 150 0 0 0 10 170" fill="none" stroke="rgb(13 42 33 / 0.08)" stroke-width="12" stroke-linecap="round"></path>
+        <path d="M310 170 A150 150 0 0 0 10 170" fill="none" stroke="{{arcStroke}}" stroke-width="12" stroke-linecap="round" stroke-dasharray="471.24" stroke-dashoffset="{{arcOffset}}" style="transition: stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1); animation: arc 1.8s cubic-bezier(.2,.8,.2,1) .4s backwards"></path>
+        <line x1="284.0" y1="170.0" x2="298.0" y2="170.0" stroke="#b08a45" stroke-width="4" stroke-linecap="round"></line>
+        <line x1="247.7" y1="82.3" x2="257.6" y2="72.4" stroke="#b08a45" stroke-width="4" stroke-linecap="round"></line>
+        <line x1="160.0" y1="46.0" x2="160.0" y2="32.0" stroke="#b08a45" stroke-width="4" stroke-linecap="round"></line>
+        <line x1="72.3" y1="82.3" x2="62.4" y2="72.4" stroke="#b08a45" stroke-width="4" stroke-linecap="round"></line>
+        <line x1="36.0" y1="170.0" x2="22.0" y2="170.0" stroke="#b08a45" stroke-width="4" stroke-linecap="round"></line>
+        <g style="transform-origin: 160px 170px; transform: rotate({{needle}}deg); transition: transform .6s cubic-bezier(.34,1.45,.5,1); animation: needle 2s cubic-bezier(.34,1.45,.5,1) .5s backwards">
+          <polygon points="160,163 258,170 160,177" fill="{{needleColor}}"></polygon>
+        </g>
+        <circle cx="160" cy="170" r="16" fill="#ffffff" stroke="#c9a25a" stroke-width="4"></circle>
+        <circle cx="160" cy="170" r="7" fill="#0d2a21"></circle>
+      </svg>
+    </div>
+    <sc-if value="{{showAlert}}" hint-placeholder-val="{{ false }}">
+      <div role="alert" class="{{alertCls}}">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+        <span>{{alertText}}</span>
+      </div>
+    </sc-if>
+    <div aria-hidden="true" style="height: 1px; background: linear-gradient(90deg, rgb(13 42 33 / 0), rgb(13 42 33 / 0.10), rgb(13 42 33 / 0))"></div>
+    <ul aria-label="دریافتی امروز و مقدار باقی‌ماندهٔ هر گروه غذایی" style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0">
+      <sc-for list="{{macros}}" as="x" hint-placeholder-count="4">
+        <li class="macro" style="--c: {{x.color}}">
+          <span class="m-name">{{x.name}}</span>
+          <span class="m-val">{{x.eaten}}<span class="m-unit">گرم</span></span>
+          <span class="m-of"><b class="m-left" style="color: {{x.leftColor}}">{{x.left}}</b>{{x.leftText}}</span>
+          <span aria-hidden="true" class="m-track"><span class="m-fill" style="width: {{x.pct}}%; animation-delay: {{x.delay}}s"></span></span>
+        </li>
+      </sc-for>
+    </ul>
+  </section>
+
+  <!-- meals -->
+  <section aria-labelledby="meals-title" style="position: absolute; top: {{mealsTop}}px; left: 16px; right: 16px; display: flex; flex-direction: column; gap: 5px">
+    <div class="up" style="display: flex; align-items: baseline; justify-content: space-between; padding: 0 6px 2px; animation-delay: .24s">
+      <h2 id="meals-title" style="margin: 0; font-size: 16px; font-weight: 900">وعده‌های امروز</h2>
+      <span style="font-size: 11px; font-weight: 600; color: #5d6a63">{{loggedLabel}}</span>
+    </div>
+    <sc-for list="{{meals}}" as="m" hint-placeholder-count="4">
+      <button type="button" class="{{m.rowCls}}" onClick="{{m.openSheet}}" aria-haspopup="dialog" aria-label="{{m.aria}}">
+        <span class="{{m.icoCls}}" aria-hidden="true">
+          <sc-if value="{{m.isLogged}}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>
+          <sc-if value="{{m.isMissed}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 7v6M12 17h.01"></path></svg></sc-if>
+          <sc-if value="{{m.isWaiting}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l2.5 2"></path></svg></sc-if>
+        </span>
+        <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; text-align: right">
+          <span style="display: inline-flex; align-items: baseline; gap: 6px">
+            <span class="meal-name">{{m.name}}</span>
+            <span class="meal-time">{{m.window}}</span>
+          </span>
+          <span class="meal-sub" style="color: {{m.subColor}}">{{m.status}}</span>
+        </span>
+        <sc-if value="{{m.hasFood}}" hint-placeholder-val="{{ true }}">
+          <span style="font-size: 14px; font-weight: 900; white-space: nowrap; color: #0d2a21">{{m.kcal}} <span style="font-size: 10px; font-weight: 600; color: #5d6a63">کالری</span></span>
+        </sc-if>
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7d8a83" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M15 6l-6 6 6 6"></path></svg>
+      </button>
+    </sc-for>
+  </section>
+
+  <!-- tab bar -->
+  <nav class="glass up" aria-label="منوی اصلی" style="position: absolute; left: 12px; right: 12px; bottom: 12px; height: 72px; border-radius: 28px; padding: 0 8px; display: flex; align-items: center; animation-delay: .5s">
+    <button type="button" class="tab on" aria-current="page">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>
+      خانه
+    </button>
+    <a href="Calendar.dc.html" class="tab">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+      تقویم
+    </a>
+    <div style="flex: 1 1 0; display: flex; justify-content: center">
+      <a href="LogChoose.dc.html" class="fab" aria-label="ثبت وعدهٔ جدید">
+        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </a>
+    </div>
+    <a href="Chat.dc.html" class="tab" style="position: relative">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg>
+      گفتگو
+      <span aria-label="۱ پیام جدید" style="position: absolute; top: 4px; left: 50%; margin-left: -18px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: #c8412f; color: #ffffff; font-size: 9.5px; font-weight: 800; display: grid; place-items: center; border: 2px solid #ffffff">۱</span>
+    </a>
+    <a href="Profile.dc.html" class="tab">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+      پروفایل
+    </a>
+  </nav>
+
+  <!-- in-page reminders -->
+  <sc-if value="{{hasNotice}}" hint-placeholder-val="{{ true }}">
+    <div class="{{noticeCls}}" role="status" aria-live="polite">
+      <span class="t-ico" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg>
+      </span>
+      <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+        <span style="display: flex; align-items: center; gap: 6px">
+          <span class="t-title">{{notice.title}}</span>
+          <sc-if value="{{multi}}" hint-placeholder-val="{{ true }}"><span class="t-count">{{noticeCount}}</span></sc-if>
+        </span>
+        <span class="t-body">{{notice.body}}</span>
+        <span style="display: flex; gap: 6px; margin-top: 6px">
+          <a href="{{notice.href}}" class="t-cta">{{notice.cta}}</a>
+          <sc-if value="{{multi}}" hint-placeholder-val="{{ true }}"><button type="button" class="t-next" onClick="{{nextNotice}}">پیغام بعدی</button></sc-if>
+        </span>
+      </div>
+      <button type="button" class="t-close" onClick="{{dismissNotice}}" aria-label="بستن پیغام">
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+      </button>
+    </div>
+  </sc-if>
+
+  <!-- meal modal (phase 2): pick from the clinic's suggestions, or another food -->
+  <sc-if value="{{sheetOpen}}" hint-placeholder-val="{{ false }}">
+    <button type="button" class="scrim" onClick="{{closeSheet}}" aria-label="بستن"></button>
+    <section role="dialog" aria-modal="true" aria-labelledby="sheet-title" class="sheet">
+      <span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 999px; background: rgb(13 42 33 / 0.15)"></span>
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <h2 id="sheet-title" style="margin: 0; font-size: 20px; font-weight: 900">{{sheet.title}}</h2>
+          <span style="font-size: 12px; font-weight: 700; color: {{sheet.subColor}}">{{sheet.window}} · {{sheet.status}}</span>
+        </div>
+        <button type="button" class="icon-btn" onClick="{{closeSheet}}" aria-label="بستن">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+        </button>
+      </div>
+
+      <!-- A. choose from suggestions -->
+      <sc-if value="{{pickMode}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 10px; min-height: 0">
+          <sc-if value="{{sheet.hasFood}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column">
+              <span style="font-size: 12px; font-weight: 800; color: #4f5d56; padding-bottom: 2px">ثبت‌شده در این وعده · {{sheet.kcal}} کالری</span>
+              <sc-for list="{{sheet.foods}}" as="f" hint-placeholder-count="2">
+                <div class="food">
+                  <span aria-hidden="true" class="food-dot"></span>
+                  <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+                    <span class="food-name">{{f.name}}</span>
+                    <span class="food-sub">{{f.sub}}</span>
+                  </span>
+                  <button type="button" class="del" onClick="{{f.remove}}" aria-label="حذف {{f.name}}">
+                    <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>
+                  </button>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <span style="font-size: 13px; font-weight: 800">کدوم غذا رو می‌خوای بخوری؟ <span style="font-size: 11px; font-weight: 600; color: #5d6a63">یکی را انتخاب کن</span></span>
+          <div role="radiogroup" aria-label="پیشنهادهای این وعده" style="display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow-y: auto; padding: 2px">
+            <sc-for list="{{sheet.sugs}}" as="s" hint-placeholder-count="6">
+              <div class="{{s.boxCls}}">
+                <button type="button" class="pick-head" onClick="{{s.expand}}" aria-expanded="{{s.expanded}}">
+                  <span class="num" aria-hidden="true">{{s.num}}</span>
+                  <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+                    <span class="pk-name">{{s.name}}</span>
+                    <span class="pk-sub">{{s.short}}</span>
+                  </span>
+                  <sc-if value="{{s.chosen}}" hint-placeholder-val="{{ false }}">
+                    <span class="chosen-tag">انتخاب شد</span>
+                  </sc-if>
+                  <svg class="{{s.chevCls}}" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7d8a83" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+                </button>
+                <sc-if value="{{s.open}}" hint-placeholder-val="{{ false }}">
+                  <div class="pick-body">
+                    <div class="portion">
+                      <span style="font-size: 11px; font-weight: 800; color: #14553f">مقدار دقیق برای تو</span>
+                      <span style="font-size: 15px; font-weight: 900; color: #0d2a21">{{s.portion}}</span>
+                      <span style="font-size: 11.5px; font-weight: 700; color: #4f5d56">{{s.kcal}}</span>
+                    </div>
+                    <ul class="ing" aria-label="مواد {{s.name}}">
+                      <sc-for list="{{s.ing}}" as="g" hint-placeholder-count="4">
+                        <li><span>{{g.n}}</span><b>{{g.a}}</b></li>
+                      </sc-for>
+                    </ul>
+                    <button type="button" role="radio" aria-checked="{{s.pressed}}" class="{{s.chooseCls}}" onClick="{{s.choose}}">{{s.chooseLabel}}</button>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <button type="button" class="sheet-add" onClick="{{confirmPick}}" disabled="{{noPick}}">{{pickLabel}}</button>
+          <button type="button" class="other" onClick="{{goOther}}">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+            غذای دیگه می‌خوام
+          </button>
+        </div>
+      </sc-if>
+
+      <!-- B. another food: same choice as phase 1 -->
+      <sc-if value="{{otherMode}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <a href="LogPhoto.dc.html" class="opt opt-ai">
+            <span class="opt-ico" aria-hidden="true" style="background: rgb(255 255 255 / 0.14); border: 1px solid rgb(255 255 255 / 0.2)">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>
+            </span>
+            <span style="display: flex; flex-direction: column; gap: 5px; min-width: 0">
+              <span style="display: inline-flex; align-items: center; gap: 8px">
+                <span style="font-size: 17px; font-weight: 900">از غذا عکس می‌گیرم</span>
+              </span>
+              <span style="font-size: 12px; line-height: 1.8; font-weight: 500; color: rgb(255 255 255 / 0.82)">اسم غذا را بنویس و عکس بگیر؛ می‌گوییم چقدر از آن بخوری.</span>
+            </span>
+          </a>
+          <a href="LogManual.dc.html" class="opt opt-man">
+            <span class="opt-ico" aria-hidden="true" style="background: rgb(27 110 82 / 0.08); color: #1b6e52">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg>
+            </span>
+            <span style="display: flex; flex-direction: column; gap: 5px; min-width: 0">
+              <span style="font-size: 17px; font-weight: 900">خودم وارد می‌کنم</span>
+              <span style="font-size: 12px; line-height: 1.8; font-weight: 500; color: #4f5d56">بنویس چه می‌خواهی بخوری؛ می‌گوییم چه چیزهایی دارد و چقدر از آن بخوری.</span>
+            </span>
+          </a>
+          <button type="button" class="other" onClick="{{backToPick}}" style="border-style: solid; border-color: rgb(13 42 33 / 0.1); color: #0d2a21">بازگشت به پیشنهادهای کلینیک</button>
+        </div>
+      </sc-if>
+    </section>
+  </sc-if>
+
+  <!-- delete confirmation -->
+  <sc-if value="{{confirmOpen}}" hint-placeholder-val="{{ false }}">
+    <button type="button" class="scrim" style="z-index: 10; background: rgb(13 42 33 / 0.3)" onClick="{{cancelDelete}}" aria-label="انصراف"></button>
+    <section role="alertdialog" aria-modal="true" aria-labelledby="cf-title" aria-describedby="cf-desc" class="confirm">
+      <span aria-hidden="true" style="width: 52px; height: 52px; border-radius: 18px; display: grid; place-items: center; color: #c8412f; background: rgb(200 65 47 / 0.1)">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>
+      </span>
+      <h2 id="cf-title" style="margin: 0; font-size: 17px; font-weight: 900">«{{confirm.name}}» از {{confirm.meal}} حذف شود؟</h2>
+      <p id="cf-desc" style="margin: 0; font-size: 12.5px; line-height: 1.9; font-weight: 500; color: #4f5d56">{{confirm.kcal}} کالری از حساب امروز کم می‌شود و این کار برنمی‌گردد.</p>
+      <div style="display: flex; gap: 8px; width: 100%; margin-top: 4px">
+        <button type="button" class="cf-del" onClick="{{doDelete}}">بله، حذف کن</button>
+        <button type="button" class="cf-cancel" onClick="{{cancelDelete}}">انصراف</button>
+      </div>
+    </section>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      day: 5, n: 0, open: -1, other: false, picks: {}, uid: 100, dismissed: [], ni: 0,
+      meals: [
+        { name: 'صبحانه', foods: [
+          { id: 1, name: 'نان و پنیر و گردو', amount: '۱ کف دست نان + ۱ قوطی کبریت پنیر', kcal: 280, c: 30, p: 10, f: 12, fi: 2.5 }
+        ] },
+        { name: 'ناهار', foods: [
+          { id: 5, name: 'چلو مرغ', amount: '۱ تکه مرغ + ۱ کفگیر برنج', kcal: 420, c: 50, p: 35, f: 8, fi: 1 },
+          { id: 8, name: 'دوغ کم‌نمک', amount: '۱ لیوان · خودم ثبت کردم', kcal: 14, c: 2, p: 1, f: 0.5, fi: 0 }
+        ] },
+        { name: 'میان‌وعده', foods: [] },
+        { name: 'شام', foods: [] }
+      ]
+    };
+    // clinic's suggestions for today: about 6 per meal
+    // clinic's options for today: [name, short contents, exact portion, kcal, [[ingredient, amount], ...]]
+    this.SUG = [
+      [
+        ['املت سبزیجات', 'تخم‌مرغ، گوجه، فلفل دلمه‌ای', '۲ کفگیر + ۱ کف دست نان سنگک', 300, [['تخم‌مرغ', '۲ عدد'], ['گوجه‌فرنگی', '۱ عدد متوسط'], ['فلفل دلمه‌ای', 'نصف'], ['پیاز', '۱ قاشق'], ['روغن زیتون', '۱ قاشق چای‌خوری'], ['نان سنگک', '۱ کف دست']]],
+        ['نان و پنیر و گردو', 'نان سنگک، پنیر، گردو، خیار', '۱ کف دست نان + ۱ قوطی کبریت پنیر', 280, [['نان سنگک', '۱ کف دست'], ['پنیر سفید', '۱ قوطی کبریت'], ['گردو', '۲ عدد'], ['خیار', '۱ عدد']]],
+        ['جو دوسر با شیر', 'جو، شیر کم‌چرب، دارچین', '۱ کاسهٔ متوسط', 260, [['جو دوسر', '۴ قاشق'], ['شیر کم‌چرب', '۱ لیوان'], ['دارچین', 'کمی'], ['سیب رنده‌شده', 'نصف']]],
+        ['تخم‌مرغ آب‌پز و نان', 'تخم‌مرغ، نان، گوجه', '۲ عدد تخم‌مرغ + ۱ کف دست نان', 290, [['تخم‌مرغ آب‌پز', '۲ عدد'], ['نان سنگک', '۱ کف دست'], ['گوجه‌فرنگی', '۱ عدد']]],
+        ['ماست و میوه', 'ماست کم‌چرب، سیب، گردو', '۱ کاسهٔ کوچک ماست + ۱ سیب', 200, [['ماست کم‌چرب', '۱ کاسهٔ کوچک'], ['سیب', '۱ عدد'], ['گردو', '۱ عدد']]],
+        ['عدسی', 'عدس، پیاز، سیب‌زمینی', '۱ کاسهٔ متوسط', 250, [['عدس پخته', '۱ کاسه'], ['سیب‌زمینی', '۱ تکهٔ کوچک'], ['پیاز داغ', '۱ قاشق']]]
+      ],
+      [
+        ['املت سبزیجات', 'تخم‌مرغ، گوجه، فلفل دلمه‌ای، پیاز', '۲ کفگیر + ۱ کف دست نان', 320, [['تخم‌مرغ', '۲ عدد'], ['گوجه‌فرنگی', '۱ عدد'], ['فلفل دلمه‌ای', 'نصف'], ['پیاز', '۱ قاشق'], ['روغن زیتون', '۱ قاشق چای‌خوری'], ['نان سنگک', '۱ کف دست']]],
+        ['قیمه', 'گوشت، لپه، سیب‌زمینی، برنج', '۱ کفگیر خورش + ۱ کفگیر برنج', 450, [['خورش قیمه', '۱ کفگیر'], ['برنج کته', '۱ کفگیر'], ['سیب‌زمینی سرخ‌کرده', 'بدون آن']]],
+        ['قورمه‌سبزی', 'سبزی، لوبیا، گوشت، برنج', '۱ کفگیر خورش + ۱ کفگیر برنج', 440, [['خورش قورمه‌سبزی', '۱ کفگیر'], ['برنج کته', '۱ کفگیر'], ['ماست کم‌چرب', '۲ قاشق']]],
+        ['چلو مرغ', 'سینهٔ مرغ، برنج، زعفران', '۱ تکه مرغ + ۱ کفگیر برنج', 420, [['سینهٔ مرغ', '۱ تکهٔ کف دست'], ['برنج', '۱ کفگیر'], ['سالاد', 'آزاد']]],
+        ['سالاد مرغ گریل', 'مرغ، کاهو، گوجه، سس ماست', '۱ بشقاب', 350, [['مرغ گریل', '۱ تکهٔ کف دست'], ['کاهو و گوجه', '۱ بشقاب'], ['سس ماست', '۲ قاشق']]],
+        ['عدسی و نان', 'عدس، پیاز، نان سنگک', '۱ کاسه + ۱ کف دست نان', 380, [['عدسی', '۱ کاسه'], ['نان سنگک', '۱ کف دست']]]
+      ],
+      [
+        ['سیب و گردو', 'سیب، گردو', '۱ سیب + ۲ گردو', 140, [['سیب', '۱ عدد'], ['گردو', '۲ عدد']]],
+        ['ماست کم‌چرب', 'ماست، نعناع', '۱ کاسهٔ کوچک', 60, [['ماست کم‌چرب', '۱ کاسهٔ کوچک'], ['نعناع خشک', 'کمی']]],
+        ['خرما و چای', 'خرما، چای', '۲ عدد خرما', 50, [['خرما', '۲ عدد'], ['چای', '۱ لیوان بدون قند']]],
+        ['هویج و خیار', 'هویج، خیار', '۱ بشقاب کوچک', 45, [['هویج', '۱ عدد'], ['خیار', '۱ عدد']]],
+        ['بادام', 'بادام خام', 'نصف مشت', 80, [['بادام خام', '۸ عدد']]],
+        ['موز', 'موز', '۱ عدد کوچک', 90, [['موز', '۱ عدد کوچک']]]
+      ],
+      [
+        ['سوپ جو', 'جو، مرغ، هویج', '۱ کاسه + ۱ تکه نان', 300, [['سوپ جو', '۱ کاسه'], ['نان', '۱ تکهٔ کوچک']]],
+        ['املت سبزیجات', 'تخم‌مرغ، گوجه، فلفل دلمه‌ای', '۲ کفگیر، بدون نان', 220, [['تخم‌مرغ', '۲ عدد'], ['گوجه‌فرنگی', '۱ عدد'], ['فلفل دلمه‌ای', 'نصف'], ['روغن', '۱ قاشق چای‌خوری']]],
+        ['سالاد مرغ', 'مرغ، کاهو، ذرت', '۱ بشقاب', 320, [['مرغ پخته', '۱ تکهٔ کف دست'], ['کاهو', '۱ بشقاب'], ['ذرت', '۲ قاشق']]],
+        ['خوراک لوبیا', 'لوبیا، قارچ، پیاز', '۱ کاسه', 280, [['لوبیا قرمز پخته', '۱ کاسه'], ['قارچ', '۴ عدد'], ['پیاز', '۱ قاشق']]],
+        ['ماهی بخارپز', 'ماهی، کدو، هویج', '۱ تکه + سبزیجات', 340, [['ماهی', '۱ تکهٔ کف دست'], ['کدو و هویج', '۱ کاسه']]],
+        ['عدسی', 'عدس، پیاز', '۱ کاسه', 250, [['عدسی', '۱ کاسه']]]
+      ]
+    ];
+  }
+  componentDidMount() {
+    const target = 714;
+    const start = Date.now() + 400;
+    const dur = 1800;
+    this.timer = setInterval(() => {
+      const t = Math.min(1, Math.max(0, (Date.now() - start) / dur));
+      this.setState({ n: Math.round(target * (1 - Math.pow(1 - t, 3))) });
+      if (t >= 1) clearInterval(this.timer);
+    }, 30);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  renderVals() {
+    const fa = (x) => String(x).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    const names = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه'];
+    const shorts = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
+    const week = this.state.week || 0;
+    const base = 7 + week * 7;
+    let tk = 0;
+    this.state.meals.forEach((m) => m.foods.forEach((x) => { tk += x.kcal; }));
+    const todayState = tk > 1400 ? 'over' : tk >= 1190 ? 'near' : 'ok';
+    const DOT = { ok: '#1b6e52', over: '#c8412f', near: '#d9a62b', partial: '#d9a62b', none: '#b9c2bd', future: 'transparent' };
+    const weekStatus = week === 0 ? ['ok', 'over', 'none', 'ok', 'partial', todayState === 'ok' ? 'ok' : todayState, 'future'] : ['future', 'future', 'future', 'future', 'future', 'future', 'future'];
+    const statusName = { ok: 'طبق برنامه', over: 'بیشتر از سقف', near: 'نزدیک سقف', partial: 'ثبت ناقص', none: 'ثبت نشده', future: '' };
+    const days = shorts.map((s, i) => {
+      const stt = weekStatus[i];
+      const sel = i === this.state.day;
+      const isToday = week === 0 && i === 5;
+      return {
+        short: isToday ? 'امروز' : s,
+        num: fa(base + i),
+        label: (isToday ? 'امروز، ' : '') + names[i] + ' ' + fa(base + i) + ' آذر' + (statusName[stt] ? '، ' + statusName[stt] : ''),
+        cls: 'day' + (isToday ? ' today' : '') + (sel ? ' on' : '') + (sel && stt === 'over' ? ' over' : '') + (sel && stt === 'near' ? ' near' : ''),
+        dot: DOT[stt],
+        pick: () => this.setState({ day: i })
+      };
+    });
+    const prevDay = () => this.setState((st) => st.day > 0 ? { day: st.day - 1 } : { day: 6, week: (st.week || 0) - 1 });
+    const nextDay = () => this.setState((st) => st.day < 6 ? { day: st.day + 1 } : { day: 0, week: (st.week || 0) + 1 });
+    const CAP = 1400;
+    const goals = [
+      { key: 'c', name: 'کربوهیدرات', color: '#d4a24c', goal: 180 },
+      { key: 'p', name: 'پروتئین', color: '#1b6e52', goal: 115 },
+      { key: 'f', name: 'چربی', color: '#c46d55', goal: 45 },
+      { key: 'fi', name: 'فیبر', color: '#7aa88a', goal: 25 }
+    ];
+    const sums = { kcal: 0, c: 0, p: 0, f: 0, fi: 0 };
+    this.state.meals.forEach((m) => m.foods.forEach((x) => { sums.kcal += x.kcal; sums.c += x.c; sums.p += x.p; sums.f += x.f; sums.fi += x.fi; }));
+    const removeFood = (mi, id) => this.setState((st) => ({
+      meals: st.meals.map((m, i) => i === mi ? { name: m.name, foods: m.foods.filter((x) => x.id !== id) } : m)
+    }));
+    const NOW = 19 * 60 + 15;
+    const WIN = [[7, 10], [12, 15], [16, 18], [19, 22]];
+    const SUB = { logged: '#14553f', missed: '#c8412f', due: '#8a5a12', upcoming: '#6a776f' };
+    const meals = this.state.meals.map((m, i) => {
+      const kcal = m.foods.reduce((s, x) => s + x.kcal, 0);
+      const has = m.foods.length > 0;
+      const w = WIN[i];
+      const st = has ? 'logged' : NOW > w[1] * 60 ? 'missed' : NOW >= w[0] * 60 ? 'due' : 'upcoming';
+      const status = st === 'logged' ? fa(m.foods.length) + ' غذا ثبت شده'
+        : st === 'missed' ? 'موعدش گذشت؛ ثبت نشده'
+        : st === 'due' ? 'الان وقتشه؛ تا ساعت ' + fa(w[1]) + ' ثبت کن'
+        : 'از ساعت ' + fa(w[0]);
+      return {
+        name: m.name, st: st,
+        window: fa(w[0]) + ' تا ' + fa(w[1]),
+        hasFood: has,
+        kcal: fa(kcal),
+        status: status,
+        subColor: SUB[st],
+        rowCls: 'mrow ' + (st === 'logged' ? '' : st),
+        icoCls: 'm-ic ' + st,
+        isLogged: st === 'logged',
+        isMissed: st === 'missed',
+        isWaiting: st === 'due' || st === 'upcoming',
+        aria: m.name + '، ' + status,
+        openSheet: () => this.setState({ open: i, other: false, exp: -1 }),
+        foods: m.foods.map((x) => ({ name: x.name, sub: x.amount + ' · ' + fa(x.kcal) + ' کالری', remove: () => this.setState({ confirm: { mi: i, id: x.id, name: x.name, meal: m.name, kcal: fa(x.kcal) } }) }))
+      };
+    });
+    const cf = this.state.confirm;
+    const oi = this.state.open;
+    const sheetM = oi >= 0 ? meals[oi] : null;
+    const chosen = oi >= 0 && this.state.picks[oi] != null ? this.state.picks[oi] : -1;
+    const chosenS = chosen >= 0 ? this.SUG[oi][chosen] : null;
+    const confirmPick = () => this.setState((st) => {
+      const k = st.picks[oi];
+      if (k == null) return null;
+      const s = this.SUG[oi][k];
+      const item = { id: st.uid, name: s[0], amount: s[2], kcal: s[3], c: s[3] * 0.5 / 4, p: s[3] * 0.22 / 4, f: s[3] * 0.28 / 9, fi: 2 };
+      return {
+        meals: st.meals.map((m, i) => i === oi ? { name: m.name, foods: m.foods.concat([item]) } : m),
+        picks: Object.assign({}, st.picks, { [oi]: null }),
+        uid: st.uid + 1,
+        exp: -1,
+        open: -1
+      };
+    });
+    const exp = this.state.exp == null ? -1 : this.state.exp;
+    const all = [];
+    meals.forEach((m) => {
+      if (m.st === 'missed') all.push({ id: 'miss-' + m.name, cls: 'missed', title: 'امروز هنوز ' + m.name + ' رو ثبت نکردی', body: 'موعدش ساعت ' + m.window.split(' تا ')[1] + ' تموم شد. از پیشنهادهای امروز یکی رو انتخاب کن.', cta: 'ثبت ' + m.name, href: 'HomeP2.dc.html' });
+    });
+    meals.forEach((m) => {
+      if (m.st === 'due') all.push({ id: 'due-' + m.name, cls: 'due', title: 'الان وقت ' + m.name + ' است', body: '۶ پیشنهاد کلینیک برای ' + m.name + ' آماده است.', cta: 'دیدن پیشنهادها', href: 'HomeP2.dc.html' });
+    });
+    const live = all.filter((x) => this.state.dismissed.indexOf(x.id) === -1);
+    const ni = live.length ? this.state.ni % live.length : 0;
+    const notice = live[ni] || { title: '', body: '', cta: '', href: '#', cls: '' };
+    const logged = this.state.meals.filter((m) => m.foods.length).length;
+    const total = Math.round(sums.kcal);
+    const ratio = Math.min(1, total / CAP);
+    const animDone = this.state.n >= 714;
+    const level = total > CAP ? 'over' : total >= CAP * 0.85 ? 'near' : 'ok';
+    const diff = Math.abs(CAP - total);
+    return {
+      days: days, prevDay: prevDay, nextDay: nextDay,
+      kcal: fa(animDone ? total : Math.min(this.state.n, total)),
+      kcalColor: level === 'over' ? '#c8412f' : '#0d2a21',
+      subColor: level === 'over' ? '#c8412f' : level === 'near' ? '#8a5a12' : '#5d6a63',
+      subNum: fa(diff),
+      subText: level === 'over' ? ' کالری بیشتر از سقف ۱۴۰۰ خوردی' : ' تا مونده تا سقف ۱۴۰۰',
+      arcStroke: level === 'over' ? '#c8412f' : level === 'near' ? '#d9a62b' : 'url(#harc2)',
+      needleColor: level === 'over' ? '#c8412f' : level === 'near' ? '#b9861d' : '#0d2a21',
+      showAlert: level !== 'ok',
+      alertCls: 'alert ' + level,
+      alertText: level === 'over' ? 'هشدار! امروز ' + fa(diff) + ' کالری از سقف رد شدی.' : 'نزدیک سقف امروزی؛ فقط ' + fa(diff) + ' کالری دیگر جا داری.',
+      mealsTop: level === 'ok' ? 478 : 518,
+      gaugeLabel: fa(total) + ' از ۱۴۰۰ کالری امروز دریافت شده',
+      arcOffset: (471.24 * (1 - ratio)).toFixed(2),
+      needle: (-180 * ratio).toFixed(2),
+      macros: goals.map((g, i) => ({
+        name: g.name, color: sums[g.key] > g.goal ? '#c8412f' : g.color,
+        eaten: fa(Math.round(sums[g.key])),
+        left: fa(Math.abs(Math.round(g.goal - sums[g.key]))),
+        leftText: sums[g.key] > g.goal ? ' بیشتر' : ' تا مونده',
+        leftColor: sums[g.key] > g.goal ? '#c8412f' : '#1b6e52',
+        pct: Math.min(100, Math.round(sums[g.key] / g.goal * 100)),
+        delay: (0.9 + i * 0.1).toFixed(1)
+      })),
+      meals: meals,
+      loggedLabel: fa(logged) + ' از ۴ ثبت شده',
+      sheetOpen: !!sheetM,
+      pickMode: !!sheetM && !this.state.other,
+      otherMode: !!sheetM && this.state.other,
+      sheet: sheetM ? {
+        title: this.state.other ? 'غذای دیگه برای ' + sheetM.name : sheetM.name,
+        window: 'ساعت ' + sheetM.window, status: sheetM.status, subColor: sheetM.subColor,
+        hasFood: sheetM.hasFood, kcal: sheetM.kcal, foods: sheetM.foods,
+        sugs: this.SUG[oi].map((s, k) => {
+          const on = chosen === k;
+          const open = exp === k;
+          return {
+            num: fa(k + 1),
+            name: s[0], short: 'شامل: ' + s[1], portion: s[2], kcal: '≈ ' + fa(s[3]) + ' کالری',
+            ing: s[4].map((g) => ({ n: g[0], a: g[1] })),
+            open: open, expanded: open ? 'true' : 'false',
+            chosen: on,
+            boxCls: 'pbox' + (on ? ' on' : open ? ' open' : ''),
+            chevCls: open ? 'chev open' : 'chev',
+            pressed: on ? 'true' : 'false',
+            chooseCls: on ? 'choose on' : 'choose',
+            chooseLabel: on ? 'انتخاب شد' : 'همین رو می‌خورم',
+            expand: () => this.setState((st) => ({ exp: st.exp === k ? -1 : k })),
+            choose: () => this.setState((st) => ({ picks: Object.assign({}, st.picks, { [oi]: k }), exp: -1 }))
+          };
+        })
+      } : { foods: [], sugs: [] },
+      noPick: chosen < 0,
+      pickLabel: chosenS ? 'ثبت «' + chosenS[0] + '» · ' + fa(chosenS[3]) + ' کالری' : 'روی یک غذا بزن و انتخابش کن',
+      confirmPick: confirmPick,
+      goOther: () => this.setState({ other: true }),
+      backToPick: () => this.setState({ other: false }),
+      closeSheet: () => this.setState({ open: -1, other: false }),
+      confirmOpen: !!cf,
+      confirm: cf || { name: '', meal: '', kcal: '' },
+      doDelete: () => { if (cf) { removeFood(cf.mi, cf.id); this.setState({ confirm: null }); } },
+      cancelDelete: () => this.setState({ confirm: null }),
+      hasNotice: live.length > 0,
+      notice: notice,
+      noticeCls: 'toast ' + notice.cls,
+      multi: live.length > 1,
+      noticeCount: fa(ni + 1) + ' از ' + fa(live.length),
+      nextNotice: () => this.setState((st) => ({ ni: st.ni + 1 })),
+      dismissNotice: () => this.setState((st) => ({ dismissed: st.dismissed.concat([notice.id]) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

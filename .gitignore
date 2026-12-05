@@ -1,0 +1,47 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.fleet/
+.zed/
+.nova/
+.phpactor.json
+
+# Secrets & local env (keep examples only)
+.env
+.env.*
+!.env.example
+!backend/.env.example
+!backend/.env.testing
+backend/.env.bak*
+auth.json
+
+# PHP / Laravel
+backend/vendor/
+backend/node_modules/
+backend/public/build/
+backend/public/hot/
+backend/public/storage/
+backend/storage/*.key
+backend/storage/pail/
+.phpunit.result.cache
+.phpunit.cache/
+Homestead.json
+Homestead.yaml
+
+# Frontend
+frontend/node_modules/
+**/node_modules/
+frontend/**/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
+
+# Archives / junk
+Archive.zip
+
+# Deploy runtime (server-only; never commit)
+.deploy.env
+deploy.log
+deploy.lock

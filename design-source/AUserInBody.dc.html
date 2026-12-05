@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مراجع جدید – فایل InBody و استخراج</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap">
+<style>
+body{margin:0;background:#eef0ec}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+.root{min-height:100vh;display:flex;flex-wrap:wrap;align-items:flex-start;font-family:Vazirmatn,Tahoma,sans-serif;color:#0d2a21;background:radial-gradient(60% 50% at 85% 0%,rgb(31 138 95 / .16),rgb(31 138 95 / 0) 70%),radial-gradient(50% 45% at 10% 100%,rgb(201 162 90 / .18),rgb(201 162 90 / 0) 70%),linear-gradient(rgb(13 42 33 / .035) 1px,transparent 1px) 0 0/100% 32px,linear-gradient(90deg,rgb(13 42 33 / .035) 1px,transparent 1px) 0 0/32px 100%,#eef0ec}
+.side{flex:0 0 264px;min-width:0;align-self:stretch;position:sticky;top:0;height:100vh;padding:24px 14px 18px;display:flex;flex-direction:column;gap:2px;color:#fff;background:linear-gradient(180deg,rgb(14 46 36 / .9),rgb(8 30 23 / .95));backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-left:1px solid rgb(255 255 255 / .08)}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px 14px}
+.brand img{width:42px;height:42px;border-radius:9px;object-fit:cover}
+.brand b{display:block;font-size:15px;font-weight:900}.brand span{font-size:11px;font-weight:600;color:#e3c88a}
+.nav-lbl{font-size:10.5px;font-weight:800;color:rgb(255 255 255 / .38);padding:8px 12px 6px}
+.nav-i{position:relative;display:flex;align-items:center;gap:12px;min-height:38px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:600;color:rgb(255 255 255 / .68)}
+.nav-i:hover{background:rgb(255 255 255 / .06);color:#fff}
+.nav-i.on{background:linear-gradient(270deg,rgb(227 200 138 / .16),rgb(255 255 255 / .04));color:#fff;font-weight:800}
+.nav-i.on::before{content:"";position:absolute;right:-14px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:#e3c88a}
+.me{margin-top:auto;padding-top:14px;display:flex;align-items:center;gap:10px;border-top:1px solid rgb(255 255 255 / .1)}
+.me img{width:36px;height:36px;border-radius:9px;object-fit:cover;object-position:55% 18%}
+.me b{display:block;font-size:12.5px}.me span{font-size:11px;color:rgb(255 255 255 / .6)}
+.main{flex:999 1 640px;min-width:0;padding:22px 28px 32px;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:1px solid rgb(13 42 33 / .08)}
+.top h1{margin:2px 0 0;font-size:24px;font-weight:900}
+.crumb{font-size:12px;font-weight:600;color:#6a776f}
+.card{position:relative;border-radius:14px;padding:18px;background:linear-gradient(160deg,rgb(255 255 255 / .74),rgb(255 255 255 / .5));backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border:1px solid rgb(255 255 255 / .75);box-shadow:0 1px 0 rgb(255 255 255 / .9) inset,0 18px 40px -26px rgb(13 42 33 / .35);min-width:0}
+.sub{font-size:12px;font-weight:600;color:#5d6a63}
+.btn{min-height:40px;padding:0 16px;border-radius:9px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:800 13px/1 Vazirmatn,sans-serif}
+.btn.pri{color:#fff;background:linear-gradient(180deg,#1b6e52,#0f4a37);box-shadow:0 10px 22px -12px rgb(15 74 55 / .8)}
+.btn.gh{color:#0d2a21;background:rgb(255 255 255 / .75);border:1px solid rgb(13 42 33 / .1)}
+.steps{display:flex;align-items:center;gap:10px}
+.st{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:#8a968f;white-space:nowrap}
+.st i{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-style:normal;font-size:12px;background:rgb(13 42 33 / .07);color:#6a776f}
+.st.on{color:#0d2a21}.st.on i{background:#0f4a37;color:#fff}
+.st.done i{background:#c9a25a;color:#fff}
+.sep{width:40px;height:2px;background:rgb(13 42 33 / .12);border-radius:2px}
+/* report sheet */
+.sheet{border-radius:10px;background:#ffffff;box-shadow:0 0 0 1px rgb(13 42 33 / .08),0 24px 50px -30px rgb(13 42 33 / .4);padding:22px 26px;font-size:13px;color:#1f2a25}
+.sec{margin:0 0 8px;font-size:15px;font-weight:900;color:#3a4a43;border-bottom:1px solid #d7dcd8;padding-bottom:6px}
+.ev{width:64px;height:28px;border:0;border-bottom:1.5px dashed rgb(13 42 33 / .25);background:transparent;font:800 14px/1 Vazirmatn,sans-serif;color:#0d2a21;text-align:center;outline:none;padding:0}
+.ev:focus{border-bottom-color:#1b6e52;background:rgb(27 110 82 / .06)}
+.ev.edited{border-bottom-color:#c9a25a;background:rgb(201 162 90 / .12)}
+.ev.low{background:rgb(210 154 30 / .14);border-bottom-color:#d29a1e}
+.rt{width:100%;border-collapse:collapse}
+.rt td{padding:7px 8px;border-bottom:1px solid #eef0ee}
+.rt td.k{font-weight:700;color:#3a4a43}
+.rt td.r{font-size:11.5px;color:#6a776f;direction:ltr;text-align:left;white-space:nowrap}
+.scale{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #eef0ee}
+.track{position:relative;height:30px}
+.zones{position:absolute;top:0;left:0;right:0;display:grid;grid-template-columns:1fr 1fr 3fr;font-size:10px;font-weight:700;color:#8a968f;text-align:center}
+.zones span:nth-child(2){background:rgb(27 110 82 / .08);border-radius:3px}
+.fill{position:absolute;bottom:4px;left:0;height:9px;border-radius:2px;background:linear-gradient(90deg,#3a4a43,#0d2a21)}
+.fill b{position:absolute;left:calc(100% + 6px);top:-5px;font-size:13px;font-weight:900;color:#0d2a21;white-space:nowrap}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+.seg div{border-radius:8px;background:#f4f6f4;padding:8px 4px;display:flex;flex-direction:column;gap:2px}
+.seg b{font-size:14px;font-weight:900}
+.seg span{font-size:11px;color:#6a776f}
+.seg em{font-style:normal;font-size:11px;font-weight:800}
+.kv{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #eef0ee;gap:8px}
+.kv span{font-weight:700;color:#3a4a43}
+.kv small{font-size:11px;color:#6a776f;direction:ltr}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:6px}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes scanl{0%{top:0}100%{top:100%}}
+.up{animation:up .5s cubic-bezier(.2,.8,.2,1) both}
+@media (max-width:900px){.side{flex:1 1 100%;height:auto;position:static}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important}}
+</style>
+</helmet>
+<div class="root" dir="rtl">
+  <aside class="side" aria-label="منوی پنل">
+    <div class="brand"><img src="/_blob/ef849425219333f0734b4931ea235c23" alt="لوگوی M.HEIDARI"><div><b>کلینیک حیدری</b><span>پنل مدیریت</span></div></div>
+    <span class="nav-lbl">منوی اصلی</span>
+    <nav style="display: flex; flex-direction: column; gap: 2px">
+      <sc-for list="{{nav}}" as="n" hint-placeholder-count="11">
+        <a href="{{n.href}}" class="{{n.cls}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{n.icon}}"></path></svg>{{n.name}}</a>
+      </sc-for>
+    </nav>
+    <div class="me"><img src="/_blob/ec0b5230fa33aa3af0511a1ea5aabcb8" alt=""><div><b>مدیر کلینیک</b><span>دسترسی کامل</span></div></div>
+  </aside>
+
+  <main class="main">
+    <header class="top up">
+      <div>
+        <span class="crumb">مراجعان › مراجع جدید › علی بیرامی</span>
+        <h1>فایل InBody</h1>
+      </div>
+      <div class="steps" aria-label="مراحل">
+        <span class="st done"><i>✓</i>اطلاعات</span><span class="sep"></span>
+        <span class="st on"><i>۲</i>فایل InBody</span><span class="sep"></span>
+        <span class="st"><i>۳</i>بسته و فعال‌سازی</span>
+      </div>
+    </header>
+
+    <!-- upload -->
+    <section class="card up" style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+      <div style="flex: 1 1 360px; position: relative; overflow: hidden; border-radius: 12px; border: 1.5px dashed rgb(27 110 82 / .4); background: rgb(255 255 255 / .55); padding: 18px; display: flex; align-items: center; gap: 14px">
+        <span aria-hidden="true" style="width: 48px; height: 48px; border-radius: 10px; display: grid; place-items: center; color: #14553f; background: rgb(27 110 82 / .1); flex: 0 0 auto">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"></path><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path></svg>
+        </span>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 3px">
+          <b style="font-size: 14px">فایل خروجی دستگاه را اینجا بکش یا انتخاب کن</b>
+          <span class="sub">عکس برگهٔ InBody، PDF یا خروجی دستگاه · هوش مصنوعی همهٔ مقادیر را می‌خواند</span>
+        </div>
+        <button type="button" class="btn gh" onClick="{{rescan}}">انتخاب فایل</button>
+        <sc-if value="{{scanning}}" hint-placeholder-val="{{ false }}">
+          <span aria-hidden="true" style="position: absolute; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, #c9a25a, transparent); animation: scanl 1.2s linear infinite"></span>
+        </sc-if>
+      </div>
+      <div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6a776f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"></path></svg>
+          <span dir="ltr">InBody270_report.webp</span>
+        </div>
+        <sc-if value="{{scanning}}" hint-placeholder-val="{{ false }}">
+          <span class="tag" style="color: #14553f; background: rgb(27 110 82 / .1)"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgb(27 110 82 / .3); border-top-color: #1b6e52; animation: spin .8s linear infinite"></span>هوش مصنوعی در حال خواندن برگه…</span>
+        </sc-if>
+        <sc-if value="{{done}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-wrap: wrap; gap: 6px">
+            <span class="tag" style="color: #14553f; background: rgb(27 110 82 / .1)">✓ ۴۸ مقدار استخراج شد</span>
+            <span class="tag" style="color: #7a5410; background: rgb(210 154 30 / .16)">۲ مورد را بررسی کن</span>
+            <sc-if value="{{hasEdits}}" hint-placeholder-val="{{ false }}"><span class="tag" style="color: #7a5a22; background: rgb(201 162 90 / .18)">{{editsT}} مورد ویرایش شد</span></sc-if>
+          </div>
+          <span class="sub" style="font-size: 11.5px">نام داخل فایل: <span dir="ltr">ali beirami</span> · با مراجع «علی بیرامی» تطابق دارد.</span>
+        </sc-if>
+      </div>
+    </section>
+
+    <!-- extracted report -->
+    <sc-if value="{{done}}" hint-placeholder-val="{{ true }}">
+      <section class="sheet up" aria-label="گزارش استخراج‌شدهٔ InBody" style="animation-delay: .08s">
+        <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px; border-bottom: 3px solid #0f4a37; padding-bottom: 10px; margin-bottom: 14px">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <b style="font-size: 26px; font-weight: 900; color: #0f4a37; letter-spacing: -.02em" dir="ltr">InBody</b>
+            <span class="sub" dir="ltr">[InBody270]</span>
+          </div>
+          <span class="sub">مقادیر خط‌چین قابل ویرایش‌اند · زرد = اطمینان کم هوش مصنوعی</span>
+        </div>
+
+        <!-- header row -->
+        <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid #e3e7e4">
+          <sc-for list="{{head}}" as="h" hint-placeholder-count="5">
+            <div style="display: flex; flex-direction: column; gap: 4px; border-right: 2px solid #dfe4e0; padding-right: 10px">
+              <span class="sub" style="font-size: 11px">{{h.k}}</span>
+              <input class="{{h.cls}}" style="width: 100%; text-align: right" dir="ltr" value="{{h.v}}" onInput="{{h.on}}" aria-label="{{h.k}}">
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 24px">
+          <!-- left (main) column -->
+          <div style="flex: 2 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+            <div>
+              <h3 class="sec">تحلیل ترکیب بدن <span class="sub" dir="ltr">Body Composition Analysis</span></h3>
+              <table class="rt">
+                <tbody>
+                  <sc-for list="{{comp}}" as="c" hint-placeholder-count="5">
+                    <tr><td class="k">{{c.k}}</td><td class="sub">{{c.d}}</td><td style="text-align: center"><input class="{{c.cls}}" value="{{c.v}}" onInput="{{c.on}}" aria-label="{{c.k}}"> <span class="sub">{{c.u}}</span></td><td class="r">({{c.r}})</td></tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+
+            <div>
+              <h3 class="sec">تحلیل عضله و چربی <span class="sub" dir="ltr">Muscle-Fat Analysis</span></h3>
+              <sc-for list="{{mf}}" as="m" hint-placeholder-count="3">
+                <div class="scale"><b style="font-size: 13px">{{m.k}}</b><div class="track" dir="ltr"><div class="zones"><span>Under</span><span>Normal</span><span>Over</span></div><span class="fill" style="width: {{m.w}}%"><b>{{m.v}}</b></span></div></div>
+              </sc-for>
+            </div>
+
+            <div>
+              <h3 class="sec">تحلیل چاقی <span class="sub" dir="ltr">Obesity Analysis</span></h3>
+              <sc-for list="{{ob}}" as="m" hint-placeholder-count="2">
+                <div class="scale"><b style="font-size: 13px">{{m.k}}</b><div class="track" dir="ltr"><div class="zones"><span>Under</span><span>Normal</span><span>Over</span></div><span class="fill" style="width: {{m.w}}%"><b>{{m.v}}</b></span></div></div>
+              </sc-for>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 16px">
+              <div style="flex: 1 1 260px">
+                <h3 class="sec">تحلیل بخشی عضله</h3>
+                <div class="seg">
+                  <sc-for list="{{lean}}" as="s" hint-placeholder-count="6"><div><span>{{s.p}}</span><b>{{s.v}}</b><span dir="ltr">{{s.pct}}</span><em style="color: {{s.c}}">{{s.e}}</em></div></sc-for>
+                </div>
+              </div>
+              <div style="flex: 1 1 260px">
+                <h3 class="sec">تحلیل بخشی چربی</h3>
+                <div class="seg">
+                  <sc-for list="{{fat}}" as="s" hint-placeholder-count="6"><div><span>{{s.p}}</span><b>{{s.v}}</b><span dir="ltr">{{s.pct}}</span><em style="color: {{s.c}}">{{s.e}}</em></div></sc-for>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- right column -->
+          <div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 16px; border-right: 1px solid #e3e7e4; padding-right: 20px">
+            <div>
+              <h3 class="sec">امتیاز InBody</h3>
+              <div style="display: flex; align-items: baseline; gap: 6px"><input class="ev" style="width: 70px; font-size: 32px; height: 44px" value="۸۱" aria-label="امتیاز"><span class="sub">از ۱۰۰</span></div>
+            </div>
+            <div>
+              <h3 class="sec">کنترل وزن</h3>
+              <sc-for list="{{wc}}" as="k" hint-placeholder-count="4"><div class="kv"><span>{{k.k}}</span><input class="{{k.cls}}" value="{{k.v}}" onInput="{{k.on}}" aria-label="{{k.k}}"></div></sc-for>
+            </div>
+            <div>
+              <h3 class="sec">ارزیابی چاقی</h3>
+              <div class="kv"><span>BMI</span><span class="tag" style="color: #a4321f; background: rgb(200 65 47 / .1)">بیش از حد (Over)</span></div>
+              <div class="kv"><span>PBF</span><span class="tag" style="color: #a4321f; background: rgb(200 65 47 / .1)">بیش از حد (Over)</span></div>
+              <div class="kv"><span>نسبت دور کمر به باسن</span><input class="ev" value="۰٫۸۸" aria-label="نسبت دور کمر به باسن"></div>
+              <div class="kv"><span>چربی احشایی</span><input class="ev low" value="۱۰" aria-label="سطح چربی احشایی"></div>
+            </div>
+            <div>
+              <h3 class="sec">پارامترهای تحقیقاتی</h3>
+              <sc-for list="{{rp}}" as="k" hint-placeholder-count="5"><div class="kv"><span>{{k.k}}</span><span style="display: flex; align-items: center; gap: 6px"><input class="{{k.cls}}" value="{{k.v}}" onInput="{{k.on}}" aria-label="{{k.k}}"><small>{{k.r}}</small></span></div></sc-for>
+            </div>
+          </div>
+        </div>
+      </section>
+    </sc-if>
+
+    <div class="up" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px">
+      <a href="AUserNew.dc.html" class="btn gh">مرحلهٔ قبل</a>
+      <div style="display: flex; gap: 8px">
+        <button type="button" class="btn gh" onClick="{{rescan}}">استخراج دوباره</button>
+        <a href="AUserActivate.dc.html" class="btn pri">تأیید داده‌ها و ادامه
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+        </a>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1650}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { phase: 'done', v: {}, edited: {} };
+  }
+  componentWillUnmount() { clearTimeout(this.t); }
+  renderVals() {
+    const I = {
+      dash: 'M4 13h7V4H4zM13 20h7v-9h-7zM13 4v5h7V4zM4 20h7v-5H4z', add: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M19 8v6M16 11h6',
+      users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6', meal: 'M4 3v8a3 3 0 0 0 6 0V3M7 3v18M17 3c-2 2-3 5-3 8h4V3zM18 11v10',
+      exp: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2', chat: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z', auto: 'M13 3 4 14h7l-1 7 9-11h-7z',
+      diet: 'M5 20c0-8.5 6-15 15-15 0 9-6.5 15-15 15zM5 20l8.5-8.5', pkg: 'M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10', book: 'M4 5h11a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3zM8 9h6M8 13h6',
+      gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z'
+    };
+    const CUR = 'AUserNew';
+    const NAV = [['داشبورد', 'AdminDash', I.dash], ['مراجع جدید', 'AUserNew', I.add], ['مراجعان و برنامه‌ها', 'APrograms', I.users], ['پایش ثبت وعده‌ها', 'ALogging', I.meal], ['تمام‌شده و تمدیدنشده', 'AExpired', I.exp], ['چت آنلاین', 'AChat', I.chat], ['پیام‌های خودکار', 'AAutoMsg', I.auto], ['الگوهای رژیم', 'ADiets', I.diet], ['بسته‌ها', 'APackages', I.pkg], ['مقاله‌ها و ویدئوها', 'AArticles', I.book], ['کارشناسان و مدیران', 'AStaff', I.users], ['تنظیمات', 'ASettings', I.gear]];
+    const s = this.state;
+    const field = (id, def, low) => {
+      const val = s.v[id] != null ? s.v[id] : def;
+      return { v: val, cls: 'ev' + (s.edited[id] ? ' edited' : low ? ' low' : ''), on: (e) => this.setState((st) => ({ v: Object.assign({}, st.v, { [id]: e.target.value }), edited: Object.assign({}, st.edited, { [id]: true }) })) };
+    };
+    const F = (id, def, extra, low) => Object.assign(field(id, def, low), extra);
+    const editsN = Object.keys(s.edited).length;
+    return {
+      nav: NAV.map((n) => ({ name: n[0], href: n[1] + '.dc.html', icon: n[2], cls: n[1] === CUR ? 'nav-i on' : 'nav-i' })),
+      scanning: s.phase === 'scan',
+      done: s.phase === 'done',
+      rescan: () => { this.setState({ phase: 'scan' }); clearTimeout(this.t); this.t = setTimeout(() => this.setState({ phase: 'done' }), 2200); },
+      hasEdits: editsN > 0,
+      editsT: String(editsN).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]),
+      head: [
+        F('id', '0068397585', { k: 'شناسه' }), F('h', '181 cm', { k: 'قد' }), F('age', '43', { k: 'سن' }), F('sex', 'Male', { k: 'جنسیت' }), F('date', '2026.10.18 08:14', { k: 'تاریخ و ساعت تست' })
+      ],
+      comp: [
+        F('tbw', '۵۶٫۴', { k: 'آب کل بدن', d: 'Total Body Water', u: 'لیتر', r: '40.5~49.5' }),
+        F('pro', '۱۵٫۳', { k: 'پروتئین', d: 'Protein', u: 'کیلو', r: '10.9~13.3' }),
+        F('min', '۵٫۲۲', { k: 'مواد معدنی', d: 'Minerals', u: 'کیلو', r: '3.75~4.59' }, true),
+        F('bfm', '۲۸٫۰', { k: 'تودهٔ چربی', d: 'Body Fat Mass', u: 'کیلو', r: '8.7~17.3' }),
+        F('wt', '۱۰۴٫۹', { k: 'وزن', d: 'Weight', u: 'کیلو', r: '61.3~82.9' })
+      ],
+      mf: [{ k: 'وزن (کیلو)', w: 60, v: '104.9' }, { k: 'عضلهٔ اسکلتی', w: 61, v: '44.2' }, { k: 'تودهٔ چربی', w: 52, v: '28.0' }],
+      ob: [{ k: 'BMI', w: 49, v: '32.0' }, { k: 'درصد چربی (PBF)', w: 53, v: '26.6' }],
+      lean: [
+        { p: 'دست راست', v: '۴٫۲۳', pct: '109.9%', e: 'نرمال', c: '#14553f' }, { p: 'تنه', v: '۳۱٫۹', pct: '104.1%', e: 'نرمال', c: '#14553f' }, { p: 'دست چپ', v: '۴٫۲۶', pct: '110.8%', e: 'نرمال', c: '#14553f' },
+        { p: 'پای راست', v: '۱۲٫۵۱', pct: '116.9%', e: 'بالا', c: '#a4321f' }, { p: '', v: '', pct: '', e: '', c: '#14553f' }, { p: 'پای چپ', v: '۱۲٫۶۰', pct: '117.8%', e: 'بالا', c: '#a4321f' }
+      ],
+      fat: [
+        { p: 'دست راست', v: '۱٫۸', pct: '284.0%', e: 'بالا', c: '#a4321f' }, { p: 'تنه', v: '۱۴٫۶', pct: '319.5%', e: 'بالا', c: '#a4321f' }, { p: 'دست چپ', v: '۱٫۸', pct: '280.9%', e: 'بالا', c: '#a4321f' },
+        { p: 'پای راست', v: '۴٫۲', pct: '225.4%', e: 'بالا', c: '#a4321f' }, { p: '', v: '', pct: '', e: '', c: '#a4321f' }, { p: 'پای چپ', v: '۴٫۲', pct: '223.6%', e: 'بالا', c: '#a4321f' }
+      ],
+      wc: [F('tw', '۹۰٫۵', { k: 'وزن هدف' }), F('wctl', '−۱۴٫۴', { k: 'کنترل وزن' }), F('fctl', '−۱۴٫۴', { k: 'کنترل چربی' }), F('mctl', '۰٫۰', { k: 'کنترل عضله' })],
+      rp: [
+        F('ffm', '۷۶٫۹', { k: 'تودهٔ بدون چربی', r: '55.1~67.4' }),
+        F('bmr', '۲۰۳۲', { k: 'متابولیسم پایه (BMR)', r: '2103~2489' }),
+        F('od', '۱۴۶٪', { k: 'درجهٔ چاقی', r: '90~110' }),
+        F('smi', '۱۰٫۳', { k: 'SMI', r: 'kg/m²' }, true),
+        F('rci', '۲۶۸۹', { k: 'کالری پیشنهادی دستگاه', r: 'kcal' })
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

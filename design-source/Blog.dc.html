@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مقاله‌ها و ویدئوها</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap">
+<style>
+body{margin:0;background:#efece5}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+.icon-btn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;cursor:pointer;color:#0d2a21;border:1px solid rgb(13 42 33 / 0.08);background:rgb(255 255 255 / 0.7)}
+.icon-btn:hover{background:#ffffff}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:16px;background:rgb(13 42 33 / 0.06)}
+.seg button{height:38px;border:0;border-radius:12px;cursor:pointer;font:800 13px/1 Vazirmatn,sans-serif;color:#4f5d56;background:transparent;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .2s}
+.seg button.on{background:#ffffff;color:#0d2a21;box-shadow:0 4px 12px -6px rgb(13 42 33 / 0.4)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{min-height:86px;border-radius:18px;border:0;cursor:pointer;padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-family:Vazirmatn,sans-serif;transition:transform .15s,box-shadow .2s;box-shadow:0 0 0 1px rgb(13 42 33 / 0.05)}
+.tile:hover{transform:translateY(-2px)}
+.tile.on{box-shadow:0 0 0 2px #0d2a21,0 12px 24px -14px rgb(13 42 33 / 0.6)}
+.tile b{font-size:12.5px;font-weight:900;color:#0d2a21}
+.tile small{font-size:10px;font-weight:700;color:#5d6a63}
+.tile i{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgb(255 255 255 / 0.75)}
+.grp{display:flex;align-items:center;gap:8px;margin:6px 4px 0;font-size:14px;font-weight:900}
+.grp i{width:8px;height:8px;border-radius:3px}
+.grp small{font-size:11px;font-weight:700;color:#6a776f}
+.item{display:flex;gap:12px;align-items:center;padding:10px;border-radius:20px;background:linear-gradient(155deg,rgb(255 255 255 / 0.85),rgb(255 255 255 / 0.6));box-shadow:0 1px 0 #ffffff inset,0 14px 30px -24px rgb(40 34 20 / 0.4),0 0 0 1px rgb(13 42 33 / 0.05);transition:transform .15s;animation:up .45s cubic-bezier(.2,.8,.2,1) both}
+.item:hover{transform:translateY(-1px)}
+.thumb{position:relative;width:68px;height:68px;border-radius:16px;flex:0 0 auto;overflow:hidden;display:grid;place-items:center}
+.play{position:absolute;inset:0;display:grid;place-items:center;background:rgb(0 0 0 / 0.2)}
+.play span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgb(255 255 255 / 0.92);color:#0d2a21}
+.i-title{font-size:13.5px;font-weight:800;line-height:1.6;color:#0d2a21}
+.i-meta{font-size:10.5px;font-weight:600;color:#5d6a63;display:inline-flex;align-items:center;gap:6px}
+.chat-fab{position:absolute;left:18px;bottom:24px;z-index:4;height:58px;min-width:58px;padding:0 6px;border-radius:20px;display:flex;align-items:center;gap:8px;color:#ffffff;background:linear-gradient(180deg,#1b6e52,#0f4a37);box-shadow:0 18px 34px -12px rgb(15 74 55 / 0.75),0 0 0 4px rgb(255 255 255 / 0.6);animation:fabIn .6s cubic-bezier(.2,.9,.3,1.3) .6s both}
+.chat-fab .lbl{max-width:0;overflow:hidden;white-space:nowrap;font-size:13px;font-weight:800;animation:lbl 5s ease 1.4s both}
+@keyframes lbl{0%{max-width:0}12%,75%{max-width:120px;padding-left:8px}100%{max-width:0}}
+@keyframes fabIn{from{opacity:0;transform:scale(0.5)}to{opacity:1;transform:none}}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important}}
+</style>
+</helmet>
+<div dir="rtl" style="position: relative; width: 390px; height: 844px; overflow: hidden; border-radius: 48px; font-family: Vazirmatn, Tahoma, sans-serif; color: #0d2a21; background: radial-gradient(130% 70% at 50% 18%, #fbfaf7 0%, #f3f0e9 55%, #e9e5dc 100%)">
+
+  <div style="position: absolute; inset: 0; overflow-y: auto; padding: 52px 16px 110px; display: flex; flex-direction: column; gap: 14px">
+    <header style="display: flex; align-items: center; justify-content: space-between">
+      <a href="Home.dc.html" class="icon-btn" aria-label="بازگشت به خانه">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+      </a>
+      <h1 style="margin: 0; font-size: 17px; font-weight: 900">مقاله‌ها و ویدئوها</h1>
+      <button type="button" class="icon-btn" aria-label="جست‌وجو">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      </button>
+    </header>
+
+    <!-- type: all / articles / videos -->
+    <div class="seg" role="group" aria-label="نوع محتوا">
+      <sc-for list="{{types}}" as="t" hint-placeholder-count="3">
+        <button type="button" class="{{t.cls}}" onClick="{{t.pick}}" aria-pressed="{{t.pressed}}">{{t.name}}</button>
+      </sc-for>
+    </div>
+
+    <!-- today's must-read -->
+    <sc-if value="{{showFeatured}}" hint-placeholder-val="{{ true }}">
+      <a href="Article.dc.html" style="position: relative; display: block; height: 196px; border-radius: 26px; overflow: hidden; box-shadow: 0 24px 50px -24px rgb(13 42 33 / 0.55); animation: up .5s cubic-bezier(.2,.8,.2,1) both">
+        <img src="/_blob/2868d8d23f989ae00bfdeaca8e32cc49" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%">
+        <span aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgb(6 26 20 / 0.1) 20%, rgb(6 26 20 / 0.85) 100%)"></span>
+        <span style="position: absolute; top: 12px; right: 12px; font-size: 11px; font-weight: 800; color: #2a1f0c; background: linear-gradient(180deg, #f3dfaa, #c9a25a); padding: 5px 11px; border-radius: 999px">امروز حتماً بخون</span>
+        <span style="position: absolute; left: 16px; right: 16px; bottom: 12px; display: flex; flex-direction: column; gap: 4px; color: #ffffff">
+          <span style="font-size: 17px; font-weight: 900; line-height: 1.55">چرا شام دیرهنگام کاهش وزن را کند می‌کند؟</span>
+          <span style="font-size: 11px; font-weight: 600; color: rgb(255 255 255 / 0.8)">تغذیه · مقاله + ویدئو · ۴ دقیقه</span>
+        </span>
+      </a>
+    </sc-if>
+
+    <!-- category tiles -->
+    <section aria-labelledby="cat-title" style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; padding: 0 4px">
+        <h2 id="cat-title" style="margin: 0; font-size: 15px; font-weight: 900">دسته‌بندی‌ها</h2>
+        <sc-if value="{{filtered}}" hint-placeholder-val="{{ false }}">
+          <button type="button" onClick="{{clearCat}}" style="border: 0; background: none; cursor: pointer; font: 800 12px/1 Vazirmatn, sans-serif; color: #14553f; min-height: 32px">نمایش همه</button>
+        </sc-if>
+      </div>
+      <div class="tiles" role="group" aria-label="دسته‌بندی‌ها">
+        <sc-for list="{{cats}}" as="c" hint-placeholder-count="6">
+          <button type="button" class="{{c.cls}}" style="background: {{c.bg}}" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}">
+            <i style="color: {{c.fg}}" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{c.icon}}"></path></svg></i>
+            <b>{{c.name}}</b>
+            <small>{{c.count}}</small>
+          </button>
+        </sc-for>
+      </div>
+    </section>
+
+    <!-- grouped list -->
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+      <section style="display: flex; flex-direction: column; gap: 8px">
+        <h3 class="grp"><i style="background: {{g.fg}}" aria-hidden="true"></i>{{g.name}} <small>{{g.count}}</small></h3>
+        <sc-for list="{{g.posts}}" as="p" hint-placeholder-count="2">
+          <a href="Article.dc.html" class="item">
+            <span class="thumb" style="background: {{p.bg}}; color: {{p.fg}}">
+              <sc-if value="{{p.hasImg}}" hint-placeholder-val="{{ false }}">
+                <img src="{{p.img}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 55% 20%">
+              </sc-if>
+              <sc-if value="{{p.noImg}}" hint-placeholder-val="{{ true }}">
+                <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="{{p.icon}}"></path></svg>
+              </sc-if>
+              <sc-if value="{{p.video}}" hint-placeholder-val="{{ false }}">
+                <span class="play" aria-hidden="true"><span><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" style="transform: scaleX(-1)"><path d="M7 4l13 8-13 8z"></path></svg></span></span>
+              </sc-if>
+            </span>
+            <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <span class="i-title">{{p.title}}</span>
+              <span class="i-meta">{{p.kind}} · {{p.meta}}</span>
+            </span>
+          </a>
+        </sc-for>
+      </section>
+    </sc-for>
+    <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+      <div style="border-radius: 20px; border: 1.5px dashed rgb(13 42 33 / 0.14); padding: 28px; text-align: center; font-size: 13px; font-weight: 600; color: #5d6a63">در این دسته هنوز چیزی نیست.</div>
+    </sc-if>
+  </div>
+
+  <a href="Chat.dc.html" class="chat-fab" aria-label="چت آنلاین با کلینیک">
+    <span style="width: 46px; height: 46px; display: grid; place-items: center; flex: 0 0 auto">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"></path></svg>
+    </span>
+    <span class="lbl">سؤالی داری؟</span>
+  </a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { cat: null, type: 'all' };
+  }
+  renderVals() {
+    const fa = (x) => String(x).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    const ICON = {
+      leaf: 'M5 20c0-8.5 6-15 15-15 0 9-6.5 15-15 15zM5 20l8.5-8.5',
+      moon: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z',
+      walk: 'M13 4.5a1.5 1.5 0 1 0 0-.01M10 21l2-6 3 3v3M8 12l3-4 3 2 3 1M12 8l-1 5',
+      egg: 'M12 3c3.6 0 6.5 5.2 6.5 10.2a6.5 6.5 0 0 1-13 0C5.5 8.2 8.4 3 12 3z',
+      pot: 'M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 10h20M9 6c0-1 1-2 3-2s3 1 3 2',
+      spark: 'M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z',
+      clinic: 'M4 20V8l8-4 8 4v12M9 20v-5h6v5M12 8v4M10 10h4'
+    };
+    const CATS = [
+      { name: 'تغذیه', bg: 'rgb(27 110 82 / 0.10)', fg: '#14553f', icon: ICON.egg },
+      { name: 'دستور غذا', bg: 'rgb(201 162 90 / 0.16)', fg: '#7a5a22', icon: ICON.pot },
+      { name: 'کلینیک و دستگاه', bg: 'rgb(196 109 85 / 0.12)', fg: '#8f3f2a', icon: ICON.clinic },
+      { name: 'ورزش', bg: 'rgb(217 166 43 / 0.16)', fg: '#7a5410', icon: ICON.walk },
+      { name: 'خواب', bg: 'rgb(90 110 170 / 0.12)', fg: '#3d4f86', icon: ICON.moon },
+      { name: 'انگیزه', bg: 'rgb(140 100 160 / 0.12)', fg: '#5e3f73', icon: ICON.spark }
+    ];
+    const posts = [
+      { title: 'چرا شام دیرهنگام کاهش وزن را کند می‌کند؟', cat: 'تغذیه', meta: '۴ دقیقه', video: false, img: '/_blob/2868d8d23f989ae00bfdeaca8e32cc49' },
+      { title: 'پروتئین کافی یعنی چقدر؟', cat: 'تغذیه', meta: '۵ دقیقه', icon: ICON.egg },
+      { title: 'فیبر؛ دوست ساکت سیری', cat: 'تغذیه', meta: '۳ دقیقه', icon: ICON.leaf },
+      { title: 'شام سبک ۳۰۰ کالری با مرغ و سبزیجات', cat: 'دستور غذا', meta: '۵ دقیقه', video: true, icon: ICON.pot },
+      { title: 'صبحانهٔ پرپروتئین در ۱۰ دقیقه', cat: 'دستور غذا', meta: '۳ دقیقه', icon: ICON.pot },
+      { title: '۵ اشتباه رایج در رژیم؛ گفتگو با مدیر کلینیک', cat: 'کلینیک و دستگاه', meta: '۶ دقیقه', video: true, img: '/_blob/ec0b5230fa33aa3af0511a1ea5aabcb8' },
+      { title: 'دستگاه لاغری دقیقاً چه کمکی می‌کند؟', cat: 'کلینیک و دستگاه', meta: '۴ دقیقه', video: true, img: '/_blob/2868d8d23f989ae00bfdeaca8e32cc49' },
+      { title: 'پیاده‌روی کوتاه بعد از غذا', cat: 'ورزش', meta: '۲ دقیقه', icon: ICON.walk },
+      { title: 'خواب کم و اشتهای زیاد؛ چه ارتباطی دارند؟', cat: 'خواب', meta: '۳ دقیقه', icon: ICON.moon },
+      { title: 'وقتی وسط رژیم خسته می‌شوی', cat: 'انگیزه', meta: '۳ دقیقه', icon: ICON.spark }
+    ];
+    const type = this.state.type;
+    const byType = posts.filter((p) => type === 'all' || (type === 'video' ? p.video : !p.video));
+    const catOf = (n) => CATS.find((c) => c.name === n);
+    const visCats = this.state.cat ? CATS.filter((c) => c.name === this.state.cat) : CATS;
+    const groups = visCats.map((c) => {
+      const ps = byType.filter((p) => p.cat === c.name);
+      return {
+        name: c.name, fg: c.fg, count: fa(ps.length) + ' مطلب',
+        posts: ps.map((p) => ({
+          title: p.title, meta: p.meta, kind: p.video ? 'ویدئو' : 'مقاله',
+          bg: c.bg, fg: c.fg, hasImg: !!p.img, noImg: !p.img, img: p.img || '', icon: p.icon || '', video: !!p.video
+        }))
+      };
+    }).filter((g) => g.posts.length);
+    const TYPES = [['all', 'همه'], ['article', 'مقاله'], ['video', 'ویدئو']];
+    return {
+      types: TYPES.map((t) => ({ name: t[1], cls: t[0] === type ? 'on' : '', pressed: t[0] === type ? 'true' : 'false', pick: () => this.setState({ type: t[0] }) })),
+      showFeatured: !this.state.cat && type !== 'video',
+      filtered: !!this.state.cat,
+      clearCat: () => this.setState({ cat: null }),
+      cats: CATS.map((c) => {
+        const n = byType.filter((p) => p.cat === c.name).length;
+        const on = this.state.cat === c.name;
+        return { name: c.name, bg: c.bg, fg: c.fg, icon: c.icon, count: fa(n) + ' مطلب', cls: on ? 'tile on' : 'tile', pressed: on ? 'true' : 'false', pick: () => this.setState({ cat: on ? null : c.name }) };
+      }),
+      groups: groups,
+      empty: groups.length === 0
+    };
+  }
+}
+</script>
+</body>
+</html>

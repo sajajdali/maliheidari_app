@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تمدید و پرداخت</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+body{margin:0;background:#efece5}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+.icon-btn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;cursor:pointer;color:#0d2a21;border:1px solid rgb(13 42 33 / 0.08);background:rgb(255 255 255 / 0.7)}
+.card{border-radius:24px;padding:14px;background:linear-gradient(155deg,rgb(255 255 255 / 0.88),rgb(255 255 255 / 0.62));box-shadow:0 1px 0 rgb(255 255 255 / 0.9) inset,0 22px 44px -26px rgb(40 34 20 / 0.30),0 0 0 1px rgb(13 42 33 / 0.04)}
+.plan{position:relative;width:100%;border:0;cursor:pointer;text-align:right;font-family:Vazirmatn,sans-serif;border-radius:22px;padding:14px;display:flex;align-items:center;gap:12px;background:rgb(255 255 255 / 0.72);box-shadow:0 0 0 1px rgb(13 42 33 / 0.08);transition:box-shadow .2s,transform .15s}
+.plan:hover{transform:translateY(-1px)}
+.plan.on{background:#ffffff;box-shadow:0 0 0 2px #1b6e52,0 16px 30px -18px rgb(15 74 55 / 0.6)}
+.radio{width:22px;height:22px;border-radius:50%;border:2px solid rgb(13 42 33 / 0.25);display:grid;place-items:center;flex:0 0 auto}
+.plan.on .radio{border-color:#1b6e52}
+.plan.on .radio::after{content:"";width:10px;height:10px;border-radius:50%;background:#1b6e52}
+.p-name{font-size:15px;font-weight:900;color:#0d2a21}
+.p-sub{font-size:11px;font-weight:600;color:#5d6a63}
+.p-price{font-size:14px;font-weight:900;color:#0d2a21;white-space:nowrap}
+.badge{position:absolute;top:-9px;left:14px;font-size:10px;font-weight:800;color:#2a1f0c;background:linear-gradient(180deg,#f3dfaa,#c9a25a);padding:3px 9px;border-radius:999px}
+.in{flex:1;min-width:0;height:46px;border-radius:14px;border:1px solid rgb(13 42 33 / 0.10);background:#ffffff;padding:0 12px;font:600 14px/1 Vazirmatn,sans-serif;color:#0d2a21;outline:none}
+.in:focus{border-color:#1b6e52;box-shadow:0 0 0 4px rgb(27 110 82 / 0.12)}
+.apply{height:46px;padding:0 14px;border:0;border-radius:14px;cursor:pointer;font:800 13px/1 Vazirmatn,sans-serif;color:#14553f;background:rgb(27 110 82 / 0.1)}
+.line{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#4f5d56;padding:4px 0}
+.line b{color:#0d2a21;font-weight:800}
+.pay{width:100%;height:56px;border:0;border-radius:18px;cursor:pointer;font:800 16px/1 Vazirmatn,sans-serif;color:#ffffff;background:linear-gradient(180deg,#1b6e52,#0f4a37);box-shadow:0 1px 0 rgb(255 255 255 / 0.25) inset,0 14px 28px -10px rgb(15 74 55 / 0.7);display:flex;align-items:center;justify-content:center;gap:8px}
+.pay:hover{filter:brightness(1.08)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{0%{opacity:0;transform:scale(0.5)}70%{transform:scale(1.1)}100%{opacity:1;transform:none}}
+@keyframes draw{from{stroke-dashoffset:40}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important}}
+</style>
+</head>
+<body>
+<div id="dc-root"></div>
+<script src="../runtime/preact.umd.js"></script>
+<script src="../runtime/dc-lite.js"></script>
+<script>
+DC.mount([" ",["div",{"dir":"rtl","style":"position: relative; width: 390px; height: 844px; overflow: hidden; border-radius: 48px; font-family: Vazirmatn, Tahoma, sans-serif; color: #0d2a21; background: radial-gradient(130% 70% at 50% 18%, #fbfaf7 0%, #f3f0e9 55%, #e9e5dc 100%)"},[" ",["sc-if",{"value":"{{isForm}}","hint-placeholder-val":"{{ true }}"},[" ",["div",{"style":"position: absolute; inset: 0; overflow-y: auto; padding: 52px 16px 24px; display: flex; flex-direction: column; gap: 12px"},[" ",["header",{"style":"display: flex; align-items: center; justify-content: space-between"},[" ",["a",{"href":"Expired.dc.html","class":"icon-btn","aria-label":"بازگشت"},[" ",["svg",{"aria-hidden":"true","width":"18","height":"18","viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"2.2","stroke-linecap":"round","stroke-linejoin":"round"},[["path",{"d":"M9 6l6 6-6 6"},[]]]]," "]]," ",["h1",{"style":"margin: 0; font-size: 17px; font-weight: 900"},["تمدید اشتراک"]]," ",["span",{"style":"width: 44px"},[]]," "]]," ",["div",{"class":"card","style":"display: flex; align-items: center; gap: 12px; animation: up .5s ease both"},[" ",["img",{"src":"../assets/ef849425219333f0734b4931ea235c23.webp","alt":"","style":"width: 48px; height: 48px; border-radius: 14px; object-fit: cover"},[]]," ",["div",{"style":"flex: 1; display: flex; flex-direction: column; gap: 2px"},[" ",["span",{"style":"font-size: 14px; font-weight: 900"},["پنل رژیم کلینیک حیدری"]]," ",["span",{"style":"font-size: 11.5px; font-weight: 700; color: #a4321f"},["اشتراک فعلی ۲ دی تمام شده"]]," "]]," "]]," ",["h2",{"style":"margin: 6px 4px 2px; font-size: 15px; font-weight: 900"},["مدت تمدید را انتخاب کن"]]," ",["div",{"role":"radiogroup","aria-label":"مدت اشتراک","style":"display: flex; flex-direction: column; gap: 12px"},[" ",["sc-for",{"list":"{{plans}}","as":"p","hint-placeholder-count":"3"},[" ",["button",{"type":"button","role":"radio","aria-checked":"{{p.checked}}","class":"{{p.cls}}","onclick":"{{p.pick}}"},[" ",["sc-if",{"value":"{{p.best}}","hint-placeholder-val":"{{ false }}"},[["span",{"class":"badge"},["پیشنهاد کلینیک"]]]]," ",["span",{"class":"radio","aria-hidden":"true"},[]]," ",["span",{"style":"flex: 1; display: flex; flex-direction: column; gap: 2px"},[" ",["span",{"class":"p-name"},["{{p.name}}"]]," ",["span",{"class":"p-sub"},["{{p.sub}}"]]," "]]," ",["span",{"class":"p-price"},["[مبلغ] تومان"]]," "]]," "]]," "]]," ",["div",{"class":"card","style":"display: flex; flex-direction: column; gap: 8px"},[" ",["span",{"style":"font-size: 12px; font-weight: 800; color: #4f5d56"},["همه‌چیز در اشتراک:"]]," ",["ul",{"style":"margin: 0; padding: 0 18px 0 0; font-size: 12.5px; line-height: 2; font-weight: 600; color: #34433c"},[" ",["li",{},["ثبت وعده با عکس و هوش مصنوعی"]]," ",["li",{},["سقف کالری و درشت‌مغذی‌ها بر اساس InBody"]]," ",["li",{},["چت با کارشناس کلینیک و مقاله‌های ویژه"]]," "]]," "]]," ",["form",{"onsubmit":"{{applyCode}}","style":"display: flex; gap: 8px; margin: 0"},[" ",["label",{"for":"code","style":"position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)"},["کد تخفیف"]]," ",["input",{"id":"code","class":"in","placeholder":"کد تخفیف (اختیاری)","value":"{{code}}","oninput":"{{onCode}}"},[]]," ",["button",{"type":"submit","class":"apply"},["اعمال"]]," "]]," ",["div",{"class":"card","style":"display: flex; flex-direction: column; gap: 2px"},[" ",["div",{"class":"line"},[["span",{},["{{selName}}"]],["b",{},["[مبلغ] تومان"]]]]," ",["sc-if",{"value":"{{hasDiscount}}","hint-placeholder-val":"{{ false }}"},[" ",["div",{"class":"line","style":"color: #14553f"},[["span",{},["تخفیف"]],["b",{"style":"color: #14553f"},["[مبلغ تخفیف] تومان"]]]]," "]]," ",["div",{"class":"line","style":"border-top: 1px solid rgb(13 42 33 / 0.08); margin-top: 4px; padding-top: 8px; font-size: 14px"},[["span",{"style":"font-weight: 800; color: #0d2a21"},["قابل پرداخت"]],["b",{"style":"font-size: 16px"},["[مبلغ نهایی] تومان"]]]]," ",["span",{"style":"font-size: 11px; font-weight: 600; color: #5d6a63; margin-top: 4px"},["فعال تا {{until}} · پرداخت از درگاه امن بانکی"]]," "]]," ",["button",{"type":"button","class":"pay","onclick":"{{pay}}"},[" ",["svg",{"aria-hidden":"true","width":"18","height":"18","viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"2","stroke-linecap":"round","stroke-linejoin":"round"},[["rect",{"x":"5","y":"11","width":"14","height":"9","rx":"2"},[]],["path",{"d":"M8 11V8a4 4 0 0 1 8 0v3"},[]]]],"\n        پرداخت و فعال‌سازی\n      "]]," "]]," "]]," ",["sc-if",{"value":"{{isPaying}}","hint-placeholder-val":"{{ false }}"},[" ",["div",{"style":"position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px"},[" ",["span",{"aria-hidden":"true","style":"width: 56px; height: 56px; border-radius: 50%; border: 4px solid rgb(27 110 82 / 0.15); border-top-color: #1b6e52; animation: spin .9s linear infinite"},[]]," ",["span",{"style":"font-size: 15px; font-weight: 800"},["در حال انتقال به درگاه پرداخت…"]]," "]]," "]]," ",["sc-if",{"value":"{{isDone}}","hint-placeholder-val":"{{ false }}"},[" ",["div",{"style":"position: absolute; inset: 0; padding: 0 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center"},[" ",["span",{"aria-hidden":"true","style":"width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; color: #ffffff; background: linear-gradient(180deg, #1b6e52, #0f4a37); box-shadow: 0 24px 50px -16px rgb(15 74 55 / 0.7), 0 0 0 10px rgb(27 110 82 / 0.1); animation: pop .6s cubic-bezier(.2,.9,.3,1.3) both"},[" ",["svg",{"width":"44","height":"44","viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"2.6","stroke-linecap":"round","stroke-linejoin":"round"},[["path",{"d":"M5 12.5l4.5 4.5L19 7.5","stroke-dasharray":"40","style":"animation: draw .6s ease .4s both"},[]]]]," "]]," ",["h1",{"style":"margin: 6px 0 0; font-size: 22px; font-weight: 900"},["اشتراکت فعال شد"]]," ",["p",{"style":"margin: 0; font-size: 13.5px; line-height: 1.9; font-weight: 500; color: #4f5d56"},["دسترسی تو تا ",["b",{"style":"color: #0d2a21"},["{{until}}"]]," فعال است. همه‌چیز از همان‌جایی که بودی ادامه پیدا می‌کند."]]," ",["a",{"href":"Home.dc.html","class":"pay","style":"margin-top: 10px"},["رفتن به خانه"]]," "]]," "]]," "]]," "], function (DCLogic) {
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { plan: 1, code: '', applied: false, phase: 'form' };
+  }
+  componentWillUnmount() { clearTimeout(this.t); }
+  renderVals() {
+    const PLANS = [
+      { name: 'یک ماهه', sub: '۳۰ روز دسترسی کامل', until: '۴ بهمن ۱۴۰۵' },
+      { name: 'سه ماهه', sub: '۹۰ روز · هم‌زمان با دورهٔ دستگاه', until: '۴ فروردین ۱۴۰۶', best: true },
+      { name: 'شش ماهه', sub: '۱۸۰ روز · برای تثبیت وزن', until: '۴ تیر ۱۴۰۶' }
+    ];
+    const sel = PLANS[this.state.plan];
+    return {
+      isForm: this.state.phase === 'form',
+      isPaying: this.state.phase === 'paying',
+      isDone: this.state.phase === 'done',
+      plans: PLANS.map((p, i) => ({
+        name: p.name, sub: p.sub, best: !!p.best,
+        cls: i === this.state.plan ? 'plan on' : 'plan',
+        checked: i === this.state.plan ? 'true' : 'false',
+        pick: () => this.setState({ plan: i })
+      })),
+      selName: 'اشتراک ' + sel.name,
+      until: sel.until,
+      code: this.state.code,
+      onCode: (e) => this.setState({ code: e.target.value, applied: false }),
+      applyCode: (e) => { if (e && e.preventDefault) e.preventDefault(); if (this.state.code.trim()) this.setState({ applied: true }); },
+      hasDiscount: this.state.applied,
+      pay: () => {
+        this.setState({ phase: 'paying' });
+        clearTimeout(this.t);
+        this.t = setTimeout(() => this.setState({ phase: 'done' }), 1800);
+      }
+    };
+  }
+}
+return Component;
+}, {"$preview": {"width": 390, "height": 844}});
+</script>
+</body>
+</html>

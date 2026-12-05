@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>پیغام‌های کلینیک</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap">
+<style>
+body{margin:0;background:#efece5}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+.glass{position:relative;background:linear-gradient(155deg,rgb(255 255 255 / 0.84),rgb(255 255 255 / 0.58));backdrop-filter:blur(26px) saturate(160%);-webkit-backdrop-filter:blur(26px) saturate(160%);box-shadow:0 1px 0 rgb(255 255 255 / 0.9) inset,0 22px 44px -26px rgb(40 34 20 / 0.30),0 0 0 1px rgb(13 42 33 / 0.04)}
+.icon-btn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;cursor:pointer;color:#0d2a21;border:1px solid rgb(13 42 33 / 0.08);background:rgb(255 255 255 / 0.7)}
+.icon-btn:hover{background:#ffffff}
+.msg{border-radius:22px;padding:14px;display:flex;gap:12px;align-items:flex-start}
+.m-ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto}
+.m-title{font-size:14px;font-weight:800;color:#0d2a21}
+.m-body{font-size:12px;line-height:1.8;font-weight:500;color:#4f5d56}
+.m-time{font-size:10.5px;font-weight:600;color:#6a776f;white-space:nowrap}
+.unread{width:8px;height:8px;border-radius:50%;background:#c9a25a;flex:0 0 auto;margin-top:6px}
+.mealpill{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:700}
+.mealpill.ok{color:#14553f;background:rgb(27 110 82 / 0.12)}
+.mealpill.miss{color:#8f3f2a;background:rgb(196 109 85 / 0.12)}
+.btn-primary{flex:1 1 auto;height:50px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;font:700 14px/1 Vazirmatn,sans-serif;color:#ffffff;background:linear-gradient(180deg,#1b6e52 0%,#0f4a37 100%);box-shadow:0 1px 0 rgb(255 255 255 / 0.25) inset,0 12px 24px -10px rgb(15 74 55 / 0.7)}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-sec{flex:0 0 auto;height:50px;padding:0 14px;border-radius:16px;display:flex;align-items:center;justify-content:center;font:700 13px/1 Vazirmatn,sans-serif;color:#0d2a21;background:rgb(255 255 255 / 0.7);border:1px solid rgb(13 42 33 / 0.08)}
+.btn-sec:hover{background:#ffffff}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.up{animation:up .6s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){*{animation:none !important}}
+</style>
+</helmet>
+<div dir="rtl" style="position: relative; width: 390px; height: 844px; overflow: hidden; border-radius: 48px; font-family: Vazirmatn, Tahoma, sans-serif; color: #0d2a21; background: radial-gradient(130% 70% at 50% 18%, #fbfaf7 0%, #f3f0e9 55%, #e9e5dc 100%)">
+
+  <!-- header -->
+  <header class="up" style="position: absolute; top: 52px; left: 20px; right: 20px; display: flex; align-items: center; justify-content: space-between">
+    <a href="Home.dc.html" class="icon-btn" aria-label="بازگشت به خانه">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 1px">
+      <h1 style="margin: 0; font-size: 17px; font-weight: 900">پیغام‌ها</h1>
+      <span style="font-size: 11px; font-weight: 600; color: #5d6a63">از طرف کلینیک · ۲ خوانده‌نشده</span>
+    </div>
+    <span style="width: 44px"></span>
+  </header>
+
+  <div style="position: absolute; top: 112px; left: 16px; right: 16px; bottom: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px">
+
+    <!-- important: missed meals -->
+    <article class="glass up" style="border-radius: 26px; padding: 16px; display: flex; flex-direction: column; gap: 12px; animation-delay: .08s; box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 22px 44px -26px rgb(143 63 42 / 0.45), 0 0 0 1px rgb(196 109 85 / 0.25)">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <img src="/_blob/ec0b5230fa33aa3af0511a1ea5aabcb8" alt="مدیر کلینیک" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; object-position: 55% 18%; box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px rgb(201 162 90 / 0.7)">
+        <div style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 1px">
+          <span style="font-size: 13px; font-weight: 800">مدیر کلینیک</span>
+          <span class="m-time">امروز · <span dir="ltr">9:00</span></span>
+        </div>
+        <span style="font-size: 10.5px; font-weight: 800; color: #8f3f2a; background: rgb(196 109 85 / 0.12); padding: 4px 10px; border-radius: 999px">مهم</span>
+      </div>
+
+      <h2 style="margin: 0; font-size: 17px; font-weight: 900">دیروز ۳ وعده ثبت نکردی</h2>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 6px" aria-label="وضعیت وعده‌های دیروز">
+        <span class="mealpill ok"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>صبحانه</span>
+        <span class="mealpill miss"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>ناهار</span>
+        <span class="mealpill miss"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>میان‌وعده</span>
+        <span class="mealpill miss"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>شام</span>
+      </div>
+
+      <p style="margin: 0; font-size: 13px; line-height: 1.95; font-weight: 500; color: #34433c">سارا جان، دیروز فقط صبحانه‌ات ثبت شده بود و راستش کمی ناراحت شدم. وقتی وعده‌ها ثبت نشوند، ما نمی‌توانیم بگوییم امروز چقدر دیگر جا داری و زحمت جلسه‌های دستگاه هم کمتر نتیجه می‌دهد.</p>
+
+      <div style="border-radius: 16px; padding: 12px 14px; background: rgb(27 110 82 / 0.07); display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 12px; font-weight: 800; color: #14553f">چرا ثبت هر وعده مهم است؟</span>
+        <ul style="margin: 0; padding: 0 16px 0 0; font-size: 12px; line-height: 1.9; font-weight: 500; color: #34433c">
+          <li>سقف کالری و درشت‌مغذی‌های فردا را بر اساس امروز تنظیم می‌کنیم.</li>
+          <li>اگر چیزی جا بماند، حساب «چقدر مانده» اشتباه می‌شود.</li>
+          <li>حتی یک عکس ساده از بشقاب هم کافی است.</li>
+        </ul>
+      </div>
+
+      <div style="display: flex; gap: 8px">
+        <a href="LogChoose.dc.html" class="btn-primary">ثبت وعده‌های دیروز</a>
+        <a href="Home.dc.html" class="btn-sec">باشه، امروز ثبت می‌کنم</a>
+      </div>
+    </article>
+
+    <!-- must-read article -->
+    <a href="Article.dc.html" class="glass msg up" style="animation-delay: .12s; align-items: center; text-decoration: none">
+      <img src="/_blob/2868d8d23f989ae00bfdeaca8e32cc49" alt="" style="width: 56px; height: 56px; border-radius: 14px; object-fit: cover; object-position: 50% 25%; flex: 0 0 auto">
+      <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+        <span style="font-size: 10.5px; font-weight: 800; color: #8a6a32">امروز حتماً این رو بخون</span>
+        <span class="m-title">چرا شام دیرهنگام کاهش وزن را کند می‌کند؟</span>
+        <span class="m-time">مقاله + ویدئو · ۴ دقیقه</span>
+      </div>
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7d8a83" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M15 6l-6 6 6 6"></path></svg>
+    </a>
+
+    <!-- daily messages -->
+    <span class="up" style="font-size: 12px; font-weight: 800; color: #5d6a63; padding: 6px 6px 0; animation-delay: .16s">پیغام‌های روزانه</span>
+
+    <div class="glass msg up" style="animation-delay: .2s">
+      <span class="m-ico" aria-hidden="true" style="background: rgb(122 168 138 / 0.18); color: #3f7356">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>
+      </span>
+      <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+        <div style="display: flex; justify-content: space-between; gap: 8px"><span class="m-title">آب را فراموش نکن</span><span class="m-time">امروز · <span dir="ltr">8:00</span></span></div>
+        <span class="m-body">امروز دست‌کم ۸ لیوان آب بنوش؛ قبل از هر وعده یک لیوان.</span>
+      </div>
+      <span class="unread" aria-label="خوانده‌نشده"></span>
+    </div>
+
+    <div class="glass msg up" style="animation-delay: .26s">
+      <span class="m-ico" aria-hidden="true" style="background: rgb(201 162 90 / 0.18); color: #8a6a32">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+      </span>
+      <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+        <div style="display: flex; justify-content: space-between; gap: 8px"><span class="m-title">یادآوری جلسهٔ دستگاه</span><span class="m-time">دیروز</span></div>
+        <span class="m-body">جلسهٔ بعدی شما شنبه ساعت ۱۷ است. لطفاً ۱۰ دقیقه زودتر بیایید.</span>
+      </div>
+    </div>
+
+    <div class="glass msg up" style="animation-delay: .32s">
+      <span class="m-ico" aria-hidden="true" style="background: rgb(27 110 82 / 0.12); color: #1b6e52">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>
+      </span>
+      <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+        <div style="display: flex; justify-content: space-between; gap: 8px"><span class="m-title">آفرین سارا!</span><span class="m-time">سه‌شنبه</span></div>
+        <span class="m-body">هر چهار وعده‌ات کامل ثبت شد و زیر سقف ماندی. همین‌طور ادامه بده.</span>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

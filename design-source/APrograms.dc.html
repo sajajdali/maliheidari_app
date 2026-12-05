@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مراجعان و برنامه‌ها</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap">
+<style>
+body{margin:0;background:#eef0ec}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+.root{min-height:100vh;display:flex;flex-wrap:wrap;align-items:flex-start;font-family:Vazirmatn,Tahoma,sans-serif;color:#0d2a21;background:radial-gradient(60% 50% at 85% 0%,rgb(31 138 95 / .16),rgb(31 138 95 / 0) 70%),radial-gradient(50% 45% at 10% 100%,rgb(201 162 90 / .18),rgb(201 162 90 / 0) 70%),linear-gradient(rgb(13 42 33 / .035) 1px,transparent 1px) 0 0/100% 32px,linear-gradient(90deg,rgb(13 42 33 / .035) 1px,transparent 1px) 0 0/32px 100%,#eef0ec}
+.side{flex:0 0 264px;min-width:0;align-self:stretch;position:sticky;top:0;height:100vh;padding:24px 14px 18px;display:flex;flex-direction:column;gap:2px;color:#fff;background:linear-gradient(180deg,rgb(14 46 36 / .9),rgb(8 30 23 / .95));backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-left:1px solid rgb(255 255 255 / .08)}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px 14px}
+.brand img{width:42px;height:42px;border-radius:9px;object-fit:cover}
+.brand b{display:block;font-size:15px;font-weight:900}.brand span{font-size:11px;font-weight:600;color:#e3c88a}
+.nav-lbl{font-size:10.5px;font-weight:800;color:rgb(255 255 255 / .38);padding:8px 12px 6px}
+.nav-i{position:relative;display:flex;align-items:center;gap:12px;min-height:38px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:600;color:rgb(255 255 255 / .68)}
+.nav-i:hover{background:rgb(255 255 255 / .06);color:#fff}
+.nav-i.on{background:linear-gradient(270deg,rgb(227 200 138 / .16),rgb(255 255 255 / .04));color:#fff;font-weight:800}
+.nav-i.on::before{content:"";position:absolute;right:-14px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:#e3c88a}
+.me{margin-top:auto;padding-top:14px;display:flex;align-items:center;gap:10px;border-top:1px solid rgb(255 255 255 / .1)}
+.me img{width:36px;height:36px;border-radius:9px;object-fit:cover;object-position:55% 18%}
+.me b{display:block;font-size:12.5px}.me span{font-size:11px;color:rgb(255 255 255 / .6)}
+.main{flex:999 1 640px;min-width:0;padding:22px 28px 32px;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:1px solid rgb(13 42 33 / .08)}
+.top h1{margin:2px 0 0;font-size:24px;font-weight:900}
+.crumb{font-size:12px;font-weight:600;color:#6a776f}
+.card{position:relative;border-radius:14px;padding:18px;background:linear-gradient(160deg,rgb(255 255 255 / .74),rgb(255 255 255 / .5));backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border:1px solid rgb(255 255 255 / .75);box-shadow:0 1px 0 rgb(255 255 255 / .9) inset,0 18px 40px -26px rgb(13 42 33 / .35);min-width:0}
+.sub{font-size:12px;font-weight:600;color:#5d6a63}
+.btn{min-height:40px;padding:0 16px;border-radius:9px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:800 13px/1 Vazirmatn,sans-serif}
+.btn.pri{color:#fff;background:linear-gradient(180deg,#1b6e52,#0f4a37);box-shadow:0 10px 22px -12px rgb(15 74 55 / .8)}
+.btn.gh{color:#0d2a21;background:rgb(255 255 255 / .75);border:1px solid rgb(13 42 33 / .1)}
+.btn.gold{color:#2a1f0c;background:linear-gradient(180deg,#f3dfaa,#c9a25a)}
+.search{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:9px;background:rgb(255 255 255 / .65);border:1px solid rgb(255 255 255 / .8);box-shadow:0 0 0 1px rgb(13 42 33 / .06);flex:1 1 240px;max-width:380px}
+.search input{flex:1;min-width:0;border:0;outline:none;background:transparent;font:600 13px/1 Vazirmatn,sans-serif;color:#0d2a21}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:10px;background:rgb(13 42 33 / .06)}
+.tabs button{min-height:36px;padding:0 14px;border:0;border-radius:7px;cursor:pointer;font:800 12.5px/1 Vazirmatn,sans-serif;color:#4f5d56;background:transparent;display:inline-flex;align-items:center;gap:8px}
+.tabs button.on{background:#fff;color:#0d2a21;box-shadow:0 2px 8px -3px rgb(13 42 33 / .3)}
+.tabs button span{font-size:11px;font-weight:800;padding:1px 7px;border-radius:5px;background:rgb(13 42 33 / .07)}
+.sel{height:38px;border-radius:8px;border:1px solid rgb(13 42 33 / .12);background:rgb(255 255 255 / .85);padding:0 10px;font:600 12.5px/1 Vazirmatn,sans-serif;color:#0d2a21;outline:none}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:11.5px;font-weight:800;color:#6a776f;text-align:right;padding:10px;border-bottom:1px solid rgb(13 42 33 / .1);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid rgb(13 42 33 / .05);vertical-align:middle}
+tbody tr:hover{background:rgb(255 255 255 / .55)}
+tr.sel-row{background:rgb(27 110 82 / .06)}
+.av{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;flex:0 0 auto}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:6px;white-space:nowrap}
+.act{width:32px;height:32px;border-radius:8px;border:0;cursor:pointer;display:grid;place-items:center;color:#14553f;background:rgb(27 110 82 / .08)}
+.act:hover{background:rgb(27 110 82 / .16)}
+.cb{width:17px;height:17px;accent-color:#1b6e52;cursor:pointer}
+.prog{width:90px;height:6px;border-radius:3px;background:rgb(13 42 33 / .08);overflow:hidden}
+.prog span{display:block;height:100%;border-radius:3px}
+.bulk{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;color:#fff;background:linear-gradient(160deg,#0f4a37,#0b3a2b);box-shadow:0 16px 30px -18px rgb(15 74 55 / .8);animation:up .3s ease both}
+.bulk .btn{min-height:34px}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.up{animation:up .5s cubic-bezier(.2,.8,.2,1) both}
+@media (max-width:900px){.side{flex:1 1 100%;height:auto;position:static}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important}}
+</style>
+</helmet>
+<div class="root" dir="rtl">
+  <aside class="side" aria-label="منوی پنل">
+    <div class="brand"><img src="/_blob/ef849425219333f0734b4931ea235c23" alt="لوگوی M.HEIDARI"><div><b>کلینیک حیدری</b><span>پنل مدیریت</span></div></div>
+    <span class="nav-lbl">منوی اصلی</span>
+    <nav style="display: flex; flex-direction: column; gap: 2px">
+      <sc-for list="{{nav}}" as="n" hint-placeholder-count="11">
+        <a href="{{n.href}}" class="{{n.cls}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{n.icon}}"></path></svg>{{n.name}}</a>
+      </sc-for>
+    </nav>
+    <div class="me"><img src="/_blob/ec0b5230fa33aa3af0511a1ea5aabcb8" alt=""><div><b>مدیر کلینیک</b><span>دسترسی کامل</span></div></div>
+  </aside>
+
+  <main class="main">
+    <header class="top up">
+      <div><span class="crumb">مراجعان</span><h1>مراجعان و برنامه‌ها</h1></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 360px; justify-content: flex-end">
+        <label class="search"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6a776f" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">جست‌وجو</span><input placeholder="نام، موبایل یا شمارهٔ کاربری" value="{{q}}" onInput="{{onQ}}"></label>
+        <a href="AUserNew.dc.html" class="btn pri"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>مراجع جدید</a>
+      </div>
+    </header>
+
+    <section class="card up" style="display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px">
+        <div class="tabs" role="tablist" aria-label="وضعیت برنامه">
+          <sc-for list="{{tabs}}" as="t" hint-placeholder-count="5"><button type="button" role="tab" aria-selected="{{t.sel}}" class="{{t.cls}}" onClick="{{t.pick}}">{{t.name}}<span>{{t.count}}</span></button></sc-for>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px">
+          <label style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)" for="f1">الگوی رژیم</label>
+          <select id="f1" class="sel"><option>همهٔ الگوها</option><option>کاهش وزن معمولی</option><option>فستینگ ۱۶:۸</option><option>پروتئین بالا</option></select>
+          <label style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)" for="f2">بسته</label>
+          <select id="f2" class="sel"><option>همهٔ بسته‌ها</option><option>یک ماهه</option><option>سه ماهه</option></select>
+          <label style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)" for="f3">مرتب‌سازی</label>
+          <select id="f3" class="sel"><option>نزدیک‌ترین پایان</option><option>جدیدترین</option><option>کمترین پایبندی</option></select>
+        </div>
+      </div>
+
+      <sc-if value="{{hasSel}}" hint-placeholder-val="{{ false }}">
+        <div class="bulk" role="region" aria-label="اقدام گروهی">
+          <span style="font-size: 13px; font-weight: 800">{{selT}} مراجع انتخاب شد</span>
+          <div style="display: flex; gap: 6px">
+            <button type="button" class="btn gh">ارسال پیغام داخل اپ</button>
+            <button type="button" class="btn gold">ارسال پیامک</button>
+            <button type="button" class="btn gh">تمدید گروهی</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <div style="overflow-x: auto">
+        <table>
+          <thead><tr><th><input type="checkbox" class="cb" aria-label="انتخاب همه" checked="{{allOn}}" onChange="{{toggleAll}}"></th><th>مراجع</th><th>بسته</th><th>الگوی رژیم</th><th>شروع / پایان</th><th>زمان باقی‌مانده</th><th>پایبندی</th><th>تغییر وزن</th><th>وضعیت</th><th></th></tr></thead>
+          <tbody>
+            <sc-for list="{{rows}}" as="r" hint-placeholder-count="10">
+              <tr class="{{r.trCls}}">
+                <td><input type="checkbox" class="cb" aria-label="انتخاب {{r.name}}" checked="{{r.on}}" onChange="{{r.toggle}}"></td>
+                <td><a href="AUserProfile.dc.html" style="display: flex; align-items: center; gap: 10px"><span class="av" aria-hidden="true" style="background: {{r.avBg}}">{{r.ini}}</span><span style="display: flex; flex-direction: column; gap: 1px"><b style="font-weight: 800">{{r.name}}</b><span dir="ltr" style="font-size: 11px; color: #6a776f; text-align: right">{{r.id}} · {{r.phone}}</span></span></a></td>
+                <td>{{r.pkg}}</td>
+                <td style="font-size: 12.5px">{{r.diet}}</td>
+                <td style="font-size: 12px; color: #4f5d56; white-space: nowrap">{{r.start}} ← {{r.end}}</td>
+                <td><span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 800; color: {{r.leftColor}}">{{r.left}}</span><span class="prog"><span style="width: {{r.pct}}%; background: {{r.leftColor}}"></span></span></span></td>
+                <td style="font-weight: 800; color: {{r.adhColor}}">{{r.adh}}</td>
+                <td style="font-weight: 800; color: {{r.wColor}}" dir="ltr">{{r.w}}</td>
+                <td><span class="pill" style="color: {{r.sFg}}; background: {{r.sBg}}">{{r.status}}</span></td>
+                <td><span style="display: flex; gap: 6px"><a href="AUserProfile.dc.html" class="act" aria-label="پروندهٔ {{r.name}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"></path><path d="M9 12h7M9 16h5"></path></svg></a><a href="AChat.dc.html" class="act" aria-label="چت با {{r.name}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg></a></span></td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #5d6a63; font-weight: 600">
+        <span>{{countT}}</span>
+        <span style="display: flex; gap: 4px"><button type="button" class="btn gh" style="min-height: 32px; padding: 0 10px">قبلی</button><button type="button" class="btn pri" style="min-height: 32px; padding: 0 12px">۱</button><button type="button" class="btn gh" style="min-height: 32px; padding: 0 12px">۲</button><button type="button" class="btn gh" style="min-height: 32px; padding: 0 10px">بعدی</button></span>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'all', sel: {}, q: '' };
+  }
+  renderVals() {
+    const fa = (x) => String(x).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]).replace('.', '٫');
+    const I = {
+      dash: 'M4 13h7V4H4zM13 20h7v-9h-7zM13 4v5h7V4zM4 20h7v-5H4z', add: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M19 8v6M16 11h6',
+      users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6', meal: 'M4 3v8a3 3 0 0 0 6 0V3M7 3v18M17 3c-2 2-3 5-3 8h4V3zM18 11v10',
+      exp: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2', chat: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z', auto: 'M13 3 4 14h7l-1 7 9-11h-7z',
+      diet: 'M5 20c0-8.5 6-15 15-15 0 9-6.5 15-15 15zM5 20l8.5-8.5', pkg: 'M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10', book: 'M4 5h11a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3zM8 9h6M8 13h6',
+      gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z'
+    };
+    const CUR = 'APrograms';
+    const NAV = [['داشبورد', 'AdminDash', I.dash], ['مراجع جدید', 'AUserNew', I.add], ['مراجعان و برنامه‌ها', 'APrograms', I.users], ['پایش ثبت وعده‌ها', 'ALogging', I.meal], ['تمام‌شده و تمدیدنشده', 'AExpired', I.exp], ['چت آنلاین', 'AChat', I.chat], ['پیام‌های خودکار', 'AAutoMsg', I.auto], ['الگوهای رژیم', 'ADiets', I.diet], ['بسته‌ها', 'APackages', I.pkg], ['مقاله‌ها و ویدئوها', 'AArticles', I.book], ['کارشناسان و مدیران', 'AStaff', I.users], ['تنظیمات', 'ASettings', I.gear]];
+    const ST = {
+      active: ['فعال', '#14553f', 'rgb(27 110 82 / .1)'],
+      ending: ['رو به اتمام', '#7a5a22', 'rgb(201 162 90 / .2)'],
+      ended: ['تمام‌شده', '#a4321f', 'rgb(200 65 47 / .1)'],
+      none: ['بدون برنامه', '#4f5d56', 'rgb(13 42 33 / .07)']
+    };
+    const D = [
+      ['علی بیرامی', 'HD-10431', '0912 ••• 4521', 'یک ماهه', 'کاهش وزن معمولی', '۱۲ آذر', '۱۱ دی', 30, 30, 0, '—', 'active', '#1b6e52'],
+      ['سارا محمدی', 'HD-10428', '0912 ••• 1100', 'سه ماهه', 'کاهش وزن معمولی', '۱۳ شهریور', '۲ دی', 20, 90, 78, '−6.4', 'active', '#1f8a5f'],
+      ['مریم کاظمی', 'HD-10291', '0935 ••• 2287', 'یک ماهه', 'فستینگ ۱۶:۸', '۱۴ آبان', '۱۴ آذر', 2, 30, 64, '−2.1', 'ending', '#8a6a32'],
+      ['رها جعفری', 'HD-10377', '0919 ••• 9934', 'یک ماهه', 'پروتئین بالا', '۱۵ آبان', '۱۵ آذر', 3, 30, 88, '−3.0', 'ending', '#3d4f86'],
+      ['شیما اکبری', 'HD-10402', '0912 ••• 7745', 'سه ماهه', 'کاهش وزن معمولی', '۱۷ شهریور', '۱۷ آذر', 5, 90, 71, '−7.8', 'ending', '#b0573f'],
+      ['نگار رضایی', 'HD-10377', '0901 ••• 3310', 'دو ماهه', 'کاهش وزن معمولی', '۲۰ مهر', '۲۰ آذر', 8, 60, 52, '−1.2', 'active', '#5e3f73'],
+      ['الهام نوری', 'HD-10455', '0912 ••• 0081', 'یک ماهه', 'فستینگ ۱۶:۸', '۱۰ مهر', '۱۰ آبان', 0, 30, 41, '+0.4', 'ended', '#4f5d56'],
+      ['فاطمه کریمی', 'HD-10319', '0936 ••• 4452', 'سه ماهه', 'تثبیت وزن', '۱ مرداد', '۱ آبان', 0, 90, 83, '−9.1', 'ended', '#14553f'],
+      ['زهرا احمدی', 'HD-10462', '0915 ••• 6620', '—', '—', '—', '—', 0, 1, 0, '—', 'none', '#8a968f'],
+      ['نسرین صادقی', 'HD-10299', '0912 ••• 5519', 'شش ماهه', 'کاهش وزن معمولی', '۱ تیر', '۳۰ آذر', 18, 180, 90, '−11.5', 'active', '#c46d55']
+    ];
+    const tab = this.state.tab;
+    const q = this.state.q.trim();
+    const match = (d) => (tab === 'all' || d[11] === tab) && (!q || d[0].indexOf(q) !== -1 || d[1].indexOf(q) !== -1);
+    const list = D.filter(match);
+    const cnt = (k) => fa(k === 'all' ? D.length : D.filter((d) => d[11] === k).length);
+    const sel = this.state.sel;
+    const nSel = list.filter((d) => sel[d[1] + d[0]]).length;
+    return {
+      nav: NAV.map((n) => ({ name: n[0], href: n[1] + '.dc.html', icon: n[2], cls: n[1] === CUR ? 'nav-i on' : 'nav-i' })),
+      q: this.state.q, onQ: (e) => this.setState({ q: e.target.value }),
+      tabs: [['all', 'همه'], ['active', 'فعال'], ['ending', 'رو به اتمام (۷ روز)'], ['ended', 'تمام‌شده'], ['none', 'بدون برنامه']].map((t) => ({ name: t[1], count: cnt(t[0]), cls: tab === t[0] ? 'on' : '', sel: tab === t[0] ? 'true' : 'false', pick: () => this.setState({ tab: t[0], sel: {} }) })),
+      hasSel: nSel > 0, selT: fa(nSel),
+      allOn: list.length > 0 && nSel === list.length,
+      toggleAll: () => this.setState(() => { const all = nSel !== list.length; const m = {}; if (all) list.forEach((d) => { m[d[1] + d[0]] = true; }); return { sel: m }; }),
+      rows: list.map((d) => {
+        const k = d[1] + d[0];
+        const on = !!sel[k];
+        const st = ST[d[11]];
+        const left = d[7];
+        const leftColor = d[11] === 'ended' ? '#a4321f' : left <= 7 && d[11] !== 'none' ? '#b9861d' : '#1b6e52';
+        return {
+          name: d[0], id: d[1], phone: d[2], pkg: d[3], diet: d[4], start: d[5], end: d[6],
+          left: d[11] === 'ended' ? 'تمام شده' : d[11] === 'none' ? '—' : fa(left) + ' روز مانده',
+          pct: d[11] === 'none' ? 0 : Math.round(left / d[8] * 100), leftColor: leftColor,
+          adh: d[9] ? fa(d[9]) + '٪' : '—', adhColor: d[9] >= 75 ? '#14553f' : d[9] >= 50 ? '#7a5410' : d[9] ? '#a4321f' : '#8a968f',
+          w: fa(d[10]).replace('-', '−'), wColor: String(d[10]).indexOf('+') === 0 ? '#a4321f' : '#14553f',
+          status: st[0], sFg: st[1], sBg: st[2], ini: d[0].charAt(0), avBg: d[12],
+          on: on, trCls: on ? 'sel-row' : '',
+          toggle: () => this.setState((s) => ({ sel: Object.assign({}, s.sel, { [k]: !s.sel[k] }) }))
+        };
+      }),
+      countT: fa(list.length) + ' مراجع از ' + fa(D.length)
+    };
+  }
+}
+</script>
+</body>
+</html>

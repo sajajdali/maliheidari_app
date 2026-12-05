@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مراجع جدید – بسته، رژیم و فعال‌سازی</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap">
+<style>
+body{margin:0;background:#eef0ec}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+.root{min-height:100vh;display:flex;flex-wrap:wrap;align-items:flex-start;font-family:Vazirmatn,Tahoma,sans-serif;color:#0d2a21;background:radial-gradient(60% 50% at 85% 0%,rgb(31 138 95 / .16),rgb(31 138 95 / 0) 70%),radial-gradient(50% 45% at 10% 100%,rgb(201 162 90 / .18),rgb(201 162 90 / 0) 70%),linear-gradient(rgb(13 42 33 / .035) 1px,transparent 1px) 0 0/100% 32px,linear-gradient(90deg,rgb(13 42 33 / .035) 1px,transparent 1px) 0 0/32px 100%,#eef0ec}
+.side{flex:0 0 264px;min-width:0;align-self:stretch;position:sticky;top:0;height:100vh;padding:24px 14px 18px;display:flex;flex-direction:column;gap:2px;color:#fff;background:linear-gradient(180deg,rgb(14 46 36 / .9),rgb(8 30 23 / .95));backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-left:1px solid rgb(255 255 255 / .08)}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px 14px}
+.brand img{width:42px;height:42px;border-radius:9px;object-fit:cover}
+.brand b{display:block;font-size:15px;font-weight:900}.brand span{font-size:11px;font-weight:600;color:#e3c88a}
+.nav-lbl{font-size:10.5px;font-weight:800;color:rgb(255 255 255 / .38);padding:8px 12px 6px}
+.nav-i{position:relative;display:flex;align-items:center;gap:12px;min-height:38px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:600;color:rgb(255 255 255 / .68)}
+.nav-i:hover{background:rgb(255 255 255 / .06);color:#fff}
+.nav-i.on{background:linear-gradient(270deg,rgb(227 200 138 / .16),rgb(255 255 255 / .04));color:#fff;font-weight:800}
+.nav-i.on::before{content:"";position:absolute;right:-14px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:#e3c88a}
+.me{margin-top:auto;padding-top:14px;display:flex;align-items:center;gap:10px;border-top:1px solid rgb(255 255 255 / .1)}
+.me img{width:36px;height:36px;border-radius:9px;object-fit:cover;object-position:55% 18%}
+.me b{display:block;font-size:12.5px}.me span{font-size:11px;color:rgb(255 255 255 / .6)}
+.main{flex:999 1 640px;min-width:0;padding:22px 28px 32px;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:1px solid rgb(13 42 33 / .08)}
+.top h1{margin:2px 0 0;font-size:24px;font-weight:900}
+.crumb{font-size:12px;font-weight:600;color:#6a776f}
+.card{position:relative;border-radius:14px;padding:18px;background:linear-gradient(160deg,rgb(255 255 255 / .74),rgb(255 255 255 / .5));backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border:1px solid rgb(255 255 255 / .75);box-shadow:0 1px 0 rgb(255 255 255 / .9) inset,0 18px 40px -26px rgb(13 42 33 / .35);min-width:0}
+.h2{margin:0;font-size:16px;font-weight:900}
+.sub{font-size:12px;font-weight:600;color:#5d6a63}
+.btn{min-height:40px;padding:0 16px;border-radius:9px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:800 13px/1 Vazirmatn,sans-serif}
+.btn.pri{color:#fff;background:linear-gradient(180deg,#1b6e52,#0f4a37);box-shadow:0 10px 22px -12px rgb(15 74 55 / .8)}
+.btn.gh{color:#0d2a21;background:rgb(255 255 255 / .75);border:1px solid rgb(13 42 33 / .1)}
+.steps{display:flex;align-items:center;gap:10px}
+.st{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:#8a968f;white-space:nowrap}
+.st i{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-style:normal;font-size:12px;background:rgb(13 42 33 / .07);color:#6a776f}
+.st.on{color:#0d2a21}.st.on i{background:#0f4a37;color:#fff}
+.st.done i{background:#c9a25a;color:#fff}
+.sep{width:40px;height:2px;background:rgb(13 42 33 / .12);border-radius:2px}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:10px;background:rgb(13 42 33 / .06)}
+.seg button{min-height:36px;padding:0 14px;border:0;border-radius:7px;cursor:pointer;font:800 12.5px/1 Vazirmatn,sans-serif;color:#4f5d56;background:transparent}
+.seg button.on{background:#fff;color:#0d2a21;box-shadow:0 2px 8px -3px rgb(13 42 33 / .3)}
+.pick{border:1px solid rgb(13 42 33 / .1);border-radius:12px;background:rgb(255 255 255 / .75);padding:14px;cursor:pointer;text-align:right;font-family:Vazirmatn,sans-serif;display:flex;flex-direction:column;gap:6px;transition:all .15s;position:relative}
+.pick:hover{border-color:rgb(27 110 82 / .4)}
+.pick.on{background:#fff;border-color:#1b6e52;box-shadow:0 0 0 2px #1b6e52,0 14px 26px -18px rgb(15 74 55 / .6)}
+.pick b{font-size:15px;font-weight:900;color:#0d2a21}
+.mchip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:6px;background:rgb(13 42 33 / .06);color:#34433c}
+.mchip i{font-style:normal;width:16px;height:16px;border-radius:4px;display:grid;place-items:center;background:#0f4a37;color:#fff;font-size:10px}
+.ni{width:100%;height:46px;border-radius:9px;border:1px solid rgb(13 42 33 / .12);background:rgb(255 255 255 / .9);padding:0 12px;font:900 18px/1 Vazirmatn,sans-serif;color:#0d2a21;outline:none;text-align:center}
+.ni:focus{border-color:#1b6e52;box-shadow:0 0 0 3px rgb(27 110 82 / .14)}
+.mac{display:flex;flex-direction:column;gap:6px;border-radius:12px;padding:12px;background:rgb(255 255 255 / .6);border:1px solid rgb(13 42 33 / .07)}
+.mac .lb{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#34433c}
+.mac .lb::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--c)}
+.warn{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;padding:9px 12px;border-radius:9px}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.08)}100%{opacity:1;transform:none}}
+.up{animation:up .5s cubic-bezier(.2,.8,.2,1) both}
+@media (max-width:900px){.side{flex:1 1 100%;height:auto;position:static}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important}}
+</style>
+</helmet>
+<div class="root" dir="rtl">
+  <aside class="side" aria-label="منوی پنل">
+    <div class="brand"><img src="/_blob/ef849425219333f0734b4931ea235c23" alt="لوگوی M.HEIDARI"><div><b>کلینیک حیدری</b><span>پنل مدیریت</span></div></div>
+    <span class="nav-lbl">منوی اصلی</span>
+    <nav style="display: flex; flex-direction: column; gap: 2px">
+      <sc-for list="{{nav}}" as="n" hint-placeholder-count="11">
+        <a href="{{n.href}}" class="{{n.cls}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{n.icon}}"></path></svg>{{n.name}}</a>
+      </sc-for>
+    </nav>
+    <div class="me"><img src="/_blob/ec0b5230fa33aa3af0511a1ea5aabcb8" alt=""><div><b>مدیر کلینیک</b><span>دسترسی کامل</span></div></div>
+  </aside>
+
+  <main class="main">
+    <header class="top up">
+      <div>
+        <span class="crumb">مراجعان › مراجع جدید › علی بیرامی</span>
+        <h1>بسته، رژیم و فعال‌سازی</h1>
+      </div>
+      <div class="steps" aria-label="مراحل">
+        <span class="st done"><i>✓</i>اطلاعات</span><span class="sep"></span>
+        <span class="st done"><i>✓</i>فایل InBody</span><span class="sep"></span>
+        <span class="st on"><i>۳</i>بسته و فعال‌سازی</span>
+      </div>
+    </header>
+
+    <sc-if value="{{isForm}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+        <div style="flex: 2 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+
+          <!-- goal -->
+          <section class="card up" style="display: flex; flex-direction: column; gap: 14px">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px">
+              <div><h2 class="h2">هدف مراجع چیست؟</h2><span class="sub">از پرسش‌نامه آمده؛ می‌توانی عوضش کنی.</span></div>
+              <div class="seg" role="radiogroup" aria-label="هدف">
+                <sc-for list="{{goals}}" as="g" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{g.sel}}" class="{{g.cls}}" onClick="{{g.pick}}">{{g.t}}</button></sc-for>
+              </div>
+            </div>
+            <sc-if value="{{showSpeed}}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px">
+                <span class="sub" style="font-weight: 800; color: #34433c">{{speedLabel}}</span>
+                <div class="seg" role="radiogroup" aria-label="سرعت">
+                  <sc-for list="{{speeds}}" as="g" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{g.sel}}" class="{{g.cls}}" onClick="{{g.pick}}">{{g.t}}</button></sc-for>
+                </div>
+              </div>
+            </sc-if>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px">
+              <span class="mchip">وزن فعلی ۱۰۴٫۹ کیلو</span><span class="mchip">وزن هدف ۹۰٫۵ کیلو (InBody)</span><span class="mchip">BMR ۲۰۳۲</span><span class="mchip">فعالیت: متوسط</span>
+            </div>
+          </section>
+
+          <!-- package -->
+          <section class="card up" style="display: flex; flex-direction: column; gap: 12px; animation-delay: .05s">
+            <div style="display: flex; align-items: baseline; justify-content: space-between"><h2 class="h2">به این مراجع بستهٔ چند ماهه بدهیم؟</h2><a href="APackages.dc.html" class="sub" style="color: #14553f; font-weight: 800">مدیریت بسته‌ها</a></div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px" role="radiogroup" aria-label="بسته">
+              <sc-for list="{{pkgs}}" as="p" hint-placeholder-count="4">
+                <button type="button" role="radio" aria-checked="{{p.sel}}" class="{{p.cls}}" onClick="{{p.pick}}">
+                  <b>{{p.name}}</b><span class="sub">{{p.days}}</span><span style="font-size: 13px; font-weight: 800; color: #14553f">[قیمت] تومان</span>
+                </button>
+              </sc-for>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+              <span class="sub">شروع: <b style="color: #0d2a21">امروز ۱۲ آذر</b></span>
+              <span class="sub">پایان: <b style="color: #0d2a21">{{endDate}}</b></span>
+              <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700"><input type="checkbox" checked style="width: 17px; height: 17px; accent-color: #1b6e52">پرداخت حضوری در کلینیک انجام شد</label>
+            </div>
+          </section>
+
+          <!-- diet template -->
+          <section class="card up" style="display: flex; flex-direction: column; gap: 12px; animation-delay: .1s">
+            <div style="display: flex; align-items: baseline; justify-content: space-between"><h2 class="h2">چه رژیمی برایش فعال باشد؟</h2><a href="ADiets.dc.html" class="sub" style="color: #14553f; font-weight: 800">مدیریت الگوها</a></div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px" role="radiogroup" aria-label="الگوی رژیم">
+              <sc-for list="{{diets}}" as="d" hint-placeholder-count="4">
+                <button type="button" role="radio" aria-checked="{{d.sel}}" class="{{d.cls}}" onClick="{{d.pick}}">
+                  <b>{{d.name}}</b><span class="sub">{{d.desc}}</span>
+                  <span style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px"><sc-for list="{{d.meals}}" as="m" hint-placeholder-count="4"><span class="mchip"><i>{{m.n}}</i>{{m.t}}</span></sc-for></span>
+                </button>
+              </sc-for>
+            </div>
+          </section>
+        </div>
+
+        <!-- summary -->
+        <aside class="card up" aria-label="خلاصهٔ برنامه" style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 14px; position: sticky; top: 16px; animation-delay: .15s">
+          <h2 class="h2">پیشنهاد سیستم</h2>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; justify-content: space-between; font-size: 13px"><span class="sub">هدف مراجع</span><b>{{goalT}}</b></div>
+            <div style="display: flex; justify-content: space-between; font-size: 13px"><span class="sub">کالری نگهداری (پیشنهاد سیستم)</span><b>۲٬۶۸۹</b></div>
+            <div style="display: flex; justify-content: space-between; font-size: 13px"><span class="sub">{{diffLabel}}</span><b style="color: {{diffColor}}">{{diffT}}</b></div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <label for="kc" class="sub" style="font-weight: 800; color: #34433c">{{kcalLabel}}</label>
+            <input id="kc" class="ni" style="height: 56px; font-size: 26px" value="{{kcalT}}" onChange="{{onKcal}}">
+          </div>
+          <sc-if value="{{underBmr}}" hint-placeholder-val="{{ false }}">
+            <div class="warn" style="color: #7a5410; background: rgb(210 154 30 / .14)">کمتر از متابولیسم پایه (۲۰۳۲) است؛ با احتیاط.</div>
+          </sc-if>
+          <span class="sub" style="font-weight: 800; color: #34433c">درشت‌مغذی‌های روزانه</span>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+            <sc-for list="{{macros}}" as="m" hint-placeholder-count="4">
+              <div class="mac" style="--c: {{m.c}}">
+                <span class="lb">{{m.k}}</span>
+                <span style="display: flex; align-items: baseline; gap: 4px"><input class="ni" style="height: 38px; font-size: 17px" value="{{m.v}}" aria-label="{{m.k}} به گرم"><span class="sub">گرم</span></span>
+                <span class="sub" style="font-size: 11px">{{m.note}}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div aria-hidden="true" style="display: flex; height: 8px; border-radius: 4px; overflow: hidden; gap: 2px">
+            <span style="flex: {{split.c}}; background: #d4a24c"></span><span style="flex: {{split.p}}; background: #1b6e52"></span><span style="flex: {{split.f}}; background: #c46d55"></span>
+          </div>
+          <span class="sub" style="font-size: 11px">{{splitT}}</span>
+          <div style="border-top: 1px solid rgb(13 42 33 / .08); padding-top: 12px; display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; justify-content: space-between; font-size: 13px"><span class="sub">بسته</span><b>{{pkgT}}</b></div>
+            <div style="display: flex; justify-content: space-between; font-size: 13px"><span class="sub">الگوی رژیم</span><b>{{dietT}}</b></div>
+            <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700"><input type="checkbox" checked style="width: 17px; height: 17px; accent-color: #1b6e52">پیامک فعال‌سازی برای مراجع ارسال شود</label>
+          </div>
+          <button type="button" class="btn pri" style="min-height: 50px; font-size: 15px" onClick="{{activate}}">تأیید و فعال‌سازی برنامه</button>
+          <a href="AUserInBody.dc.html" class="btn gh">مرحلهٔ قبل</a>
+        </aside>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
+      <section class="card up" style="align-self: center; max-width: 560px; width: 100%; margin-top: 40px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding: 36px">
+        <span aria-hidden="true" style="width: 84px; height: 84px; border-radius: 22px; display: grid; place-items: center; color: #fff; background: linear-gradient(180deg, #1b6e52, #0f4a37); box-shadow: 0 20px 40px -16px rgb(15 74 55 / .7); animation: pop .6s ease both"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+        <h2 style="margin: 0; font-size: 22px; font-weight: 900">برنامهٔ علی بیرامی فعال شد</h2>
+        <p class="sub" style="margin: 0; font-size: 13.5px; line-height: 2">{{pkgT}} · {{dietT}} · روزانه {{kcalT}} کالری. پیامک فعال‌سازی ارسال شد و مراجع به «مراجعان و برنامه‌ها» اضافه شد.</p>
+        <div style="display: flex; gap: 8px; margin-top: 6px">
+          <a href="AUserProfile.dc.html" class="btn pri">رفتن به پروندهٔ مراجع</a>
+          <a href="APrograms.dc.html" class="btn gh">فهرست برنامه‌ها</a>
+        </div>
+      </section>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1350}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { goal: 0, speed: 1, pkg: 0, diet: 0, kcal: null, done: false };
+  }
+  renderVals() {
+    const fa = (x) => String(x).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]).replace('.', '٫');
+    const sep = (n) => fa(Math.round(n).toLocaleString('en-US')).replace(/,/g, '٬');
+    const I = {
+      dash: 'M4 13h7V4H4zM13 20h7v-9h-7zM13 4v5h7V4zM4 20h7v-5H4z', add: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M19 8v6M16 11h6',
+      users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6', meal: 'M4 3v8a3 3 0 0 0 6 0V3M7 3v18M17 3c-2 2-3 5-3 8h4V3zM18 11v10',
+      exp: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2', chat: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z', auto: 'M13 3 4 14h7l-1 7 9-11h-7z',
+      diet: 'M5 20c0-8.5 6-15 15-15 0 9-6.5 15-15 15zM5 20l8.5-8.5', pkg: 'M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10', book: 'M4 5h11a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3zM8 9h6M8 13h6',
+      gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z'
+    };
+    const CUR = 'AUserNew';
+    const NAV = [['داشبورد', 'AdminDash', I.dash], ['مراجع جدید', 'AUserNew', I.add], ['مراجعان و برنامه‌ها', 'APrograms', I.users], ['پایش ثبت وعده‌ها', 'ALogging', I.meal], ['تمام‌شده و تمدیدنشده', 'AExpired', I.exp], ['چت آنلاین', 'AChat', I.chat], ['پیام‌های خودکار', 'AAutoMsg', I.auto], ['الگوهای رژیم', 'ADiets', I.diet], ['بسته‌ها', 'APackages', I.pkg], ['مقاله‌ها و ویدئوها', 'AArticles', I.book], ['کارشناسان و مدیران', 'AStaff', I.users], ['تنظیمات', 'ASettings', I.gear]];
+    const s = this.state;
+    const GOALS = ['کاهش وزن', 'افزایش وزن', 'تثبیت وزن'];
+    const SPEEDS = [['آهسته (۰٫۵)', 500], ['متعادل (۱)', 800], ['سریع (۱٫۵)', 1000]];
+    const TDEE = 2689, BMR = 2032, FFM = 76.9;
+    const diff = s.goal === 2 ? 0 : (s.goal === 0 ? -1 : 1) * (s.goal === 0 ? SPEEDS[s.speed][1] : [300, 500, 700][s.speed]);
+    const kcal = s.kcal != null ? s.kcal : TDEE + diff;
+    const p = Math.round(FFM * 1.6), f = Math.round(kcal * 0.27 / 9), fib = Math.round(kcal / 1000 * 14);
+    const c = Math.max(0, Math.round((kcal - p * 4 - f * 9) / 4));
+    const tot = c * 4 + p * 4 + f * 9;
+    const PK = [['یک ماهه', 30, '۱۱ دی'], ['دو ماهه', 60, '۱۱ بهمن'], ['سه ماهه', 90, '۱۱ اسفند'], ['شش ماهه', 180, '۱۰ خرداد']];
+    const DIETS = [
+      ['کاهش وزن معمولی', '۵ وعده در روز', ['صبحانه', 'میان‌وعدهٔ صبح', 'ناهار', 'میان‌وعدهٔ عصر', 'شام']],
+      ['فستینگ ۱۶:۸', 'پنجرهٔ ۸ ساعته', ['ناهار', 'میان‌وعده', 'شام']],
+      ['پروتئین بالا', '۴ وعده', ['صبحانه', 'ناهار', 'میان‌وعده', 'شام']],
+      ['تثبیت وزن', '۴ وعده', ['صبحانه', 'ناهار', 'میان‌وعدهٔ عصر', 'شام']]
+    ];
+    return {
+      nav: NAV.map((n) => ({ name: n[0], href: n[1] + '.dc.html', icon: n[2], cls: n[1] === CUR ? 'nav-i on' : 'nav-i' })),
+      isForm: !s.done, isDone: s.done,
+      goals: GOALS.map((g, i) => ({ t: g, cls: i === s.goal ? 'on' : '', sel: i === s.goal ? 'true' : 'false', pick: () => this.setState({ goal: i, kcal: null }) })),
+      showSpeed: s.goal !== 2,
+      speedLabel: s.goal === 1 ? 'می‌خواهد چقدر وزن اضافه کند؟ (کیلو در هفته)' : 'می‌خواهد هفته‌ای چقدر وزن کم کند؟ (کیلو در هفته)',
+      speeds: SPEEDS.map((x, i) => ({ t: x[0], cls: i === s.speed ? 'on' : '', sel: i === s.speed ? 'true' : 'false', pick: () => this.setState({ speed: i, kcal: null }) })),
+      pkgs: PK.map((x, i) => ({ name: x[0], days: fa(x[1]) + ' روز', cls: i === s.pkg ? 'pick on' : 'pick', sel: i === s.pkg ? 'true' : 'false', pick: () => this.setState({ pkg: i }) })),
+      endDate: PK[s.pkg][2],
+      diets: DIETS.map((d, i) => ({ name: d[0], desc: d[1], meals: d[2].map((m, j) => ({ n: fa(j + 1), t: m })), cls: i === s.diet ? 'pick on' : 'pick', sel: i === s.diet ? 'true' : 'false', pick: () => this.setState({ diet: i }) })),
+      goalT: GOALS[s.goal],
+      diffLabel: s.goal === 0 ? 'کسری کالری روزانه' : s.goal === 1 ? 'مازاد کالری روزانه' : 'تغییر کالری',
+      diffT: diff === 0 ? 'بدون تغییر' : (diff > 0 ? '+' : '−') + sep(Math.abs(diff)),
+      diffColor: diff < 0 ? '#a4321f' : '#14553f',
+      kcalLabel: s.goal === 0 ? 'کالری کاهش وزن (سقف روزانه)' : s.goal === 1 ? 'کالری افزایش وزن (روزانه)' : 'کالری تثبیت (روزانه)',
+      kcalT: sep(kcal),
+      onKcal: (e) => { const n = parseInt(String(e.target.value).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g, ''), 10); if (!isNaN(n)) this.setState({ kcal: n }); else this.forceUpdate(); },
+      underBmr: kcal < BMR,
+      macros: [
+        { k: 'کربوهیدرات', v: fa(c), c: '#d4a24c', note: 'باقی کالری' },
+        { k: 'پروتئین', v: fa(p), c: '#1b6e52', note: '۱٫۶ گرم به ازای هر کیلو تودهٔ بدون چربی' },
+        { k: 'چربی', v: fa(f), c: '#c46d55', note: '۲۷٪ کالری' },
+        { k: 'فیبر', v: fa(fib), c: '#7aa88a', note: '۱۴ گرم به ازای هر ۱۰۰۰ کالری' }
+      ],
+      split: { c: c * 4, p: p * 4, f: f * 9 },
+      splitT: 'سهم کالری: کربو ' + fa(Math.round(c * 400 / tot)) + '٪ · پروتئین ' + fa(Math.round(p * 400 / tot)) + '٪ · چربی ' + fa(Math.round(f * 900 / tot)) + '٪',
+      pkgT: 'بستهٔ ' + PK[s.pkg][0],
+      dietT: DIETS[s.diet][0],
+      activate: () => this.setState({ done: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

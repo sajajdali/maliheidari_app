@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پایش ثبت وعده‌ها</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+body{margin:0;background:#eef0ec}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+.root{min-height:100vh;display:flex;flex-wrap:wrap;align-items:flex-start;font-family:Vazirmatn,Tahoma,sans-serif;color:#0d2a21;background:radial-gradient(60% 50% at 85% 0%,rgb(31 138 95 / .16),rgb(31 138 95 / 0) 70%),radial-gradient(50% 45% at 10% 100%,rgb(201 162 90 / .18),rgb(201 162 90 / 0) 70%),linear-gradient(rgb(13 42 33 / .035) 1px,transparent 1px) 0 0/100% 32px,linear-gradient(90deg,rgb(13 42 33 / .035) 1px,transparent 1px) 0 0/32px 100%,#eef0ec}
+.side{flex:0 0 264px;min-width:0;align-self:stretch;position:sticky;top:0;height:100vh;padding:24px 14px 18px;display:flex;flex-direction:column;gap:2px;color:#fff;background:linear-gradient(180deg,rgb(14 46 36 / .9),rgb(8 30 23 / .95));backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-left:1px solid rgb(255 255 255 / .08)}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px 14px}
+.brand img{width:42px;height:42px;border-radius:9px;object-fit:cover}
+.brand b{display:block;font-size:15px;font-weight:900}.brand span{font-size:11px;font-weight:600;color:#e3c88a}
+.nav-lbl{font-size:10.5px;font-weight:800;color:rgb(255 255 255 / .38);padding:8px 12px 6px}
+.nav-i{position:relative;display:flex;align-items:center;gap:12px;min-height:38px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:600;color:rgb(255 255 255 / .68)}
+.nav-i:hover{background:rgb(255 255 255 / .06);color:#fff}
+.nav-i.on{background:linear-gradient(270deg,rgb(227 200 138 / .16),rgb(255 255 255 / .04));color:#fff;font-weight:800}
+.nav-i.on::before{content:"";position:absolute;right:-14px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:#e3c88a}
+.me{margin-top:auto;padding-top:14px;display:flex;align-items:center;gap:10px;border-top:1px solid rgb(255 255 255 / .1)}
+.me img{width:36px;height:36px;border-radius:9px;object-fit:cover;object-position:55% 18%}
+.me b{display:block;font-size:12.5px}.me span{font-size:11px;color:rgb(255 255 255 / .6)}
+.main{flex:999 1 640px;min-width:0;padding:22px 28px 32px;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:1px solid rgb(13 42 33 / .08)}
+.top h1{margin:2px 0 0;font-size:24px;font-weight:900}
+.crumb{font-size:12px;font-weight:600;color:#6a776f}
+.card{position:relative;border-radius:14px;padding:18px;background:linear-gradient(160deg,rgb(255 255 255 / .74),rgb(255 255 255 / .5));backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border:1px solid rgb(255 255 255 / .75);box-shadow:0 1px 0 rgb(255 255 255 / .9) inset,0 18px 40px -26px rgb(13 42 33 / .35);min-width:0}
+.sub{font-size:12px;font-weight:600;color:#5d6a63}
+.btn{min-height:40px;padding:0 16px;border-radius:9px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:800 13px/1 Vazirmatn,sans-serif}
+.btn.pri{color:#fff;background:linear-gradient(180deg,#1b6e52,#0f4a37);box-shadow:0 10px 22px -12px rgb(15 74 55 / .8)}
+.btn.gh{color:#0d2a21;background:rgb(255 255 255 / .75);border:1px solid rgb(13 42 33 / .1)}
+.btn.gold{color:#2a1f0c;background:linear-gradient(180deg,#f3dfaa,#c9a25a)}
+.tabs{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:10px;background:rgb(13 42 33 / .06)}
+.tabs button{min-height:36px;padding:0 14px;border:0;border-radius:7px;cursor:pointer;font:800 12.5px/1 Vazirmatn,sans-serif;color:#4f5d56;background:transparent}
+.tabs button.on{background:#fff;color:#0d2a21;box-shadow:0 2px 8px -3px rgb(13 42 33 / .3)}
+.sel{height:38px;border-radius:8px;border:1px solid rgb(13 42 33 / .12);background:rgb(255 255 255 / .85);padding:0 10px;font:600 12.5px/1 Vazirmatn,sans-serif;color:#0d2a21;outline:none}
+.kpi{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;background:rgb(255 255 255 / .6);border:1px solid rgb(13 42 33 / .06)}
+.kpi b{font-size:24px;font-weight:900}
+.kpi i{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-weight:900}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:11.5px;font-weight:800;color:#6a776f;text-align:center;padding:10px 6px;border-bottom:1px solid rgb(13 42 33 / .1);white-space:nowrap}
+th small{display:block;font-size:10px;font-weight:600;color:#8a968f}
+td{padding:9px 6px;border-bottom:1px solid rgb(13 42 33 / .05);vertical-align:middle;text-align:center}
+td.l,th.l{text-align:right}
+tbody tr:hover{background:rgb(255 255 255 / .55)}
+tr.sel-row{background:rgb(27 110 82 / .06)}
+.av{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;flex:0 0 auto}
+.cell{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:0;height:30px;padding:0 8px;border-radius:7px;font-size:11px;font-weight:800;white-space:nowrap}
+.ml{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-start}
+.ml .cell small{font-size:10px;font-weight:700;opacity:.75}
+.mtag{display:inline-block;font-size:11px;font-weight:800;color:#a4321f;background:rgb(200 65 47 / .08);padding:3px 7px;border-radius:5px;margin:1px}
+.c-ok{color:#14553f;background:rgb(31 138 95 / .12)}
+.c-miss{color:#fff;background:#c8412f}
+.c-due{color:#7a5410;background:rgb(210 154 30 / .18);box-shadow:inset 0 0 0 1px rgb(210 154 30 / .45)}
+.c-up{color:#8a968f;background:rgb(13 42 33 / .04)}
+.c-na{color:#b9c2bd;background:transparent}
+.cb{width:17px;height:17px;accent-color:#1b6e52;cursor:pointer}
+.bulk{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;color:#fff;background:linear-gradient(160deg,#0f4a37,#0b3a2b);box-shadow:0 16px 30px -18px rgb(15 74 55 / .8);animation:up .3s ease both}
+.bulk .sel{background:rgb(255 255 255 / .12);color:#fff;border-color:rgb(255 255 255 / .2)}
+.bulk .sel option{color:#0d2a21}
+.lg{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#34433c}
+.toast{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:800;color:#14553f;background:rgb(27 110 82 / .12);animation:up .3s ease both}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.up{animation:up .5s cubic-bezier(.2,.8,.2,1) both}
+@media (max-width:900px){.side{flex:1 1 100%;height:auto;position:static}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important}}
+</style>
+</head>
+<body>
+<div id="dc-root"></div>
+<script src="../runtime/preact.umd.js"></script>
+<script src="../runtime/dc-lite.js"></script>
+<script>
+DC.mount([" ",["div",{"class":"root","dir":"rtl"},[" ",["aside",{"class":"side","aria-label":"منوی پنل"},[" ",["div",{"class":"brand"},[["img",{"src":"../assets/ef849425219333f0734b4931ea235c23.webp","alt":"لوگوی M.HEIDARI"},[]],["div",{},[["b",{},["کلینیک حیدری"]],["span",{},["پنل مدیریت"]]]]]]," ",["span",{"class":"nav-lbl"},["منوی اصلی"]]," ",["nav",{"style":"display: flex; flex-direction: column; gap: 2px"},[" ",["sc-for",{"list":"{{nav}}","as":"n","hint-placeholder-count":"11"},[" ",["a",{"href":"{{n.href}}","class":"{{n.cls}}"},[["svg",{"aria-hidden":"true","width":"18","height":"18","viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"1.8","stroke-linecap":"round","stroke-linejoin":"round"},[["path",{"d":"{{n.icon}}"},[]]]],"{{n.name}}"]]," "]]," "]]," ",["div",{"class":"me"},[["img",{"src":"../assets/ec0b5230fa33aa3af0511a1ea5aabcb8.jpg","alt":""},[]],["div",{},[["b",{},["مدیر کلینیک"]],["span",{},["دسترسی کامل"]]]]]]," "]]," ",["main",{"class":"main"},[" ",["header",{"class":"top up"},[" ",["div",{},[["span",{"class":"crumb"},["مراجعان فعال"]],["h1",{},["پایش ثبت وعده‌ها"]]]]," ",["div",{"style":"display: flex; flex-wrap: wrap; align-items: center; gap: 8px"},[" ",["span",{"class":"sub"},["ساعت فعلی ",["b",{"dir":"ltr","style":"color: #0d2a21"},["19:15"]]]]," ",["div",{"class":"tabs","role":"tablist","aria-label":"روز"},[" ",["sc-for",{"list":"{{days}}","as":"d","hint-placeholder-count":"2"},[["button",{"type":"button","role":"tab","aria-selected":"{{d.sel}}","class":"{{d.cls}}","onclick":"{{d.pick}}"},["{{d.t}}"]]]]," "]]," "]]," "]]," ",["section",{"class":"up","style":"display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px"},[" ",["div",{"class":"kpi"},[["i",{"style":"color: #14553f; background: rgb(31 138 95 / .12)"},["✓"]],["div",{},[["b",{},["{{kAll}}"]],["div",{"class":"sub"},["همهٔ وعده‌ها تا الان ثبت شده"]]]]]]," ",["div",{"class":"kpi"},[["i",{"style":"color: #fff; background: #c8412f"},["!"]],["div",{},[["b",{},["{{kMiss}}"]],["div",{"class":"sub"},["وعدهٔ موعدگذشته دارند"]]]]]]," ",["div",{"class":"kpi"},[["i",{"style":"color: #7a5410; background: rgb(210 154 30 / .2)"},["◷"]],["div",{},[["b",{},["{{kDue}}"]],["div",{"class":"sub"},["الان وقت وعده‌شان است"]]]]]]," ",["div",{"class":"kpi"},[["i",{"style":"color: #4f5d56; background: rgb(13 42 33 / .07)"},["∅"]],["div",{},[["b",{},["{{kNone}}"]],["div",{"class":"sub"},["امروز هیچ ثبتی ندارند"]]]]]]," "]]," ",["section",{"class":"card up","style":"display: flex; flex-direction: column; gap: 12px; animation-delay: .05s"},[" ",["div",{"style":"display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px"},[" ",["div",{"class":"tabs","role":"tablist","aria-label":"فیلتر"},[" ",["sc-for",{"list":"{{filters}}","as":"f","hint-placeholder-count":"4"},[["button",{"type":"button","role":"tab","aria-selected":"{{f.sel}}","class":"{{f.cls}}","onclick":"{{f.pick}}"},["{{f.t}}"]]]]," "]]," ",["label",{"style":"display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700"},["وعدهٔ خاص",["select",{"class":"sel","onchange":"{{onMeal}}"},[["sc-for",{"list":"{{mealOpts}}","as":"o","hint-placeholder-count":"6"},[["option",{"value":"{{o.v}}","selected":"{{o.sel}}"},["{{o.t}}"]]]]]]]]," ",["div",{"style":"display: flex; flex-wrap: wrap; gap: 12px"},[" ",["span",{"class":"lg"},[["span",{"class":"cell c-ok","style":"min-width: 0"},["✓"]],"ثبت شده"]]," ",["span",{"class":"lg"},[["span",{"class":"cell c-miss","style":"min-width: 0"},["!"]],"موعد گذشته"]]," ",["span",{"class":"lg"},[["span",{"class":"cell c-due","style":"min-width: 0"},["◷"]],"الان وقتشه"]]," ",["span",{"class":"lg"},[["span",{"class":"cell c-up","style":"min-width: 0"},["…"]],"هنوز نرسیده"]]," "]]," "]]," ",["sc-if",{"value":"{{sent}}","hint-placeholder-val":"{{ false }}"},[" ",["div",{"class":"toast","role":"status"},["✓ {{sentT}}"]]," "]]," ",["sc-if",{"value":"{{hasSel}}","hint-placeholder-val":"{{ false }}"},[" ",["div",{"class":"bulk","role":"region","aria-label":"ارسال گروهی"},[" ",["span",{"style":"font-size: 13px; font-weight: 800"},["{{selT}} مراجع انتخاب شد"]]," ",["div",{"style":"display: flex; flex-wrap: wrap; gap: 6px; align-items: center"},[" ",["label",{"for":"tpl","style":"font-size: 12px; font-weight: 700"},["الگوی پیامک"]]," ",["select",{"id":"tpl","class":"sel"},[["option",{},["missed-meal-reminder"]],["option",{},["meal-time-now"]]]]," ",["button",{"type":"button","class":"btn gh","onclick":"{{sendApp}}"},["پیغام داخل اپ"]]," ",["button",{"type":"button","class":"btn gold","onclick":"{{sendSms}}"},["ارسال پیامک"]]," "]]," "]]," "]]," ",["div",{"style":"overflow-x: auto"},[" ",["table",{},[["thead",{},[["tr",{},[["th",{},[["input",{"type":"checkbox","class":"cb","aria-label":"انتخاب همه","checked":"{{allOn}}","onchange":"{{toggleAll}}"},[]]]],["th",{"class":"l"},["مراجع"]],["th",{"class":"l"},["وعده‌های برنامهٔ همین مراجع",["small",{},["هر مراجع وعده‌ها و ساعت‌های خودش را دارد"]]]],["th",{"class":"l"},["ثبت‌نشده"]],["th",{},["کالری"]],["th",{"class":"l"},["آخرین پیام"]]]]]],["tbody",{},[["sc-for",{"list":"{{rows}}","as":"r","hint-placeholder-count":"9"},[" ",["tr",{"class":"{{r.trCls}}"},[["td",{},[["input",{"type":"checkbox","class":"cb","aria-label":"انتخاب {{r.name}}","checked":"{{r.on}}","onchange":"{{r.toggle}}"},[]]]],["td",{"class":"l"},[["a",{"href":"AUserProfile.dc.html","style":"display: flex; align-items: center; gap: 10px"},[["span",{"class":"av","aria-hidden":"true","style":"background: {{r.avBg}}"},["{{r.ini}}"]],["span",{"style":"display: flex; flex-direction: column; gap: 1px"},[["b",{"style":"font-weight: 800"},["{{r.name}}"]],["span",{"style":"font-size: 11px; color: #6a776f"},["{{r.diet}}"]]]]]]]],["td",{"class":"l"},[["div",{"class":"ml"},[["sc-for",{"list":"{{r.cells}}","as":"c","hint-placeholder-count":"5"},[["span",{"class":"{{c.cls}}","title":"{{c.tip}}"},["{{c.n}} ",["small",{},["{{c.t}}"]]]]]]]]]],["td",{"class":"l"},[["sc-for",{"list":"{{r.missN}}","as":"m","hint-placeholder-count":"1"},[["span",{"class":"mtag"},["{{m}}"]]]],["sc-if",{"value":"{{r.noMiss}}","hint-placeholder-val":"{{ false }}"},[["span",{"style":"font-size: 11.5px; color: #8a968f"},["—"]]]]]],["td",{"style":"font-weight: 800; color: {{r.kColor}}; white-space: nowrap"},["{{r.kcal}}"]],["td",{"class":"l","style":"font-size: 11.5px; color: #5d6a63"},["{{r.last}}"]]]]," "]]]]]]," "]]," "]]," "]]," "]]," "], function (DCLogic) {
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { day: 0, filter: 'miss', sel: {}, sent: '' };
+  }
+  renderVals() {
+    const fa = (x) => String(x).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    const I = {
+      dash: 'M4 13h7V4H4zM13 20h7v-9h-7zM13 4v5h7V4zM4 20h7v-5H4z', add: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M19 8v6M16 11h6',
+      users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6', meal: 'M4 3v8a3 3 0 0 0 6 0V3M7 3v18M17 3c-2 2-3 5-3 8h4V3zM18 11v10',
+      exp: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2', chat: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z', auto: 'M13 3 4 14h7l-1 7 9-11h-7z',
+      diet: 'M5 20c0-8.5 6-15 15-15 0 9-6.5 15-15 15zM5 20l8.5-8.5', pkg: 'M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10', book: 'M4 5h11a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3zM8 9h6M8 13h6',
+      gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z'
+    };
+    const CUR = 'ALogging';
+    const NAV = [['داشبورد', 'AdminDash', I.dash], ['مراجع جدید', 'AUserNew', I.add], ['مراجعان و برنامه‌ها', 'APrograms', I.users], ['پایش ثبت وعده‌ها', 'ALogging', I.meal], ['تمام‌شده و تمدیدنشده', 'AExpired', I.exp], ['چت آنلاین', 'AChat', I.chat], ['پیام‌های خودکار', 'AAutoMsg', I.auto], ['الگوهای رژیم', 'ADiets', I.diet], ['بسته‌ها', 'APackages', I.pkg], ['مقاله‌ها و ویدئوها', 'AArticles', I.book], ['کارشناسان و مدیران', 'AStaff', I.users], ['تنظیمات', 'ASettings', I.gear]];
+    const W = { b: ['صبحانه', 7, 10], s1: ['میان‌وعدهٔ صبح', 10, 12], l: ['ناهار', 12, 15], s2: ['میان‌وعدهٔ عصر', 16, 18], d: ['شام', 19, 22], n: ['قبل از خواب', 22, 24], f1: ['وعدهٔ اول', 12, 14], f2: ['میان‌وعده', 15, 17], f3: ['وعدهٔ آخر', 18, 20] };
+    const NOW = this.state.day === 0 ? 19.25 : 24;
+    // each client: own meal list [key, kcal today, kcal yesterday]; 0 = not logged
+    const P = [
+      ['سارا محمدی', 'کاهش وزن معمولی', '#1f8a5f', [['b', 320, 300], ['s1', 0, 110], ['l', 430, 420], ['s2', 0, 120], ['d', 0, 380]], 1400, 'یادآوری · دیروز ۱۸:۰۵'],
+      ['علی بیرامی', 'کاهش وزن معمولی', '#1b6e52', [['b', 0, 0], ['s1', 0, 0], ['l', 0, 0], ['s2', 0, 0], ['d', 0, 0]], 2050, '—'],
+      ['نگار رضایی', 'کاهش وزن معمولی', '#5e3f73', [['b', 410, 380], ['s1', 180, 150], ['l', 690, 640], ['s2', 210, 260], ['d', 0, 520]], 1500, 'هشدار سقف · دیروز ۲۲:۱۰'],
+      ['مریم کاظمی', 'فستینگ ۱۶:۸', '#8a6a32', [['f1', 520, 560], ['f2', 140, 120], ['f3', 0, 480]], 1450, '—'],
+      ['رها جعفری', 'پروتئین بالا', '#3d4f86', [['b', 350, 360], ['l', 460, 470], ['s2', 150, 160], ['d', 0, 500], ['n', 0, 90]], 1600, 'تشویق · امروز ۰۹:۰۰'],
+      ['شیما اکبری', 'کاهش وزن معمولی', '#b0573f', [['b', 0, 290], ['s1', 0, 0], ['l', 0, 0], ['s2', 0, 0], ['d', 0, 0]], 1400, 'یادآوری · امروز ۱۲:۳۰'],
+      ['نسرین صادقی', 'سه وعده (اختصاصی)', '#c46d55', [['b', 300, 310], ['l', 410, 400], ['d', 0, 380]], 1450, '—'],
+      ['زینب موسوی', 'تثبیت وزن', '#4f5d56', [['b', 380, 360], ['l', 0, 520], ['s2', 150, 140], ['d', 0, 450]], 1800, '—'],
+      ['فاطمه کریمی', 'کاهش وزن معمولی', '#14553f', [['b', 290, 280], ['s1', 100, 90], ['l', 380, 400], ['s2', 120, 0], ['d', 0, 0]], 1400, 'یادآوری · دیروز ۲۲:۳۰']
+    ];
+    const day = this.state.day;
+    const hh = (x) => fa(x) ;
+    const rowsAll = P.map((p) => {
+      let miss = 0, due = 0, any = 0, k = 0; const missN = [], missK = [];
+      const cells = p[3].map((m) => {
+        const w = W[m[0]], v = m[day + 1], name = w[0], win = hh(w[1]) + '–' + hh(w[2]);
+        if (v > 0) { any++; k += v; return { cls: 'cell c-ok', n: name, t: '✓ ' + fa(v), tip: 'ثبت شده · ' + win }; }
+        if (NOW > w[2]) { miss++; missN.push(name); missK.push(m[0]); return { cls: 'cell c-miss', n: name, t: 'ثبت نشده', tip: 'موعد گذشته · ' + win }; }
+        if (NOW >= w[1]) { due++; return { cls: 'cell c-due', n: name, t: 'الان', tip: 'در بازهٔ وعده · ' + win }; }
+        return { cls: 'cell c-up', n: name, t: win, tip: 'هنوز نرسیده' };
+      });
+      return { p: p, cells: cells, miss: miss, due: due, any: any, k: k, missN: missN, missK: missK };
+    });
+    const mf = this.state.meal || 'all';
+    const f = this.state.filter;
+    const list = rowsAll.filter((r) => mf === 'all' || r.missK.indexOf(mf) >= 0).filter((r) => f === 'all' || (f === 'miss' && r.miss > 0) || (f === 'none' && r.any === 0) || (f === 'ok' && r.miss === 0 && r.due === 0));
+    const sel = this.state.sel;
+    const key = (r) => r.p[0];
+    const nSel = list.filter((r) => sel[key(r)]).length;
+    const sendTo = (via) => { const n = nSel; this.setState({ sent: (via === 'sms' ? 'پیامک' : 'پیغام داخل اپ') + ' برای ' + fa(n) + ' مراجع فرستاده شد', sel: {} }); };
+    return {
+      nav: NAV.map((n) => ({ name: n[0], href: n[1] + '.dc.html', icon: n[2], cls: n[1] === CUR ? 'nav-i on' : 'nav-i' })),
+      days: ['امروز · ۱۲ آذر', 'دیروز · ۱۱ آذر'].map((t, i) => ({ t: t, cls: i === day ? 'on' : '', sel: i === day ? 'true' : 'false', pick: () => this.setState({ day: i, sel: {}, sent: '' }) })),
+      kAll: fa(rowsAll.filter((r) => r.miss === 0 && r.any > 0).length),
+      kMiss: fa(rowsAll.filter((r) => r.miss > 0).length),
+      kDue: fa(rowsAll.filter((r) => r.due > 0).length),
+      kNone: fa(rowsAll.filter((r) => r.any === 0).length),
+      filters: [['miss', 'موعدگذشته دارند'], ['none', 'هیچ ثبتی ندارند'], ['ok', 'کامل'], ['all', 'همه']].map((x) => ({ t: x[1], cls: f === x[0] ? 'on' : '', sel: f === x[0] ? 'true' : 'false', pick: () => this.setState({ filter: x[0], sel: {} }) })),
+      mealOpts: [['all', 'همهٔ وعده‌ها']].concat(Object.keys(W).map((k) => [k, 'جاافتاده: ' + W[k][0]])).map((o) => ({ v: o[0], t: o[1], sel: mf === o[0] })),
+      onMeal: (e) => this.setState({ meal: e.target.value, sel: {} }),
+      hasSel: nSel > 0, selT: fa(nSel),
+      allOn: list.length > 0 && nSel === list.length,
+      toggleAll: () => this.setState(() => { const all = nSel !== list.length; const m = {}; if (all) list.forEach((r) => { m[key(r)] = true; }); return { sel: m }; }),
+      sendApp: () => sendTo('app'), sendSms: () => sendTo('sms'),
+      sent: !!this.state.sent, sentT: this.state.sent,
+      rows: list.map((r) => {
+        const on = !!sel[key(r)];
+        const over = r.k > r.p[4];
+        return {
+          name: r.p[0], diet: r.p[1] + ' · ' + fa(r.p[3].length) + ' وعده', avBg: r.p[2], ini: r.p[0].charAt(0), cells: r.cells, missN: r.missN, noMiss: r.missN.length === 0,
+          kcal: fa(r.k) + ' / ' + fa(r.p[4]), kColor: over ? '#a4321f' : '#0d2a21',
+          last: r.p[5], on: on, trCls: on ? 'sel-row' : '',
+          toggle: () => this.setState((s) => ({ sel: Object.assign({}, s.sel, { [key(r)]: !s.sel[key(r)] }) }))
+        };
+      })
+    };
+  }
+}
+return Component;
+}, {"$preview": {"width": 1440, "height": 1150}});
+</script>
+</body>
+</html>

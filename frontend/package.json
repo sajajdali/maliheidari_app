@@ -1,0 +1,23 @@
+{
+  "name": "heidari-clinic-frontend",
+  "private": true,
+  "scripts": {
+    "dev:client": "pnpm --filter @heidari/client dev",
+    "dev:panel": "pnpm --filter @heidari/panel dev",
+    "build": "pnpm -r build",
+    "build:client": "pnpm --filter @heidari/client build",
+    "build:panel": "pnpm --filter @heidari/panel build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^22.10.0",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3",
+    "vitest": "^2.1.8",
+    "vue-tsc": "^2.1.10"
+  }
+}

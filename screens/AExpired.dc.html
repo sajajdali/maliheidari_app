@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تمام‌شده و تمدیدنشده</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+body{margin:0;background:#eef0ec}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+.root{min-height:100vh;display:flex;flex-wrap:wrap;align-items:flex-start;font-family:Vazirmatn,Tahoma,sans-serif;color:#0d2a21;background:radial-gradient(60% 50% at 85% 0%,rgb(31 138 95 / .16),rgb(31 138 95 / 0) 70%),radial-gradient(50% 45% at 10% 100%,rgb(201 162 90 / .18),rgb(201 162 90 / 0) 70%),linear-gradient(rgb(13 42 33 / .035) 1px,transparent 1px) 0 0/100% 32px,linear-gradient(90deg,rgb(13 42 33 / .035) 1px,transparent 1px) 0 0/32px 100%,#eef0ec}
+.side{flex:0 0 264px;min-width:0;align-self:stretch;position:sticky;top:0;height:100vh;padding:24px 14px 18px;display:flex;flex-direction:column;gap:2px;color:#fff;background:linear-gradient(180deg,rgb(14 46 36 / .9),rgb(8 30 23 / .95));backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-left:1px solid rgb(255 255 255 / .08)}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px 14px}
+.brand img{width:42px;height:42px;border-radius:9px;object-fit:cover}
+.brand b{display:block;font-size:15px;font-weight:900}.brand span{font-size:11px;font-weight:600;color:#e3c88a}
+.nav-lbl{font-size:10.5px;font-weight:800;color:rgb(255 255 255 / .38);padding:8px 12px 6px}
+.nav-i{position:relative;display:flex;align-items:center;gap:12px;min-height:38px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:600;color:rgb(255 255 255 / .68)}
+.nav-i:hover{background:rgb(255 255 255 / .06);color:#fff}
+.nav-i.on{background:linear-gradient(270deg,rgb(227 200 138 / .16),rgb(255 255 255 / .04));color:#fff;font-weight:800}
+.nav-i.on::before{content:"";position:absolute;right:-14px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:#e3c88a}
+.me{margin-top:auto;padding-top:14px;display:flex;align-items:center;gap:10px;border-top:1px solid rgb(255 255 255 / .1)}
+.me img{width:36px;height:36px;border-radius:9px;object-fit:cover;object-position:55% 18%}
+.me b{display:block;font-size:12.5px}.me span{font-size:11px;color:rgb(255 255 255 / .6)}
+.main{flex:999 1 640px;min-width:0;padding:22px 28px 32px;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:1px solid rgb(13 42 33 / .08)}
+.top h1{margin:2px 0 0;font-size:24px;font-weight:900}
+.crumb{font-size:12px;font-weight:600;color:#6a776f}
+.card{position:relative;border-radius:14px;padding:18px;background:linear-gradient(160deg,rgb(255 255 255 / .74),rgb(255 255 255 / .5));backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border:1px solid rgb(255 255 255 / .75);box-shadow:0 1px 0 rgb(255 255 255 / .9) inset,0 18px 40px -26px rgb(13 42 33 / .35);min-width:0}
+.sub{font-size:12px;font-weight:600;color:#5d6a63}
+.btn{min-height:40px;padding:0 16px;border-radius:9px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:800 13px/1 Vazirmatn,sans-serif}
+.btn.pri{color:#fff;background:linear-gradient(180deg,#1b6e52,#0f4a37);box-shadow:0 10px 22px -12px rgb(15 74 55 / .8)}
+.btn.gh{color:#0d2a21;background:rgb(255 255 255 / .75);border:1px solid rgb(13 42 33 / .1)}
+.btn.gold{color:#2a1f0c;background:linear-gradient(180deg,#f3dfaa,#c9a25a)}
+.tabs{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:10px;background:rgb(13 42 33 / .06)}
+.tabs button{min-height:36px;padding:0 14px;border:0;border-radius:7px;cursor:pointer;font:800 12.5px/1 Vazirmatn,sans-serif;color:#4f5d56;background:transparent}
+.tabs button.on{background:#fff;color:#0d2a21;box-shadow:0 2px 8px -3px rgb(13 42 33 / .3)}
+.sel,.din{height:38px;border-radius:8px;border:1px solid rgb(13 42 33 / .12);background:rgb(255 255 255 / .85);padding:0 10px;font:600 12.5px/1 Vazirmatn,sans-serif;color:#0d2a21;outline:none}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:11.5px;font-weight:800;color:#6a776f;text-align:right;padding:10px;border-bottom:1px solid rgb(13 42 33 / .1);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid rgb(13 42 33 / .05);vertical-align:middle}
+tbody tr:hover{background:rgb(255 255 255 / .55)}
+tr.sel-row{background:rgb(27 110 82 / .06)}
+.av{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;flex:0 0 auto}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:6px;white-space:nowrap}
+.cb{width:17px;height:17px;accent-color:#1b6e52;cursor:pointer}
+.bulk{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;color:#fff;background:linear-gradient(160deg,#0f4a37,#0b3a2b);box-shadow:0 16px 30px -18px rgb(15 74 55 / .8);animation:up .3s ease both}
+.bulk .sel{background:rgb(255 255 255 / .12);color:#fff;border-color:rgb(255 255 255 / .2)}
+.bulk .sel option{color:#0d2a21}
+.toast{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:800;color:#14553f;background:rgb(27 110 82 / .12);animation:up .3s ease both}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.up{animation:up .5s cubic-bezier(.2,.8,.2,1) both}
+@media (max-width:900px){.side{flex:1 1 100%;height:auto;position:static}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important}}
+</style>
+</head>
+<body>
+<div id="dc-root"></div>
+<script src="../runtime/preact.umd.js"></script>
+<script src="../runtime/dc-lite.js"></script>
+<script>
+DC.mount([" ",["div",{"class":"root","dir":"rtl"},[" ",["aside",{"class":"side","aria-label":"منوی پنل"},[" ",["div",{"class":"brand"},[["img",{"src":"../assets/ef849425219333f0734b4931ea235c23.webp","alt":"لوگوی M.HEIDARI"},[]],["div",{},[["b",{},["کلینیک حیدری"]],["span",{},["پنل مدیریت"]]]]]]," ",["span",{"class":"nav-lbl"},["منوی اصلی"]]," ",["nav",{"style":"display: flex; flex-direction: column; gap: 2px"},[" ",["sc-for",{"list":"{{nav}}","as":"n","hint-placeholder-count":"11"},[" ",["a",{"href":"{{n.href}}","class":"{{n.cls}}"},[["svg",{"aria-hidden":"true","width":"18","height":"18","viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"1.8","stroke-linecap":"round","stroke-linejoin":"round"},[["path",{"d":"{{n.icon}}"},[]]]],"{{n.name}}"]]," "]]," "]]," ",["div",{"class":"me"},[["img",{"src":"../assets/ec0b5230fa33aa3af0511a1ea5aabcb8.jpg","alt":""},[]],["div",{},[["b",{},["مدیر کلینیک"]],["span",{},["دسترسی کامل"]]]]]]," "]]," ",["main",{"class":"main"},[" ",["header",{"class":"top up"},[" ",["div",{},[["span",{"class":"crumb"},["مراجعان"]],["h1",{},["تمام‌شده و تمدیدنشده"]]]]," ",["span",{"class":"sub"},["کسانی که برنامه‌شان تمام شده و هنوز تمدید نکرده‌اند"]]," "]]," ",["section",{"class":"card up","style":"display: flex; flex-direction: column; gap: 12px"},[" ",["div",{"style":"display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px"},[" ",["div",{"class":"tabs","role":"tablist","aria-label":"بازهٔ پایان"},[" ",["sc-for",{"list":"{{ranges}}","as":"r","hint-placeholder-count":"5"},[["button",{"type":"button","role":"tab","aria-selected":"{{r.sel}}","class":"{{r.cls}}","onclick":"{{r.pick}}"},["{{r.t}}"]]]]," "]]," ",["sc-if",{"value":"{{isCustom}}","hint-placeholder-val":"{{ false }}"},[" ",["div",{"style":"display: flex; align-items: center; gap: 6px"},[" ",["label",{"for":"d1","class":"sub"},["از"]],["input",{"id":"d1","class":"din","value":"۱ آبان ۱۴۰۵","style":"width: 130px"},[]]," ",["label",{"for":"d2","class":"sub"},["تا"]],["input",{"id":"d2","class":"din","value":"۱۱ آذر ۱۴۰۵","style":"width: 130px"},[]]," "]]," "]]," "]]," ",["sc-if",{"value":"{{sent}}","hint-placeholder-val":"{{ false }}"},[["div",{"class":"toast","role":"status"},["✓ {{sentT}}"]]]]," ",["sc-if",{"value":"{{hasSel}}","hint-placeholder-val":"{{ false }}"},[" ",["div",{"class":"bulk","role":"region","aria-label":"ارسال گروهی"},[" ",["span",{"style":"font-size: 13px; font-weight: 800"},["{{selT}} مراجع انتخاب شد"]]," ",["div",{"style":"display: flex; flex-wrap: wrap; gap: 6px; align-items: center"},[" ",["label",{"for":"tpl","style":"font-size: 12px; font-weight: 700"},["الگوی پیامک"]]," ",["select",{"id":"tpl","class":"sel"},[["option",{},["renew-reminder"]],["option",{},["renew-discount"]],["option",{},["we-miss-you"]]]]," ",["button",{"type":"button","class":"btn gh","onclick":"{{sendApp}}"},["پیغام داخل اپ"]]," ",["button",{"type":"button","class":"btn gold","onclick":"{{sendSms}}"},["ارسال پیامک"]]," "]]," "]]," "]]," ",["div",{"style":"overflow-x: auto"},[" ",["table",{},[["thead",{},[["tr",{},[["th",{},[["input",{"type":"checkbox","class":"cb","aria-label":"انتخاب همه","checked":"{{allOn}}","onchange":"{{toggleAll}}"},[]]]],["th",{},["مراجع"]],["th",{},["آخرین بسته"]],["th",{},["تاریخ پایان"]],["th",{},["چند روز گذشته"]],["th",{},["نتیجهٔ دوره"]],["th",{},["پایبندی"]],["th",{},["آخرین پیام تمدید"]]]]]],["tbody",{},[["sc-for",{"list":"{{rows}}","as":"r","hint-placeholder-count":"6"},[" ",["tr",{"class":"{{r.trCls}}"},[["td",{},[["input",{"type":"checkbox","class":"cb","aria-label":"انتخاب {{r.name}}","checked":"{{r.on}}","onchange":"{{r.toggle}}"},[]]]],["td",{},[["a",{"href":"AUserProfile.dc.html","style":"display: flex; align-items: center; gap: 10px"},[["span",{"class":"av","aria-hidden":"true","style":"background: {{r.avBg}}"},["{{r.ini}}"]],["span",{"style":"display: flex; flex-direction: column; gap: 1px"},[["b",{"style":"font-weight: 800"},["{{r.name}}"]],["span",{"dir":"ltr","style":"font-size: 11px; color: #6a776f; text-align: right"},["{{r.phone}}"]]]]]]]],["td",{},["{{r.pkg}}"]],["td",{},["{{r.end}}"]],["td",{},[["span",{"class":"pill","style":"color: {{r.agoFg}}; background: {{r.agoBg}}"},["{{r.ago}}"]]]],["td",{"style":"font-weight: 800; color: #14553f","dir":"ltr"},["{{r.res}}"]],["td",{"style":"font-weight: 800"},["{{r.adh}}"]],["td",{"style":"font-size: 12px; color: #5d6a63"},["{{r.last}}"]]]]," "]]]]]]," "]]," ",["sc-if",{"value":"{{empty}}","hint-placeholder-val":"{{ false }}"},[" ",["div",{"style":"padding: 30px; text-align: center; border-radius: 10px; border: 1.5px dashed rgb(13 42 33 / .15)","class":"sub"},["در این بازه کسی نیست."]]," "]]," "]]," "]]," "]]," "], function (DCLogic) {
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { range: 'yesterday', sel: {}, sent: '' };
+  }
+  renderVals() {
+    const fa = (x) => String(x).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]).replace('.', '٫');
+    const I = {
+      dash: 'M4 13h7V4H4zM13 20h7v-9h-7zM13 4v5h7V4zM4 20h7v-5H4z', add: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M19 8v6M16 11h6',
+      users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6', meal: 'M4 3v8a3 3 0 0 0 6 0V3M7 3v18M17 3c-2 2-3 5-3 8h4V3zM18 11v10',
+      exp: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2', chat: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z', auto: 'M13 3 4 14h7l-1 7 9-11h-7z',
+      diet: 'M5 20c0-8.5 6-15 15-15 0 9-6.5 15-15 15zM5 20l8.5-8.5', pkg: 'M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10', book: 'M4 5h11a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3zM8 9h6M8 13h6',
+      gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z'
+    };
+    const CUR = 'AExpired';
+    const NAV = [['داشبورد', 'AdminDash', I.dash], ['مراجع جدید', 'AUserNew', I.add], ['مراجعان و برنامه‌ها', 'APrograms', I.users], ['پایش ثبت وعده‌ها', 'ALogging', I.meal], ['تمام‌شده و تمدیدنشده', 'AExpired', I.exp], ['چت آنلاین', 'AChat', I.chat], ['پیام‌های خودکار', 'AAutoMsg', I.auto], ['الگوهای رژیم', 'ADiets', I.diet], ['بسته‌ها', 'APackages', I.pkg], ['مقاله‌ها و ویدئوها', 'AArticles', I.book], ['کارشناسان و مدیران', 'AStaff', I.users], ['تنظیمات', 'ASettings', I.gear]];
+    // [name, phone, pkg, end, daysAgo, result, adherence, last renew message, color]
+    const D = [
+      ['مینا شریفی', '0912 ••• 3321', 'یک ماهه', '۱۱ آذر', 1, '−3.4 kg', 81, '—', '#1f8a5f'],
+      ['حسین رستمی', '0935 ••• 7789', 'سه ماهه', '۱۱ آذر', 1, '−8.9 kg', 74, '—', '#3d4f86'],
+      ['لیلا امینی', '0919 ••• 1102', 'یک ماهه', '۱۲ آذر', 0, '−2.2 kg', 66, '—', '#b0573f'],
+      ['پریسا قاسمی', '0912 ••• 8890', 'دو ماهه', '۸ آذر', 4, '−5.1 kg', 88, 'پیامک · ۹ آذر', '#5e3f73'],
+      ['الهام نوری', '0912 ••• 0081', 'یک ماهه', '۱۰ آبان', 32, '+0.4 kg', 41, 'پیامک · ۱۵ آبان', '#4f5d56'],
+      ['فاطمه کریمی', '0936 ••• 4452', 'سه ماهه', '۱ آبان', 41, '−9.1 kg', 83, 'پیغام · ۵ آبان', '#14553f']
+    ];
+    const R = this.state.range;
+    const inRange = (d) => R === 'today' ? d[4] === 0 : R === 'yesterday' ? d[4] === 1 : R === 'week' ? d[4] <= 7 : R === 'month' ? d[4] <= 31 : d[4] <= 45;
+    const list = D.filter(inRange);
+    const sel = this.state.sel;
+    const nSel = list.filter((d) => sel[d[0]]).length;
+    const send = (via) => this.setState({ sent: (via === 'sms' ? 'پیامک تمدید' : 'پیغام تمدید') + ' برای ' + fa(nSel) + ' مراجع فرستاده شد', sel: {} });
+    return {
+      nav: NAV.map((n) => ({ name: n[0], href: n[1] + '.dc.html', icon: n[2], cls: n[1] === CUR ? 'nav-i on' : 'nav-i' })),
+      ranges: [['yesterday', 'دیروز تمام شده'], ['today', 'امروز'], ['week', 'یک هفتهٔ اخیر'], ['month', 'یک ماه اخیر'], ['custom', 'بازهٔ دلخواه']].map((x) => ({ t: x[1], cls: R === x[0] ? 'on' : '', sel: R === x[0] ? 'true' : 'false', pick: () => this.setState({ range: x[0], sel: {}, sent: '' }) })),
+      isCustom: R === 'custom',
+      hasSel: nSel > 0, selT: fa(nSel),
+      allOn: list.length > 0 && nSel === list.length,
+      toggleAll: () => this.setState(() => { const all = nSel !== list.length; const m = {}; if (all) list.forEach((d) => { m[d[0]] = true; }); return { sel: m }; }),
+      sendApp: () => send('app'), sendSms: () => send('sms'),
+      sent: !!this.state.sent, sentT: this.state.sent,
+      empty: list.length === 0,
+      rows: list.map((d) => {
+        const on = !!sel[d[0]];
+        return {
+          name: d[0], phone: d[1], pkg: d[2], end: d[3], ini: d[0].charAt(0), avBg: d[8],
+          ago: d[4] === 0 ? 'امروز' : fa(d[4]) + ' روز پیش', agoFg: d[4] > 14 ? '#a4321f' : '#7a5a22', agoBg: d[4] > 14 ? 'rgb(200 65 47 / .1)' : 'rgb(201 162 90 / .2)',
+          res: fa(d[5]).replace('-', '−'), adh: fa(d[6]) + '٪', last: d[7],
+          on: on, trCls: on ? 'sel-row' : '',
+          toggle: () => this.setState((s) => ({ sel: Object.assign({}, s.sel, { [d[0]]: !s.sel[d[0]] }) }))
+        };
+      })
+    };
+  }
+}
+return Component;
+}, {"$preview": {"width": 1440, "height": 1050}});
+</script>
+</body>
+</html>

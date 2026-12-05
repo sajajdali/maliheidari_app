@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>پلن ۱ – نمای کلی و مراحل</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap">
+<style>
+body{margin:0;background:#f3f4f0}
+*{box-sizing:border-box}
+.doc{font-family:Vazirmatn,Tahoma,sans-serif;color:#0d2a21;background:#f3f4f0;padding:44px 52px 60px;display:flex;flex-direction:column;gap:26px;line-height:2}
+h1{margin:0;font-size:30px;font-weight:900;line-height:1.5}
+h2{margin:0;font-size:20px;font-weight:900;display:flex;align-items:center;gap:10px}
+h2 i{font-style:normal;min-width:32px;height:32px;padding:0 8px;border-radius:8px;display:grid;place-items:center;font-size:13px;color:#fff;background:#0f4a37}
+h3{margin:0;font-size:15px;font-weight:900}
+p{margin:0;font-size:13.5px;color:#34433c}
+.lead{font-size:14.5px;color:#4f5d56}
+.box{border-radius:14px;padding:18px 20px;background:#fff;border:1px solid rgb(13 42 33 / .08);display:flex;flex-direction:column;gap:10px}
+.hero{border-radius:16px;padding:22px 24px;color:#fff;background:linear-gradient(160deg,#134b39,#0b3a2b);display:flex;flex-direction:column;gap:8px}
+.hero p{color:rgb(255 255 255 / .85)}
+.hero b.big{font-size:22px;font-weight:900;color:#e3c88a}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ul,ol{margin:0;padding:0 20px 0 0;font-size:13px;color:#34433c}
+li{margin:3px 0}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:right;font-size:11.5px;font-weight:800;color:#6a776f;padding:7px 9px;border-bottom:1.5px solid rgb(13 42 33 / .12);white-space:nowrap}
+td{padding:7px 9px;border-bottom:1px solid rgb(13 42 33 / .06);vertical-align:top;line-height:1.8}
+td.c{font-family:ui-monospace,Menlo,monospace;font-size:12px;direction:ltr;text-align:left;white-space:nowrap;color:#0f4a37;font-weight:700}
+td.t{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;direction:ltr;text-align:left;white-space:nowrap;color:#6a776f}
+code{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;background:rgb(13 42 33 / .06);padding:1px 6px;border-radius:5px;direction:ltr;unicode-bidi:embed}
+pre{margin:0;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.7;direction:ltr;text-align:left;background:#0f2a21;color:#d9efe4;padding:14px 16px;border-radius:10px;white-space:pre-wrap}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:1px 8px;border-radius:5px;background:rgb(27 110 82 / .1);color:#14553f}
+.tag.g{background:rgb(201 162 90 / .2);color:#7a5a22}
+.tag.r{background:rgb(200 65 47 / .1);color:#a4321f}
+.tbl{border-radius:14px;background:#fff;border:1px solid rgb(13 42 33 / .08);overflow:hidden}
+.tbl-h{display:flex;align-items:baseline;gap:12px;padding:12px 16px;background:rgb(27 110 82 / .06);border-bottom:1px solid rgb(13 42 33 / .08)}
+.tbl-h b{font-family:ui-monospace,Menlo,monospace;font-size:14px;direction:ltr;color:#0f4a37}
+.tbl-h span{font-size:12.5px;color:#4f5d56;font-weight:600}
+.tbl-n{padding:8px 16px 12px;font-size:12px;color:#5d6a63;background:rgb(201 162 90 / .06);border-top:1px solid rgb(13 42 33 / .06)}
+.step{display:grid;grid-template-columns:54px 1fr;gap:16px;padding:16px 18px;border-radius:14px;background:#fff;border:1px solid rgb(13 42 33 / .08)}
+.step>i{font-style:normal;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:17px;font-weight:900;color:#fff;background:linear-gradient(180deg,#1b6e52,#0f4a37)}
+.done{font-size:12px;color:#14553f;font-weight:700;background:rgb(27 110 82 / .07);padding:6px 10px;border-radius:8px}
+.toc{display:flex;flex-wrap:wrap;gap:6px}
+.toc span{font-size:12px;font-weight:800;padding:4px 10px;border-radius:7px;background:#fff;border:1px solid rgb(13 42 33 / .1)}
+.toc span.on{background:#0f4a37;color:#fff;border-color:#0f4a37}
+</style>
+</helmet>
+<article class="doc" dir="rtl">
+<nav class="toc" aria-label="بخش‌های پلن"><span class="on">۱. نمای کلی و مراحل ساخت</span><span class="">۲. دیتابیس کامل</span><span class="">۳. منطق، فرمول‌ها و هوش مصنوعی</span><span class="">۴. API، دسترسی‌ها، کارهای زمان‌بندی‌شده و امنیت</span></nav>
+
+<header style="display:flex;flex-direction:column;gap:8px">
+  <span class="tag g" style="align-self:flex-start">برای تیم فنی · پلن کامل · بدون زمان‌بندی</span>
+  <h1>پلن پیاده‌سازی کلینیک حیدری — بخش ۱<br>نمای کلی، ابزارها و مراحل ساخت</h1>
+  <p class="lead">این پلن چهار بخش دارد (چهار صفحهٔ کنار هم در همین صفحهٔ کانواس). این بخش می‌گوید با چه ابزاری و به چه ترتیبی بسازید. بخش ۲ تک‌تک جدول‌ها و ستون‌های دیتابیس، بخش ۳ منطق هر قابلیت و فرمول‌ها و هوش مصنوعی، و بخش ۴ APIها، دسترسی‌ها، کارهای زمان‌بندی‌شده و امنیت را توضیح می‌دهد. مرجع ظاهر و رفتار همهٔ صفحه‌ها، طرح‌های همین کانواس است.</p>
+</header>
+
+<section class="hero">
+  <span style="font-size:12px;font-weight:800;color:#e3c88a">انتخاب ابزار</span>
+  <b class="big">Laravel (بک‌اند و API) + Vue 3 (اپ مراجع و پنل مدیریت)</b>
+  <p>اپ مراجع یک وب‌اپ نصب‌شدنی (PWA) است و پنل مدیریت یک وب‌اپ دسکتاپ. هر دو با Vue 3 و یک کتابخانهٔ کامپوننت مشترک ساخته می‌شوند تا ظاهرشان یکی باشد. پنل آماده (Filament و مشابه) پیشنهاد نمی‌شود چون صفحه‌های پنل ما سفارشی‌اند. اگر تیم React را بهتر بلد است، همین پلن با React + Vite هم بی‌تغییر اجرا می‌شود.</p>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:12px">
+  <h2><i>الف</i>ابزارها</h2>
+<div class="box" style="padding:6px 8px"><table><thead><tr><th style="width:120px">لایه</th><th style="width:300px">ابزار</th><th>برای چه</th></tr></thead><tbody><tr><td>بک‌اند</td><td><code>Laravel 12</code> · <code>PHP 8.3</code></td><td>API، منطق، صف، زمان‌بندی</td></tr><tr><td>احراز هویت</td><td><code>Laravel Sanctum</code></td><td>توکن برای اپ مراجع و پنل (دو guard جدا: <code>client</code> و <code>staff</code>)</td></tr><tr><td>دسترسی‌ها</td><td><code>spatie/laravel-permission</code> + Policy</td><td>نقش‌ها و دسترسی «دیدن / ویرایش / فقط مراجعان خودش»</td></tr><tr><td>دیتابیس</td><td><code>MySQL 8</code> (utf8mb4)</td><td>همهٔ داده‌ها</td></tr><tr><td>صف و کش</td><td><code>Redis</code> + <code>Laravel Horizon</code></td><td>تحلیل هوش مصنوعی، پیامک، پیام خودکار، جمع روزانه</td></tr><tr><td>لحظه‌ای</td><td><code>Laravel Reverb</code> (WebSocket)</td><td>چت آنلاین و به‌روز شدن پایش</td></tr><tr><td>فایل</td><td>فضای S3-سازگار (مثل MinIO یا ابر داخلی)</td><td>عکس غذا، عکس پیشرفت، فایل InBody، ویدئو، کاور مقاله</td></tr><tr><td>فرانت</td><td><code>Vue 3</code> + <code>Vite</code> + <code>TypeScript</code></td><td>اپ مراجع و پنل</td></tr><tr><td>وضعیت و داده</td><td><code>Pinia</code> + <code>@tanstack/vue-query</code></td><td>کش داده، به‌روزرسانی خودکار</td></tr><tr><td>PWA</td><td><code>vite-plugin-pwa</code></td><td>نصب روی صفحهٔ گوشی، آیکن، کش فایل‌ها</td></tr><tr><td>تاریخ</td><td><code>dayjs</code> + افزونهٔ جلالی</td><td>نمایش شمسی؛ ذخیره در دیتابیس میلادی</td></tr><tr><td>نمودار</td><td><code>ECharts</code></td><td>نمودار وزن، ستونی ۱۴ روزه، دونات</td></tr><tr><td>تست</td><td><code>Pest</code> · <code>Vitest</code> · <code>Playwright</code></td><td>بک‌اند، کامپوننت، مسیرهای کامل</td></tr><tr><td>خطا و لاگ</td><td><code>Sentry</code> + لاگ روزانهٔ لاراول</td><td>گزارش خطا</td></tr></tbody></table></div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:12px">
+  <h2><i>ب</i>ساختار مخزن کد</h2>
+  <pre>heidari/
+├─ backend/                      ← Laravel
+│  ├─ app/Domain/
+│  │  ├─ Auth/        (OTP مراجع، ورود کارکنان)
+│  │  ├─ Clients/     (مراجع، پرسش‌نامه، یادداشت، بیماری)
+│  │  ├─ InBody/      (آپلود، استخراج، تأیید)
+│  │  ├─ Programs/    (بسته، الگو، وعده، برنامه، محاسبهٔ سقف)
+│  │  ├─ Logging/     (ثبت غذا، تحلیل، جمع روزانه)
+│  │  ├─ Messaging/   (چت، پیغام داخل اپ، پیامک، قانون خودکار)
+│  │  ├─ Content/     (مقاله، ویدئو، دسته)
+│  │  ├─ Billing/     (سفارش، پرداخت، تمدید)
+│  │  └─ Staff/       (کارکنان، نقش، لاگ فعالیت)
+│  ├─ app/Services/AI/      (رابط مشترک سرویس هوش مصنوعی + پرامپت‌ها)
+│  ├─ app/Services/Sms/     (رابط مشترک سرویس پیامک)
+│  ├─ app/Services/Payment/ (رابط مشترک درگاه)
+│  ├─ database/migrations, seeders
+│  └─ routes/api_client.php, api_panel.php
+├─ frontend/                     ← pnpm workspace
+│  ├─ apps/client/   (اپ مراجع – PWA)
+│  ├─ apps/panel/    (پنل مدیریت)
+│  ├─ packages/ui/   (رنگ، فونت، کامپوننت‌ها از روی کانواس)
+│  └─ packages/api/  (کلاینت تایپ‌شده از OpenAPI بک‌اند)
+└─ infra/  (docker-compose، تنظیمات Nginx، بکاپ)</pre>
+  <p>هر سرویس بیرونی (هوش مصنوعی، پیامک، درگاه) پشت یک «رابط» (Interface) است تا عوض کردن سرویس‌دهنده فقط یک کلاس جدید باشد و بقیهٔ کد دست نخورد.</p>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:12px">
+  <h2><i>ج</i>محیط‌ها و دامنه‌ها</h2>
+<div class="box" style="padding:6px 8px"><table><thead><tr><th style="width:130px">محیط</th><th style="width:200px">آدرس پیشنهادی</th><th>توضیح</th></tr></thead><tbody><tr><td>اپ مراجع</td><td><code>app.دامنه</code></td><td>PWA؛ فقط موبایل‌محور</td></tr><tr><td>پنل مدیریت</td><td><code>panel.دامنه</code></td><td>فقط کارکنان؛ می‌شود دسترسی را به IP کلینیک هم محدود کرد</td></tr><tr><td>API</td><td><code>api.دامنه</code></td><td>دو مسیر: <code>/client/v1</code> و <code>/panel/v1</code></td></tr><tr><td>تست (staging)</td><td><code>staging.دامنه</code></td><td>کپی کامل با دادهٔ نمونه؛ پیامک‌ها فقط به شمارهٔ مدیر</td></tr></tbody></table></div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:14px">
+  <h2><i>د</i>مراحل ساخت، به ترتیب</h2>
+  <p>هر مرحله روی مرحلهٔ قبلی بنا می‌شود. «کار تمام است وقتی» معیار پذیرش هر مرحله است.</p>
+<div class="step"><i>۱</i><div style="display:flex;flex-direction:column;gap:8px"><h3>تصمیم‌های بیرونی</h3><ul><li>سرویس هوش مصنوعی: در دسترس بودن برای کسب‌وکار شما، مدل، قیمت هر درخواست، محل سرور.</li><li>سرویس پیامک: خط اختصاصی، حساب پنل، ثبت الگوهای پیامک (تأییدشان ممکن است چند روز طول بکشد).</li><li>درگاه پرداخت و نماد اعتماد.</li><li>دامنه، سرور، فضای فایل، گواهی SSL.</li><li>جدول مرجع غذاهای پرتکرار کلینیک (حدود ۲۰۰ غذا با واحد خانگی و کالری تأییدشده) توسط کارشناس تغذیه.</li></ul><div class="done">کار تمام است وقتی: کلیدهای تست همهٔ سرویس‌ها آماده و الگوهای پیامک در صف تأیید باشند.</div></div></div><div class="step"><i>۲</i><div style="display:flex;flex-direction:column;gap:8px"><h3>اسکلت پروژه و محیط‌ها</h3><ul><li>مخزن با ساختار بالا، Docker برای اجرای محلی (PHP، MySQL، Redis، MinIO).</li><li>CI: اجرای تست و lint روی هر تغییر؛ استقرار خودکار روی staging.</li><li>متغیرهای محیطی جدا برای هر محیط؛ هیچ کلیدی داخل کد نباشد.</li></ul><div class="done">کار تمام است وقتی: با یک دستور کل سیستم محلی بالا بیاید و staging خودکار به‌روز شود.</div></div></div><div class="step"><i>۳</i><div style="display:flex;flex-direction:column;gap:8px"><h3>کتابخانهٔ UI مشترک</h3><ul><li>رنگ‌ها (سبز #1b6e52 / #0f4a37، طلایی #c9a25a، قرمز #c8412f، کهربایی #d29a1e)، فونت وزیرمتن، شیشه‌ای‌ها، شعاع‌ها از روی کانواس.</li><li>کامپوننت‌ها: دکمه، فیلد، سوییچ، تب، کارت، جدول با انتخاب گروهی، مودال تأیید حذف، توست، انتخاب تاریخ شمسی، عدد فارسی، عقربهٔ کالری، نوار درشت‌مغذی، باتم‌شیت موبایل.</li><li>همه راست‌چین (RTL) و قابل استفاده با کیبورد.</li></ul><div class="done">کار تمام است وقتی: هر کامپوننت یک صفحهٔ نمایش (Storybook یا Histoire) داشته باشد و با طرح کانواس یکی باشد.</div></div></div><div class="step"><i>۴</i><div style="display:flex;flex-direction:column;gap:8px"><h3>دیتابیس، migration و دادهٔ اولیه</h3><ul><li>همهٔ جدول‌های بخش ۲ با کلیدهای خارجی و ایندکس‌ها.</li><li>Seed: وعده‌ها (صبحانه تا قبل از خواب با بازهٔ زمانی)، ۴ الگوی رژیم، ۴ بسته، ۱۸ سؤال پرسش‌نامهٔ ورود + ۵ سؤال «قبل از رژیم بعدی»، نقش‌ها و دسترسی‌ها، حساب مالک، الگوهای پیامک، دسته‌های مقاله.</li><li>Factory برای دادهٔ نمونه (۲۰۰ مراجع با ثبت غذای ۶۰ روز) برای تست پنل.</li></ul><div class="done">کار تمام است وقتی: <code>migrate:fresh --seed</code> بدون خطا اجرا شود و پنل با دادهٔ نمونه پر شود.</div></div></div><div class="step"><i>۵</i><div style="display:flex;flex-direction:column;gap:8px"><h3>ورود و دسترسی</h3><ul><li>مراجع: موبایل ← کد ۴ رقمی پیامکی (الگوی <code>login-otp</code>) ← توکن. اگر موبایل در سیستم نبود، پیام «این اپ برای مراجعان کلینیک است» (طرح NewUser).</li><li>کارکنان: نام کاربری + رمز (بدون کد پیامکی). قفل موقت بعد از ۵ تلاش ناموفق. «اولین ورود رمز را عوض کن».</li><li>نقش‌ها و دسترسی‌ها؛ منوی پنل از روی دسترسی‌ها ساخته شود.</li><li>ثبت همهٔ کارهای کارکنان در <code>audit_logs</code>.</li></ul><div class="done">کار تمام است وقتی: هر نقش فقط بخش‌های مجاز را ببیند و API بقیه را با 403 رد کند (تست خودکار برای هر نقش).</div></div></div><div class="step"><i>۶</i><div style="display:flex;flex-direction:column;gap:8px"><h3>تنظیمات</h3><ul><li>تب هوش مصنوعی، پیامک (اتصال + تعریف الگو با نگاشت پارامترها)، اپ (فیلدهای فرم مراجع، آستانه‌ها، قفل)، وعده‌ها (نام و بازه).</li><li>کلیدهای API رمزنگاری‌شده ذخیره شوند و هرگز به فرانت برنگردند (فقط «متصل است»).</li></ul><div class="done">کار تمام است وقتی: تغییر هر تنظیم بدون استقرار دوباره اثر کند و پیامک آزمایشی برسد.</div></div></div><div class="step"><i>۷</i><div style="display:flex;flex-direction:column;gap:8px"><h3>تعریف مراجع جدید — مرحلهٔ ۱: اطلاعات و پرسش‌نامه</h3><ul><li>فقط نام، نام خانوادگی، موبایل اجباری؛ بقیه طبق تنظیمات.</li><li>پرسش‌نامهٔ اختیاری (پیش‌فرض خاموش) در ۴ قدم؛ هر پاسخ همان لحظه ذخیره شود تا نیمه‌کاره هم از دست نرود.</li><li>جلوگیری از موبایل تکراری؛ ساخت کد مراجع <code>HD-xxxxx</code>.</li></ul><div class="done">کار تمام است وقتی: مراجع با سه فیلد ساخته شود و پرسش‌نامه بعداً از پرونده هم قابل تکمیل باشد.</div></div></div><div class="step"><i>۸</i><div style="display:flex;flex-direction:column;gap:8px"><h3>مرحلهٔ ۲: فایل InBody و استخراج</h3><ul><li>آپلود عکس یا PDF ← ذخیره ← کار صف «استخراج» ← هوش مصنوعی JSON با اطمینان هر فیلد برمی‌گرداند.</li><li>نمایش در قالب برگهٔ InBody؛ فیلدهای کم‌اطمینان زرد؛ ویرایش‌شده‌ها طلایی؛ تطبیق نام روی برگه با نام مراجع.</li><li>بعد از تأیید کارشناس، مقادیر اصلی در ستون‌های جدا ذخیره و یک وزن در <code>weight_entries</code> ثبت می‌شود.</li></ul><div class="done">کار تمام است وقتی: ۱۰ برگهٔ واقعی آزمایش شود و حداقل ۹۵٪ مقادیر درست استخراج شوند.</div></div></div><div class="step"><i>۹</i><div style="display:flex;flex-direction:column;gap:8px"><h3>مرحلهٔ ۳: بسته، الگو و فعال‌سازی برنامه</h3><ul><li>بسته‌ها و الگوها از جدول‌هایشان؛ هدف از پرسش‌نامه (قابل تغییر).</li><li>محاسبهٔ پیشنهادی کالری و درشت‌مغذی‌ها (فرمول‌ها در بخش ۳)؛ کارشناس می‌تواند عدد را دستی عوض کند؛ هشدار زیر BMR.</li><li>فعال‌سازی در یک تراکنش: ساخت <code>programs</code> ← کپی وعده‌های الگو در <code>program_meals</code> ← سفارش (اگر حضوری پرداخت شد) ← پیامک <code>program-activated</code>.</li></ul><div class="done">کار تمام است وقتی: مراجع بلافاصله بتواند وارد اپ شود و سقف و وعده‌های خودش را ببیند.</div></div></div><div class="step"><i>۱۰</i><div style="display:flex;flex-direction:column;gap:8px"><h3>ثبت غذا و تحلیل</h3><ul><li>نوشتن: مراجع اسم و مقدار را می‌نویسد ← تحلیل ← نمایش مواد و مقدار پیشنهادی ← تنظیم ← تأیید.</li><li>عکس: اسم غذا ← عکس ← تحلیل ← «تشخیص اشتباه است» با توضیح ← تحلیل دوباره.</li><li>اعداد اعشاری (۱٫۵ کفگیر)؛ ویرایش و حذف با تأیید.</li><li>بعد از هر تغییر، <code>daily_summaries</code> همان روز دوباره حساب شود.</li></ul><div class="done">کار تمام است وقتی: ثبت، ویرایش و حذف در کمتر از ۵ ثانیه (بدون زمان تحلیل) روی جمع روز اثر کند.</div></div></div><div class="step"><i>۱۱</i><div style="display:flex;flex-direction:column;gap:8px"><h3>اپ مراجع</h3><ul><li>خانه: عقربه (سبز / زرد / قرمز)، خورده‌شده بزرگ و «تا سقف» کوچک، درشت‌مغذی‌ها، وعده‌های جمع‌شده با رنگ وضعیت، روزهای هفته.</li><li>تقویم، پیغام‌ها، هشدار داخل اپ، چت (و حالت بسته)، مجله با دسته‌ها، مقاله و ویدئو، پروفایل (فقط‌خواندنی InBody و روزهای مانده)، قفل پایان اشتراک، تمدید.</li><li>PWA: نصب، آیکن، اسپلش؛ عکس قبل از آپلود در گوشی کوچک شود.</li></ul><div class="done">کار تمام است وقتی: همهٔ صفحه‌های فاز ۱ کانواس با دادهٔ واقعی کار کنند، روی گوشی‌های ضعیف هم روان.</div></div></div><div class="step"><i>۱۲</i><div style="display:flex;flex-direction:column;gap:8px"><h3>پنل: فهرست‌ها و پایش</h3><ul><li>مراجعان و برنامه‌ها (فیلتر فعال / رو به پایان / تمام‌شده / بدون برنامه).</li><li>پایش ثبت وعده‌ها با وعده‌های اختصاصی هر مراجع؛ فیلتر «وعدهٔ خاص».</li><li>تمام‌شده و تمدیدنشده با بازهٔ تاریخ.</li><li>انتخاب گروهی و ارسال پیغام یا پیامک.</li></ul><div class="done">کار تمام است وقتی: فهرست ۵۰۰۰ مراجع با فیلتر در کمتر از یک ثانیه باز شود.</div></div></div><div class="step"><i>۱۳</i><div style="display:flex;flex-direction:column;gap:8px"><h3>پروندهٔ مراجع</h3><ul><li>تغییر وزن در همهٔ دوره‌ها (پیش‌فرض دورهٔ فعال)، نمای هفته و ماه با وضعیت کالری، جزئیات هر روز با عکس غذا.</li><li>ارتباط‌ها (چت، پیامک، پیغام)، عکس‌های پیشرفت، یادداشت فقط مدیر، بستن چت، تاریخچهٔ InBody.</li></ul><div class="done">کار تمام است وقتی: همهٔ اطلاعات یک مراجع از یک صفحه در دسترس باشد و یادداشت مدیر هرگز در API مراجع نیاید.</div></div></div><div class="step"><i>۱۴</i><div style="display:flex;flex-direction:column;gap:8px"><h3>ارتباط</h3><ul><li>پیغام داخل اپ (تکی، گروهی، پیغام روزانهٔ همگانی).</li><li>چت لحظه‌ای با Reverb، خوانده‌شدن، پیوست عکس، بستن/باز کردن.</li><li>ارسال پیامک فقط با الگو و از صف؛ ثبت وضعیت تحویل.</li></ul><div class="done">کار تمام است وقتی: پیام چت در کمتر از ۲ ثانیه به طرف مقابل برسد و هر پیامک در <code>sms_logs</code> با وضعیت دیده شود.</div></div></div><div class="step"><i>۱۵</i><div style="display:flex;flex-direction:column;gap:8px"><h3>موتور پیام‌های خودکار</h3><ul><li>فهرست قانون‌ها و صفحهٔ ساخت قانون (شرط، N، ساعت، مخاطب، کانال، متن یا الگو).</li><li>اجرای زمان‌بندی‌شده و جلوگیری از ارسال تکراری (بخش ۳).</li></ul><div class="done">کار تمام است وقتی: هر شرط با دادهٔ ساختگی تست خودکار داشته باشد و هیچ مراجعی پیام تکراری نگیرد.</div></div></div><div class="step"><i>۱۶</i><div style="display:flex;flex-direction:column;gap:8px"><h3>مقاله‌ها و ویدئوها</h3><ul><li>دسته‌ها، نوشتن مقاله، آپلود یا لینک ویدئو، زمان‌بندی انتشار، «خواندنی امروز»، مخاطب.</li></ul><div class="done">کار تمام است وقتی: مطلب زمان‌بندی‌شده سر وقت در اپ بیاید و خواندنی امروز در خانهٔ اپ دیده شود.</div></div></div><div class="step"><i>۱۷</i><div style="display:flex;flex-direction:column;gap:8px"><h3>پرداخت و تمدید</h3><ul><li>صفحهٔ تمدید اپ ← انتخاب بسته ← درگاه ← بازگشت ← تأیید پرداخت از سمت سرور ← ساخت برنامهٔ بعدی.</li><li>برنامهٔ جدید از روز بعد از پایان برنامهٔ فعلی شروع شود؛ اگر تمام شده بود، از امروز.</li></ul><div class="done">کار تمام است وقتی: پرداخت تکراری یا برگشت دستی از درگاه، برنامهٔ اضافه نسازد.</div></div></div><div class="step"><i>۱۸</i><div style="display:flex;flex-direction:column;gap:8px"><h3>کارکنان و دسترسی‌ها</h3><ul><li>فهرست کارکنان، افزودن کارشناس با نقش و جدول دسترسی، غیرفعال کردن، بازنشانی رمز، تخصیص مراجع.</li></ul><div class="done">کار تمام است وقتی: کارشناس با «فقط مراجعان خودش» هیچ راهی برای دیدن مراجع دیگر نداشته باشد.</div></div></div><div class="step"><i>۱۹</i><div style="display:flex;flex-direction:column;gap:8px"><h3>داشبورد</h3><ul><li>شاخص‌ها، نمودار ۱۴ روز، دونات وضعیت امروز، جدول پیگیری، چت‌های باز، اشتراک‌های رو به پایان.</li><li>اعداد از <code>daily_summaries</code> و کش ۵ دقیقه‌ای خوانده شوند.</li></ul><div class="done">کار تمام است وقتی: داشبورد با ۵۰۰۰ مراجع در کمتر از یک ثانیه باز شود.</div></div></div><div class="step"><i>۲۰</i><div style="display:flex;flex-direction:column;gap:8px"><h3>کیفیت، امنیت و نگهداری</h3><ul><li>تست‌ها، بررسی امنیتی، محدودیت تعداد درخواست، بکاپ خودکار، مانیتورینگ صف و خطا (بخش ۴).</li></ul><div class="done">کار تمام است وقتی: بازگردانی بکاپ روی سرور تست یک بار واقعاً انجام شده باشد.</div></div></div><div class="step"><i>۲۱</i><div style="display:flex;flex-direction:column;gap:8px"><h3>آزمایش با مراجعان واقعی و انتشار</h3><ul><li>اول با حدود ۲۰ مراجع: دقت تحلیل غذا، درستی هشدارها، رفتار پیام‌های خودکار، نظر کارشناس‌ها.</li><li>اصلاح جدول مرجع غذا و پرامپت‌ها؛ بعد باز کردن برای همه.</li></ul><div class="done">کار تمام است وقتی: کارشناس‌ها پایش روزانه را فقط از پنل انجام دهند و نیازی به راه دیگری نداشته باشند.</div></div></div><div class="step"><i>۲۲</i><div style="display:flex;flex-direction:column;gap:8px"><h3>آمادگی فاز ۲</h3><ul><li>جدول‌های پیشنهاد غذا (بخش ۲، آخر) از همین حالا ساخته شوند ولی خالی بمانند.</li><li>ثبت غذا همیشه به <code>program_meals</code> وصل است؛ فاز ۲ فقط «انتخاب از پیشنهادها» را اضافه می‌کند.</li></ul><div class="done">کار تمام است وقتی: افزودن فاز ۲ بدون تغییر در جدول‌های فاز ۱ ممکن باشد.</div></div></div>
+</section>
+
+</article>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":2000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

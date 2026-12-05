@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نمایش موبایل</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(60% 50% at 50% 0%,#dfe7e1,#c9d2cc);font-family:Vazirmatn,Tahoma,sans-serif;color:#0d2a21}
+.dev{width:390px;height:844px;border-radius:48px;padding:12px;background:#0d2a21;box-shadow:0 40px 90px -40px rgb(0 0 0 / .6)}
+iframe{width:390px;height:844px;border:0;border-radius:38px;background:#fff;display:block;margin:-0px}
+.dev{box-sizing:content-box}
+a{color:#0f4a37;font-size:13px;font-weight:800;text-decoration:none}
+@media (max-width:500px){body{display:block}.dev{width:100vw;height:100vh;padding:0;border-radius:0}iframe{width:100vw;height:100vh;border-radius:0}a{display:none}}
+</style>
+</head>
+<body>
+<div class="dev"><iframe id="f" title="صفحهٔ موبایل"></iframe></div>
+<a href="index.html">← همهٔ صفحه‌ها</a>
+<script>
+function go(){ var h = location.hash.slice(1) || 'Main.dc.html'; document.getElementById('f').src = 'screens/' + h; }
+window.addEventListener('hashchange', go); go();
+</script>
+</body>
+</html>

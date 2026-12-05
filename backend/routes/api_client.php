@@ -1,0 +1,54 @@
+<?php
+
+use App\Http\Controllers\Client\ClientArticleController;
+use App\Http\Controllers\Client\ClientAuthController;
+use App\Http\Controllers\Client\ClientBillingController;
+use App\Http\Controllers\Client\ClientChatController;
+use App\Http\Controllers\Client\ClientFoodLogController;
+use App\Http\Controllers\Client\ClientHomeController;
+use App\Http\Controllers\Client\ClientInboxController;
+use App\Http\Controllers\Client\ClientProfileController;
+use App\Http\Controllers\ClientAvatarController;
+use Illuminate\Support\Facades\Route;
+
+// Public endpoints
+Route::post('/auth/request-otp', [ClientAuthController::class, 'requestOtp']);
+Route::post('/auth/verify-otp', [ClientAuthController::class, 'verifyOtp']);
+Route::get('/clinic/info', [ClientAuthController::class, 'clinicInfo']);
+Route::match(['get', 'post'], '/payments/callback/{gateway}', [ClientBillingController::class, 'callback']);
+
+// Authenticated client endpoints (accessible even if subscription is expired so client can renew or logout)
+Route::middleware(['auth:client', 'client.last_seen'])->group(function () {
+    Route::get('/me', [ClientAuthController::class, 'me']);
+    Route::post('/auth/logout', [ClientAuthController::class, 'logout']);
+    Route::post('/profile/avatar', [ClientAvatarController::class, 'clientStore']);
+    Route::delete('/profile/avatar', [ClientAvatarController::class, 'clientDestroy']);
+    Route::get('/packages', [ClientBillingController::class, 'packages']);
+    Route::post('/orders', [ClientBillingController::class, 'createOrder']);
+
+    // Subscription-locked endpoints (return 402 Payment Required when expired / no active program)
+    Route::middleware(['client.active_sub'])->group(function () {
+        Route::get('/home/today', [ClientHomeController::class, 'today']);
+        Route::get('/calendar/month', [ClientHomeController::class, 'calendarMonth']);
+
+        Route::post('/food-logs', [ClientFoodLogController::class, 'storeText']);
+        Route::post('/food-logs/photo', [ClientFoodLogController::class, 'storePhoto']);
+        Route::get('/food-logs/{foodLog}', [ClientFoodLogController::class, 'show']);
+        Route::post('/food-logs/{foodLog}/confirm', [ClientFoodLogController::class, 'confirm']);
+        Route::delete('/food-logs/{foodLog}', [ClientFoodLogController::class, 'destroy']);
+        Route::get('/food-catalog/search', [ClientFoodLogController::class, 'searchCatalog']);
+
+        Route::get('/inbox', [ClientInboxController::class, 'index']);
+        Route::get('/inbox/popups', [ClientInboxController::class, 'popups']);
+        Route::post('/inbox/{message}/read', [ClientInboxController::class, 'markRead']);
+
+        Route::get('/chat', [ClientChatController::class, 'show']);
+        Route::post('/chat/messages', [ClientChatController::class, 'storeMessage']);
+
+        Route::get('/articles', [ClientArticleController::class, 'index']);
+        Route::get('/articles/{slug}', [ClientArticleController::class, 'show']);
+
+        Route::get('/profile', [ClientProfileController::class, 'show']);
+        Route::patch('/profile', [ClientProfileController::class, 'update']);
+    });
+});

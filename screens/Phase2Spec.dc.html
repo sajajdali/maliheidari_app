@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فاز ۲ – توضیح برای برنامه‌نویس</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+body{margin:0;background:#f3f0e9}
+*{box-sizing:border-box}
+.box{border-radius:22px;padding:20px;background:#ffffff;box-shadow:0 0 0 1px rgb(13 42 33 / 0.07),0 20px 40px -30px rgb(40 34 20 / 0.4)}
+.tag{display:inline-flex;align-items:center;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px}
+.t1{color:#14553f;background:rgb(27 110 82 / 0.12)}
+.t2{color:#7a5a22;background:rgb(201 162 90 / 0.2)}
+.h2{margin:0;font-size:22px;font-weight:900;color:#0d2a21}
+.p{margin:0;font-size:14.5px;line-height:2;font-weight:500;color:#34433c}
+.node{border-radius:16px;padding:12px 14px;font-size:13.5px;font-weight:800;line-height:1.7;text-align:center;background:#ffffff;box-shadow:0 0 0 1.5px rgb(13 42 33 / 0.12)}
+.node small{display:block;font-size:11.5px;font-weight:600;color:#5d6a63}
+.arrow{display:grid;place-items:center;color:#9aa49f}
+.ent{border-radius:18px;background:#ffffff;box-shadow:0 0 0 1px rgb(13 42 33 / 0.08);overflow:hidden}
+.ent-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:#f6f4ef;border-bottom:1px solid rgb(13 42 33 / 0.07)}
+.ent-h b{font:700 14px/1.4 'JetBrains Mono',monospace;color:#0d2a21}
+.ent-h span{font-size:11.5px;font-weight:700;color:#5d6a63}
+.f{display:flex;justify-content:space-between;gap:10px;padding:5px 14px;font-size:12.5px;border-bottom:1px solid rgb(13 42 33 / 0.04)}
+.f:last-child{border-bottom:0}
+.f code{font:500 12px/1.6 'JetBrains Mono',monospace;color:#0d2a21;direction:ltr}
+.f span{font-weight:500;color:#5d6a63;text-align:left}
+.f.new code{color:#8a6a32;font-weight:700}
+</style>
+</head>
+<body>
+<div id="dc-root"></div>
+<script src="../runtime/preact.umd.js"></script>
+<script src="../runtime/dc-lite.js"></script>
+<script>
+DC.mount([" ",["div",{"dir":"rtl","style":"width: 1180px; height: 1720px; box-sizing: border-box; padding: 56px; display: flex; flex-direction: column; gap: 28px; font-family: Vazirmatn, Tahoma, sans-serif; color: #0d2a21; background: #f3f0e9"},[" "," ",["div",{"style":"display: flex; align-items: flex-start; justify-content: space-between; gap: 24px"},[" ",["div",{"style":"display: flex; flex-direction: column; gap: 10px"},[" ",["span",{"class":"tag t2","style":"align-self: flex-start"},["مرحلهٔ بعد · در نسخهٔ فعلی ساخته نمی‌شود"]]," ",["h1",{"style":"margin: 0; font-size: 36px; font-weight: 900; line-height: 1.4"},["فاز ۲: رژیم پیشنهادی کلینیک + ثبت آزاد"]]," ",["p",{"class":"p","style":"max-width: 760px"},["این صفحه برای برنامه‌نویس است تا از همین حالا دیتابیس را طوری بچیند که فاز ۲ بدون تغییر ساختار اضافه شود. در فاز ۱ فقط «ثبت آزاد» ساخته می‌شود."]]," "]]," ",["img",{"src":"../assets/ef849425219333f0734b4931ea235c23.webp","alt":"لوگوی M.HEIDARI","style":"width: 84px; height: 84px; border-radius: 22px; object-fit: cover"},[]]," "]]," "," ",["div",{"style":"display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px"},[" ",["div",{"class":"box","style":"display: flex; flex-direction: column; gap: 10px"},[" ",["span",{"class":"tag t1","style":"align-self: flex-start"},["حالت ۱ · فاز ۱ (الان)"]]," ",["h2",{"class":"h2"},["ثبت آزاد"]]," ",["p",{"class":"p"},["کاربر خودش می‌گوید چه می‌خورد: با ",["b",{},["عکس"]]," (اول اسم غذا، بعد عکس) یا با ",["b",{},["نوشتن"]],". هوش مصنوعی مواد و مقدار مناسب را پیشنهاد می‌دهد، کاربر مقدار را تأیید یا اصلاح می‌کند و ثبت می‌شود."]]," "]]," ",["div",{"class":"box","style":"display: flex; flex-direction: column; gap: 10px; box-shadow: 0 0 0 2px rgb(201 162 90 / 0.6), 0 20px 40px -30px rgb(40 34 20 / 0.4)"},[" ",["span",{"class":"tag t2","style":"align-self: flex-start"},["حالت ۲ · فاز ۲ (مرحلهٔ بعد)"]]," ",["h2",{"class":"h2"},["رژیم پیشنهادی + ثبت آزاد (ترکیبی)"]]," ",["p",{"class":"p"},["کلینیک برای هر وعدهٔ هر روز حدود ",["b",{},["۶ گزینه"]]," می‌گذارد. کاربر یک یا چند گزینه را ",["b",{},["انتخاب"]]," می‌کند و اگر غذای دیگری خورد، ",["b",{},["همچنان می‌تواند خودش ثبت کند"]]," (همان مسیر حالت ۱). هر دو در یک وعده کنار هم ذخیره می‌شوند."]]," "]]," "]]," "," ",["div",{"class":"box","style":"display: flex; flex-direction: column; gap: 18px"},[" ",["h2",{"class":"h2"},["مسیر ثبت یک وعده (هر دو حالت در یک جریان)"]]," ",["div",{"style":"display: grid; grid-template-columns: 1.1fr 40px 1.3fr 40px 1.1fr 40px 1.2fr; align-items: center"},[" ",["div",{"class":"node"},["انتخاب وعده",["small",{},["صبحانه / ناهار / میان‌وعده / شام"]]]]," ",["div",{"class":"arrow","aria-hidden":"true"},[["svg",{"width":"28","height":"16","viewBox":"0 0 28 16","fill":"none","stroke":"currentColor","stroke-width":"2","stroke-linecap":"round","stroke-linejoin":"round"},[["path",{"d":"M26 8H3M9 2 3 8l6 6"},[]]]]]]," ",["div",{"style":"display: flex; flex-direction: column; gap: 10px"},[" ",["div",{"class":"node","style":"box-shadow: 0 0 0 2px rgb(201 162 90 / 0.7)"},["انتخاب از ۶ پیشنهاد",["small",{},["فقط در فاز ۲ · source = suggestion"]]]]," ",["div",{"class":"node","style":"box-shadow: 0 0 0 2px rgb(27 110 82 / 0.5)"},["ثبت آزاد با عکس یا نوشتن",["small",{},["فاز ۱ و ۲ · source = photo / text"]]]]," "]]," ",["div",{"class":"arrow","aria-hidden":"true"},[["svg",{"width":"28","height":"16","viewBox":"0 0 28 16","fill":"none","stroke":"currentColor","stroke-width":"2","stroke-linecap":"round","stroke-linejoin":"round"},[["path",{"d":"M26 8H3M9 2 3 8l6 6"},[]]]]]]," ",["div",{"class":"node"},["تأیید یا اصلاح مقدار",["small",{},["حذف هر قلم با تأیید کاربر"]]]]," ",["div",{"class":"arrow","aria-hidden":"true"},[["svg",{"width":"28","height":"16","viewBox":"0 0 28 16","fill":"none","stroke":"currentColor","stroke-width":"2","stroke-linecap":"round","stroke-linejoin":"round"},[["path",{"d":"M26 8H3M9 2 3 8l6 6"},[]]]]]]," ",["div",{"class":"node","style":"color: #ffffff; background: #0f4a37; box-shadow: none"},["ذخیره در meal_entry_items",["small",{"style":"color: rgb(255 255 255 / 0.75)"},["و محاسبهٔ دوبارهٔ باقی‌ماندهٔ روز"]]]]," "]]," "]]," "," ",["div",{"style":"display: flex; flex-direction: column; gap: 14px"},[" ",["div",{"style":"display: flex; align-items: center; justify-content: space-between"},[" ",["h2",{"class":"h2"},["مدل داده (پیشنهادی)"]]," ",["div",{"style":"display: flex; gap: 8px"},[["span",{"class":"tag t1"},["جدول فاز ۱"]],["span",{"class":"tag t2"},["جدول یا فیلد فاز ۲"]]]]," "]]," ",["div",{"style":"display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start"},[" ",["sc-for",{"list":"{{entities}}","as":"e","hint-placeholder-count":"12"},[" ",["div",{"class":"ent","style":"{{e.ring}}"},[" ",["div",{"class":"ent-h"},[["b",{"dir":"ltr"},["{{e.name}}"]],["span",{},["{{e.fa}}"]]]]," ",["sc-for",{"list":"{{e.fields}}","as":"f","hint-placeholder-count":"5"},[" ",["div",{"class":"{{f.cls}}"},[["span",{},["{{f.d}}"]],["code",{},["{{f.n}}"]]]]," "]]," "]]," "]]," "]]," "]]," "," ",["div",{"class":"box","style":"display: flex; flex-direction: column; gap: 10px"},[" ",["h2",{"class":"h2"},["نکته‌های مهم برای برنامه‌نویس"]]," ",["ul",{"style":"margin: 0; padding: 0 20px 0 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.95; font-weight: 500; color: #34433c"},[" ",["li",{},["از همین فاز ۱ در ",["b",{},["meal_entry_items"]]," فیلد ",["b",{},["source"]]," و ستون خالی ",["b",{},["suggestion_id"]]," را بگذارید تا فاز ۲ فقط داده اضافه کند، نه ساختار."]]," ",["li",{},["هر قلم غذا مقدار و کالری و درشت‌مغذی‌های ",["b",{},["لحظهٔ ثبت"]]," را ذخیره کند (snapshot)؛ تغییر بعدی جدول غذاها نباید سابقه را عوض کند."]]," ",["li",{},["سقف‌ها (کالری، کربو، پروتئین، چربی، فیبر) از InBody و کلینیک می‌آیند و کاربر نمی‌تواند ویرایششان کند؛ تاریخ اعتبار داشته باشند."]]," ",["li",{},["حذف غذا «نرم» باشد (deleted_at) تا کلینیک بتواند تاریخچه را ببیند."]]," ",["li",{},["وضعیت روز (طبق برنامه / بیشتر از سقف / ناقص / ثبت نشده) از روی ثبت‌ها و بازهٔ زمانی هر وعده محاسبه شود؛ پیغام‌های داخل اپ هم از همین وضعیت ساخته می‌شوند."]]," ",["li",{},["وقتی اشتراک تمام شود، ثبت قفل شود ولی داده‌ها حفظ شوند."]]," "]]," "]]," "]]," "], function (DCLogic) {
+class Component extends DCLogic {
+  renderVals() {
+    const P1 = 'box-shadow: 0 0 0 1px rgb(13 42 33 / 0.08)';
+    const P2 = 'box-shadow: 0 0 0 2px rgb(201 162 90 / 0.7)';
+    const E = (name, fa, ring, fields) => ({ name, fa, ring, fields: fields.map((x) => ({ n: x[0], d: x[1], cls: x[2] ? 'f new' : 'f' })) });
+    return {
+      entities: [
+        E('users', 'کاربر', P1, [['id', ''], ['phone', 'شماره (یکتا)'], ['first_name / last_name', 'قابل ویرایش'], ['avatar_url', 'قابل ویرایش'], ['status', 'active / pending / expired']]),
+        E('subscriptions', 'اشتراک', P1, [['user_id', ''], ['plan', '۱/۳/۶ ماهه'], ['starts_at / ends_at', 'برای قفل و «۲۰ روز مانده»'], ['payment_id', 'پرداخت']]),
+        E('inbody_measurements', 'اندازه‌گیری InBody', P1, [['user_id', ''], ['measured_at', ''], ['weight / height / bmi', ''], ['body_fat_pct / muscle_kg', ''], ['visceral_fat / water_pct / bmr', 'فقط خواندنی']]),
+        E('daily_targets', 'سقف‌های روزانه', P1, [['user_id', ''], ['valid_from', ''], ['kcal_cap', 'سقف کالری'], ['carb_g / protein_g', ''], ['fat_g / fiber_g', 'تعیین توسط کلینیک']]),
+        E('meal_slots', 'وعده‌ها', P1, [['id', ''], ['name', 'صبحانه، ناهار…'], ['start_time / end_time', 'برای «موعد گذشته»']]),
+        E('foods', 'غذاها', P1, [['id', ''], ['name / aliases', 'برای تشخیص'], ['ingredients', 'مواد'], ['default_unit', 'کفگیر، کاسه…'], ['kcal / carb / protein / fat / fiber', 'به ازای هر واحد']]),
+        E('meal_entries', 'ثبت وعده', P1, [['user_id', ''], ['date', ''], ['meal_slot_id', ''], ['status', 'logged / missed']]),
+        E('meal_entry_items', 'اقلام هر وعده', P1, [['meal_entry_id', ''], ['food_id / free_text', 'غذای ناشناخته هم ثبت شود'], ['qty / unit', 'مقدار نهایی کاربر'], ['ai_qty', 'مقدار پیشنهادی AI'], ['kcal … fiber', 'snapshot'], ['source', 'photo / text / suggestion'], ['suggestion_id', 'فاز ۲ · nullable', true], ['photo_url / note / deleted_at', '']]),
+        E('diet_plans', 'برنامهٔ رژیم', P2, [['user_id', '', true], ['date', 'یا روز هفته', true], ['created_by', 'کارشناس کلینیک', true]]),
+        E('diet_suggestions', 'پیشنهادهای هر وعده', P2, [['plan_id', '', true], ['meal_slot_id', '', true], ['food_id', '', true], ['portion_qty / unit', 'مقدار پیشنهادی', true], ['kcal', '', true], ['sort_order', 'حدود ۶ گزینه', true]]),
+        E('notifications', 'پیغام‌ها', P1, [['user_id', ''], ['type', 'missed / due / article / manager'], ['title / body / link', ''], ['read_at', '']]),
+        E('articles', 'مقاله و ویدئو', P1, [['category_id', '۶ دسته'], ['type', 'article / video'], ['title / body / video_url', ''], ['daily_pick_date', '«امروز حتماً بخون»']])
+      ]
+    };
+  }
+}
+return Component;
+}, {"$preview": {"width": 1180, "height": 1720}});
+</script>
+</body>
+</html>

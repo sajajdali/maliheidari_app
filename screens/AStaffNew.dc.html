@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>افزودن کارشناس</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+body{margin:0;background:#eef0ec}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+.root{min-height:100vh;display:flex;flex-wrap:wrap;align-items:flex-start;font-family:Vazirmatn,Tahoma,sans-serif;color:#0d2a21;background:radial-gradient(60% 50% at 85% 0%,rgb(31 138 95 / .16),rgb(31 138 95 / 0) 70%),radial-gradient(50% 45% at 10% 100%,rgb(201 162 90 / .18),rgb(201 162 90 / 0) 70%),linear-gradient(rgb(13 42 33 / .035) 1px,transparent 1px) 0 0/100% 32px,linear-gradient(90deg,rgb(13 42 33 / .035) 1px,transparent 1px) 0 0/32px 100%,#eef0ec}
+.side{flex:0 0 264px;min-width:0;align-self:stretch;position:sticky;top:0;height:100vh;padding:24px 14px 18px;display:flex;flex-direction:column;gap:2px;color:#fff;background:linear-gradient(180deg,rgb(14 46 36 / .9),rgb(8 30 23 / .95));backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-left:1px solid rgb(255 255 255 / .08)}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px 14px}
+.brand img{width:42px;height:42px;border-radius:9px;object-fit:cover}
+.brand b{display:block;font-size:15px;font-weight:900}.brand span{font-size:11px;font-weight:600;color:#e3c88a}
+.nav-lbl{font-size:10.5px;font-weight:800;color:rgb(255 255 255 / .38);padding:8px 12px 6px}
+.nav-i{position:relative;display:flex;align-items:center;gap:12px;min-height:38px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:600;color:rgb(255 255 255 / .68)}
+.nav-i:hover{background:rgb(255 255 255 / .06);color:#fff}
+.nav-i.on{background:linear-gradient(270deg,rgb(227 200 138 / .16),rgb(255 255 255 / .04));color:#fff;font-weight:800}
+.nav-i.on::before{content:"";position:absolute;right:-14px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:#e3c88a}
+.me{margin-top:auto;padding-top:14px;display:flex;align-items:center;gap:10px;border-top:1px solid rgb(255 255 255 / .1)}
+.me img{width:36px;height:36px;border-radius:9px;object-fit:cover;object-position:55% 18%}
+.me b{display:block;font-size:12.5px}.me span{font-size:11px;color:rgb(255 255 255 / .6)}
+.main{flex:999 1 640px;min-width:0;padding:22px 28px 32px;display:flex;flex-direction:column;gap:16px}
+.crumb{font-size:12px;font-weight:600;color:#6a776f}
+.h1{margin:2px 0 0;font-size:24px;font-weight:900}
+.card{position:relative;border-radius:14px;padding:18px;background:linear-gradient(160deg,rgb(255 255 255 / .74),rgb(255 255 255 / .5));backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border:1px solid rgb(255 255 255 / .75);box-shadow:0 1px 0 rgb(255 255 255 / .9) inset,0 18px 40px -26px rgb(13 42 33 / .35);min-width:0}
+.h2{margin:0;font-size:16px;font-weight:900}
+.sub{font-size:12px;font-weight:600;color:#5d6a63}
+.btn{min-height:38px;padding:0 14px;border-radius:9px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:800 12.5px/1 Vazirmatn,sans-serif;white-space:nowrap}
+.btn.pri{color:#fff;background:linear-gradient(180deg,#1b6e52,#0f4a37);box-shadow:0 10px 22px -12px rgb(15 74 55 / .8)}
+.btn.gh{color:#0d2a21;background:rgb(255 255 255 / .75);border:1px solid rgb(13 42 33 / .1)}
+.btn.gold{color:#2a1f0c;background:linear-gradient(180deg,#f3dfaa,#c9a25a)}
+.btn.red{color:#a4321f;background:rgb(200 65 47 / .08);border:1px solid rgb(200 65 47 / .25)}
+.btn.sm{min-height:32px;padding:0 10px;font-size:11.5px}
+.tabs{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:10px;background:rgb(13 42 33 / .06)}
+.tabs button{min-height:34px;padding:0 13px;border:0;border-radius:7px;cursor:pointer;font:800 12px/1 Vazirmatn,sans-serif;color:#4f5d56;background:transparent}
+.tabs button.on{background:#fff;color:#0d2a21;box-shadow:0 2px 8px -3px rgb(13 42 33 / .3)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:6px;white-space:nowrap}
+.inp,.sel{width:100%;height:40px;border-radius:9px;border:1px solid rgb(13 42 33 / .12);background:rgb(255 255 255 / .85);padding:0 12px;font:600 13px/1 Vazirmatn,sans-serif;color:#0d2a21;outline:none}
+.inp:focus,.sel:focus,textarea:focus{border-color:#1b6e52;box-shadow:0 0 0 3px rgb(27 110 82 / .14)}
+textarea{width:100%;min-height:84px;resize:vertical;border-radius:9px;border:1px solid rgb(13 42 33 / .12);background:rgb(255 255 255 / .85);padding:10px 12px;font:500 13px/1.8 Vazirmatn,sans-serif;color:#0d2a21;outline:none}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:800;color:#34433c;min-width:0}
+.toggle{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font:700 12.5px/1 Vazirmatn,sans-serif;color:#34433c;border:0;background:none;padding:0}
+.sw{width:38px;height:22px;border-radius:999px;background:rgb(13 42 33 / .18);position:relative;flex:0 0 auto;display:inline-block}
+.sw::after{content:"";position:absolute;top:3px;right:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:right .2s;box-shadow:0 1px 3px rgb(0 0 0 / .2)}
+.sw.on{background:#1b6e52}.sw.on::after{right:19px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:right;font-size:11.5px;font-weight:800;color:#6a776f;padding:10px 12px;border-bottom:1px solid rgb(13 42 33 / .1);white-space:nowrap}
+td{padding:12px;border-bottom:1px solid rgb(13 42 33 / .06);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:12px 18px;border-radius:10px;color:#fff;background:#0f4a37;font-size:13px;font-weight:800;box-shadow:0 18px 40px -16px rgb(0 0 0 / .5);z-index:50;animation:up .3s both}
+.modal-bg{position:fixed;inset:0;background:rgb(8 30 23 / .35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:grid;place-items:center;z-index:40}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.up{animation:up .5s cubic-bezier(.2,.8,.2,1) both}
+@media (max-width:900px){.side{flex:1 1 100%;height:auto;position:static}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important}}
+.role{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:right;padding:14px;border-radius:12px;border:1.5px solid rgb(13 42 33 / .1);background:rgb(255 255 255 / .75);cursor:pointer;color:#0d2a21}
+.role.on{border-color:#1b6e52;background:#fff;box-shadow:0 12px 24px -18px rgb(15 74 55 / .8)}
+.role b{font-size:14px}.role span{font-size:11.5px;font-weight:600;color:#5d6a63;line-height:1.7}
+.mx th,.mx td{text-align:center}
+.mx th:first-child,.mx td:first-child{text-align:right}
+.cbx{width:18px;height:18px;accent-color:#1b6e52;cursor:pointer}
+.hint{font-size:11px;font-weight:700}
+</style>
+</head>
+<body>
+<div id="dc-root"></div>
+<script src="../runtime/preact.umd.js"></script>
+<script src="../runtime/dc-lite.js"></script>
+<script>
+DC.mount([" ",["div",{"class":"root","dir":"rtl"},[" ",["aside",{"class":"side","aria-label":"منوی پنل"},[" ",["div",{"class":"brand"},[["img",{"src":"../assets/ef849425219333f0734b4931ea235c23.webp","alt":"لوگوی M.HEIDARI"},[]],["div",{},[["b",{},["کلینیک حیدری"]],["span",{},["پنل مدیریت"]]]]]]," ",["span",{"class":"nav-lbl"},["منوی اصلی"]]," ",["nav",{"style":"display: flex; flex-direction: column; gap: 2px"},[" ",["sc-for",{"list":"{{nav}}","as":"n","hint-placeholder-count":"11"},[" ",["a",{"href":"{{n.href}}","class":"{{n.cls}}"},[["svg",{"aria-hidden":"true","width":"18","height":"18","viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"1.8","stroke-linecap":"round","stroke-linejoin":"round"},[["path",{"d":"{{n.icon}}"},[]]]],"{{n.name}}"]]," "]]," "]]," ",["div",{"class":"me"},[["img",{"src":"../assets/ec0b5230fa33aa3af0511a1ea5aabcb8.jpg","alt":""},[]],["div",{},[["b",{},["مدیر کلینیک"]],["span",{},["دسترسی کامل"]]]]]]," "]]," ",["main",{"class":"main"},[" ",["div",{"style":"display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px"},[" ",["div",{},[["a",{"href":"AStaff.dc.html","class":"crumb"},["کارشناسان و مدیران ›"]],["h1",{"class":"h1"},["افزودن کارشناس"]]]]," ",["div",{"style":"display: flex; gap: 8px"},[["a",{"href":"AStaff.dc.html","class":"btn gh"},["انصراف"]],["button",{"type":"button","class":"btn pri","onclick":"{{save}}"},["ذخیره و ساخت حساب"]]]]," "]]," ",["div",{"style":"display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start"},[" ",["div",{"style":"flex: 2 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 16px"},[" ",["section",{"class":"card up","style":"display: flex; flex-direction: column; gap: 14px","aria-labelledby":"i1"},[" ",["h2",{"class":"h2","id":"i1"},["اطلاعات و ورود"]]," ",["div",{"style":"display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px"},[" ",["label",{"class":"fld"},["نام و نام خانوادگی",["input",{"class":"inp","value":"{{name}}","oninput":"{{onName}}","placeholder":"مثلاً مریم رستمی"},[]]]]," ",["label",{"class":"fld"},["شماره موبایل",["input",{"class":"inp","dir":"ltr","inputmode":"numeric","placeholder":"0912 000 0000"},[]]]]," ",["label",{"class":"fld"},["نام کاربری",["input",{"class":"inp","dir":"ltr","value":"{{user}}","oninput":"{{onUser}}","placeholder":"m.rostami","autocomplete":"off"},[]],["span",{"class":"hint","style":"color: {{userC}}"},["{{userH}}"]]]]," ",["label",{"class":"fld"},["رمز عبور اولیه",["span",{"style":"display: flex; gap: 6px"},[["input",{"class":"inp","type":"{{passType}}","dir":"ltr","value":"{{pass}}","oninput":"{{onPass}}","autocomplete":"new-password"},[]],["button",{"type":"button","class":"btn gh sm","onclick":"{{gen}}"},["ساخت رمز"]]]],["span",{"class":"hint","style":"color: {{passC}}"},["{{passH}}"]]]]," "]]," ",["button",{"type":"button","class":"toggle","onclick":"{{tForce}}","aria-pressed":"{{forceP}}"},[["span",{"class":"{{forceSw}}","aria-hidden":"true"},[]],"در اولین ورود رمز را عوض کند"]]," "]]," ",["section",{"class":"card up","style":"display: flex; flex-direction: column; gap: 14px; animation-delay: .05s","aria-labelledby":"i2"},[" ",["h2",{"class":"h2","id":"i2"},["نقش"]]," ",["div",{"style":"display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px"},[" ",["sc-for",{"list":"{{roles}}","as":"r","hint-placeholder-count":"4"},[["button",{"type":"button","class":"{{r.cls}}","onclick":"{{r.pick}}","aria-pressed":"{{r.sel}}"},[["b",{},["{{r.t}}"]],["span",{},["{{r.d}}"]]]]]]," "]]," "]]," ",["section",{"class":"card up","style":"display: flex; flex-direction: column; gap: 10px; padding: 14px; animation-delay: .1s","aria-labelledby":"i3"},[" ",["div",{"style":"display: flex; justify-content: space-between; align-items: center; padding: 4px 4px 0"},[["h2",{"class":"h2","id":"i3"},["دسترسی‌ها"]],["span",{"class":"sub","style":"font-size: 11px"},["با انتخاب نقش پر می‌شود؛ قابل تغییر است"]]]]," ",["div",{"style":"overflow-x: auto"},[" ",["table",{"class":"mx"},[["thead",{},[["tr",{},[["th",{},["بخش"]],["th",{},["دیدن"]],["th",{},["ویرایش"]],["th",{},["فقط مراجعان خودش"]]]]]],["tbody",{},[["sc-for",{"list":"{{perms}}","as":"p","hint-placeholder-count":"10"},[" ",["tr",{},[["td",{},[["b",{"style":"font-size: 12.5px"},["{{p.t}}"]]]],["td",{},[["input",{"type":"checkbox","class":"cbx","checked":"{{p.v}}","onchange":"{{p.tv}}","aria-label":"دیدن {{p.t}}"},[]]]],["td",{},[["input",{"type":"checkbox","class":"cbx","checked":"{{p.e}}","onchange":"{{p.te}}","disabled":"{{p.noE}}","aria-label":"ویرایش {{p.t}}"},[]]]],["td",{},[["sc-if",{"value":"{{p.scoped}}","hint-placeholder-val":"{{ false }}"},[["input",{"type":"checkbox","class":"cbx","checked":"{{p.o}}","onchange":"{{p.to}}","aria-label":"فقط مراجعان خودش در {{p.t}}"},[]]]],["sc-if",{"value":"{{p.noScope}}","hint-placeholder-val":"{{ true }}"},[["span",{"class":"sub"},["—"]]]]]]]]," "]]]]]]," "]]," "]]," "]]," ",["aside",{"class":"card up","style":"flex: 1 1 320px; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 16px; animation-delay: .05s","aria-label":"مراجعان و خلاصه"},[" ",["h2",{"class":"h2"},["مراجعان این کارشناس"]]," ",["sc-if",{"value":"{{isExpert}}","hint-placeholder-val":"{{ true }}"},[" ",["label",{"class":"fld"},["تخصیص",["select",{"class":"sel"},[["option",{},["مراجعان جدید به‌صورت نوبتی"]],["option",{},["فقط دستی از پروندهٔ مراجع"]],["option",{},["انتقال از کارشناس دیگر"]]]]]]," ",["label",{"class":"fld"},["سقف مراجع فعال",["input",{"class":"inp","type":"number","value":"90"},[]]]]," ",["label",{"class":"fld"},["ساعت پاسخ‌گویی چت",["span",{"style":"display: flex; gap: 6px; align-items: center"},[["input",{"class":"inp","type":"time","value":"09:00","dir":"ltr"},[]],["span",{"class":"sub"},["تا"]],["input",{"class":"inp","type":"time","value":"21:00","dir":"ltr"},[]]]]]]," "]]," ",["sc-if",{"value":"{{notExpert}}","hint-placeholder-val":"{{ false }}"},[["span",{"class":"sub","style":"line-height: 1.9"},["این نقش مراجع اختصاصی ندارد."]]]]," ",["div",{"style":"padding: 12px; border-radius: 10px; background: rgb(13 42 33 / .04); font-size: 12.5px; line-height: 2"},["{{summary}}"]]," ",["span",{"class":"sub","style":"font-size: 11px; line-height: 1.8"},["نام کاربری و رمز اولیه با پیامک برای خودِ کارشناس فرستاده می‌شود. همهٔ کارهای او در پنل ثبت می‌شود."]]," "]]," "]]," ",["sc-if",{"value":"{{toast}}","hint-placeholder-val":"{{ false }}"},[["div",{"class":"toast","role":"status"},["{{toastT}}"]]]]," "]]," "]]," "], function (DCLogic) {
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.SECT = [['dash', 'داشبورد', false], ['new', 'مراجع جدید و InBody', false], ['prog', 'مراجعان و برنامه‌ها', true], ['prof', 'پروندهٔ مراجع و یادداشت‌ها', true], ['log', 'پایش ثبت وعده‌ها', true], ['chat', 'چت آنلاین', true], ['send', 'ارسال پیامک و پیغام', true], ['auto', 'پیام‌های خودکار', false], ['diet', 'الگوها و بسته‌ها', false], ['art', 'مقاله‌ها و ویدئوها', false], ['set', 'تنظیمات و کارکنان', false]];
+    this.PRESET = {
+      admin: { dash: 'e', new: 'e', prog: 'e', prof: 'e', log: 'e', chat: 'e', send: 'e', auto: 'e', diet: 'e', art: 'e', set: 'v' },
+      expert: { dash: 'v', prog: 'vo', prof: 'eo', log: 'vo', chat: 'eo', send: 'eo', diet: 'v', art: 'v' },
+      reception: { dash: 'v', new: 'e', prog: 'e', prof: 'v', diet: 'v' },
+      content: { art: 'e' }
+    };
+    this.state = { name: '', user: '', pass: '', force: true, role: 'expert', p: this.fromPreset('expert'), toast: '' };
+  }
+  fromPreset(r) {
+    const P = this.PRESET[r], o = {};
+    this.SECT.forEach((x) => { const v = P[x[0]] || ''; o[x[0]] = { v: v.length > 0, e: v.indexOf('e') === 0, o: v.indexOf('o') > 0 }; });
+    return o;
+  }
+  renderVals() {
+    const fa = (x) => String(x).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    const I = {
+      dash: 'M4 13h7V4H4zM13 20h7v-9h-7zM13 4v5h7V4zM4 20h7v-5H4z', add: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M19 8v6M16 11h6',
+      users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6', meal: 'M4 3v8a3 3 0 0 0 6 0V3M7 3v18M17 3c-2 2-3 5-3 8h4V3zM18 11v10',
+      exp: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2', chat: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z', auto: 'M13 3 4 14h7l-1 7 9-11h-7z',
+      diet: 'M5 20c0-8.5 6-15 15-15 0 9-6.5 15-15 15zM5 20l8.5-8.5', pkg: 'M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10', book: 'M4 5h11a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3zM8 9h6M8 13h6',
+      gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z'
+    };
+    const NAV = [['داشبورد', 'AdminDash', I.dash], ['مراجع جدید', 'AUserNew', I.add], ['مراجعان و برنامه‌ها', 'APrograms', I.users], ['پایش ثبت وعده‌ها', 'ALogging', I.meal], ['تمام‌شده و تمدیدنشده', 'AExpired', I.exp], ['چت آنلاین', 'AChat', I.chat], ['پیام‌های خودکار', 'AAutoMsg', I.auto], ['الگوهای رژیم', 'ADiets', I.diet], ['بسته‌ها', 'APackages', I.pkg], ['مقاله‌ها و ویدئوها', 'AArticles', I.book], ['کارشناسان و مدیران', 'AStaff', I.users], ['تنظیمات', 'ASettings', I.gear]];
+    const nav = NAV.map((n) => ({ name: n[0], href: n[1] + '.dc.html', icon: n[2], cls: n[1] === 'AStaff' ? 'nav-i on' : 'nav-i' }));
+    const s = this.state;
+    const flash = (t) => { this.setState({ toast: t }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 2400); };
+    const ROLES = [['admin', 'مدیر', 'دسترسی کامل به همهٔ بخش‌ها'], ['expert', 'کارشناس تغذیه', 'مراجعان خودش، چت، پایش و پیام'], ['reception', 'پذیرش', 'تعریف مراجع، InBody، فعال‌سازی و تمدید'], ['content', 'تولید محتوا', 'فقط مقاله‌ها و ویدئوها']];
+    const taken = ['admin', 'm.heidari', 'expert.1', 'expert.2', 'reception', 'content'];
+    const uOk = /^[a-z0-9._]{3,}$/.test(s.user) && taken.indexOf(s.user) < 0;
+    const setP = (k, f) => this.setState((st) => { const p = Object.assign({}, st.p); const c = Object.assign({}, p[k]); c[f] = !c[f]; if (f === 'v' && !c.v) { c.e = false; c.o = false; } if (f === 'e' && c.e) c.v = true; p[k] = c; return { p }; });
+    const visible = this.SECT.filter((x) => s.p[x[0]].v).map((x) => x[1]);
+    return {
+      nav,
+      name: s.name, onName: (e) => this.setState({ name: e.target.value }),
+      user: s.user, onUser: (e) => this.setState({ user: e.target.value.toLowerCase() }),
+      userH: !s.user ? 'فقط حروف انگلیسی، عدد، نقطه' : uOk ? '✓ آزاد است' : taken.indexOf(s.user) >= 0 ? 'این نام کاربری قبلاً گرفته شده' : 'حداقل ۳ حرف انگلیسی', userC: !s.user ? '#6a776f' : uOk ? '#14553f' : '#a4321f',
+      pass: s.pass, onPass: (e) => this.setState({ pass: e.target.value }), passType: 'text',
+      gen: () => this.setState({ pass: 'Hd-' + Math.random().toString(36).slice(2, 8) + '!' + Math.floor(10 + Math.random() * 89) }),
+      passH: !s.pass ? 'حداقل ۸ کاراکتر' : s.pass.length >= 8 ? '✓ رمز مناسب' : 'کوتاه است', passC: !s.pass ? '#6a776f' : s.pass.length >= 8 ? '#14553f' : '#a4321f',
+      forceP: s.force ? 'true' : 'false', forceSw: s.force ? 'sw on' : 'sw', tForce: () => this.setState((st) => ({ force: !st.force })),
+      roles: ROLES.map((r) => ({ t: r[1], d: r[2], cls: s.role === r[0] ? 'role on' : 'role', sel: s.role === r[0] ? 'true' : 'false', pick: () => this.setState({ role: r[0], p: this.fromPreset(r[0]) }) })),
+      perms: this.SECT.map((x) => { const c = s.p[x[0]]; return { t: x[1], v: c.v, e: c.e, o: c.o, noE: !c.v, scoped: x[2] && c.v, noScope: !(x[2] && c.v), tv: () => setP(x[0], 'v'), te: () => setP(x[0], 'e'), to: () => setP(x[0], 'o') }; }),
+      isExpert: s.role === 'expert', notExpert: s.role !== 'expert',
+      summary: (s.name || 'این کارشناس') + ' با نقش «' + ROLES.find((r) => r[0] === s.role)[1] + '» این بخش‌ها را در منو می‌بیند: ' + (visible.join('، ') || 'هیچ بخشی'),
+      save: () => flash(!s.name.trim() ? 'نام را بنویس' : !uOk ? 'نام کاربری را درست کن' : s.pass.length < 8 ? 'رمز حداقل ۸ کاراکتر باشد' : 'حساب ساخته شد و اطلاعات ورود پیامک شد')
+      , toast: !!s.toast, toastT: s.toast
+    };
+  }
+}
+return Component;
+}, {"$preview": {"width": 1440, "height": 1200}});
+</script>
+</body>
+</html>
