@@ -14,6 +14,7 @@ const iosSheet = ref(false)
 const justEnabled = ref(false)
 const hiddenOnHome = ref(homeCardDismissed())
 const testing = ref(false)
+const testResult = ref<{ ok: boolean; message: string } | null>(null)
 const tipOpen = ref(false)
 
 onMounted(() => {
@@ -85,8 +86,10 @@ async function onTogglePref(key: keyof PushPrefs) {
 
 async function onTest() {
   testing.value = true
+  testResult.value = null
   const r = await sendTestPush()
   testing.value = false
+  testResult.value = r
   if (r.ok) {
     toast.ok(r.message)
   } else {
@@ -183,8 +186,9 @@ async function onDisable() {
       </ul>
       <div class="pc-row">
         <button type="button" class="btn-green" data-testid="push-test" :disabled="testing" @click="onTest">
-          {{ testing ? 'در حال ارسال…' : 'ارسال اعلان آزمایشی' }}
+          {{ testing ? 'در حال بررسی رسیدن به گوشی…' : 'ارسال اعلان آزمایشی' }}
         </button>
+        <p v-if="testResult" class="test-result" :class="testResult.ok ? 'ok' : 'bad'" role="status" data-testid="push-test-result">{{ testResult.message }}</p>
         <button type="button" class="btn-link" :disabled="state.busy" @click="onDisable">خاموش کردن روی این گوشی</button>
       </div>
       <div v-if="platform === 'android'" class="tip" :class="{ open: tipOpen }">
@@ -418,4 +422,7 @@ button:disabled { opacity: 0.65; cursor: wait; }
 .ios-steps li { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.8; font-weight: 600; }
 .num { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 12px; color: #2a1f0c; background: linear-gradient(180deg, #f3dfaa, #c9a25a); }
 .share { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: #e7eef9; color: #1d5fd6; vertical-align: middle; }
+.test-result { flex-basis: 100%; order: 3; margin: 0; padding: 10px 12px; border-radius: 12px; font-size: 12.5px; line-height: 1.9; font-weight: 700; }
+.test-result.ok { background: rgb(27 110 82 / 0.1); color: #14553f; }
+.test-result.bad { background: rgb(200 65 47 / 0.08); color: #8f2f1f; }
 </style>

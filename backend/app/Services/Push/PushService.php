@@ -113,11 +113,11 @@ class PushService
      * Send many notifications in one concurrent batch.
      *
      * @param  list<array{client_id:int, payload:array, category:string}>  $items
-     * @return array{sent:int, failed:int, expired:int, skipped:int, devices:int, errors:list<string>}
+     * @return array{sent:int, failed:int, expired:int, skipped:int, devices:int, errors:list<string>, nids:list<string>}
      */
     public function sendMany(array $items): array
     {
-        $stats = ['sent' => 0, 'failed' => 0, 'expired' => 0, 'skipped' => 0, 'devices' => 0, 'errors' => []];
+        $stats = ['sent' => 0, 'failed' => 0, 'expired' => 0, 'skipped' => 0, 'devices' => 0, 'errors' => [], 'nids' => []];
         if ($items === [] || ! $this->isConfigured()) {
             return $stats;
         }
@@ -156,6 +156,9 @@ class PushService
                 if ($item['category'] === 'chat') {
                     $options['topic'] = 'chat'; // collapses unseen chat pushes on the push service
                 }
+                // per-device receipt id: the service worker posts it back to /push/ack when it arrives
+                $nid = Str::random(24);
+                $payload = $item['payload'] + ['nid' => $nid];
                 $webPush->queueNotification(
                     Subscription::create([
                         'endpoint' => $sub->endpoint,
@@ -163,10 +166,10 @@ class PushService
                         'authToken' => $sub->auth_token,
                         'contentEncoding' => $sub->content_encoding ?: 'aes128gcm',
                     ]),
-                    json_encode($item['payload'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                    json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                     $options,
                 );
-                $pending[$sub->endpoint][] = ['sub' => $sub, 'item' => $item];
+                $pending[$sub->endpoint][] = ['sub' => $sub, 'item' => $item + ['nid' => $nid]];
                 $stats['devices']++;
             }
         }
@@ -218,6 +221,9 @@ class PushService
     {
         if ($report->isSuccess()) {
             $stats['sent']++;
+            if (! empty($item['nid'])) {
+                $stats['nids'][] = $item['nid'];
+            }
             $sub->forceFill(['last_success_at' => now(), 'failures' => 0, 'last_error' => null])->save();
             $this->log($sub, $item, 'sent', null, $started);
 
@@ -252,6 +258,7 @@ class PushService
             PushLog::create([
                 'client_id' => $sub->client_id,
                 'push_subscription_id' => $sub->id,
+                'nid' => $item['nid'] ?? null,
                 'category' => $item['category'],
                 'kind' => $item['payload']['kind'] ?? null,
                 'title' => Str::limit((string) ($item['payload']['title'] ?? ''), 185, '…'),

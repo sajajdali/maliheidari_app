@@ -232,14 +232,38 @@ export async function savePushPrefs(patch: Partial<PushPrefs>): Promise<void> {
   }
 }
 
-export async function sendTestPush(): Promise<{ ok: boolean; message: string }> {
+/**
+ * Sends a test notification, then waits up to ~20 s for the phone's delivery receipt.
+ * The server always gets "accepted" from Google; only the receipt proves it reached THIS device.
+ */
+export async function sendTestPush(): Promise<{ ok: boolean; message: string; delivered?: boolean }> {
+  let nids: string[] = []
   try {
     const { data } = await clientApi.post('/push/test')
-    if (data.ok) return { ok: true, message: 'اعلان آزمایشی فرستاده شد؛ چند ثانیه صبر کن.' }
-    return { ok: false, message: (data.errors && data.errors[0]) || 'ارسال انجام نشد.' }
+    if (!data.ok) return { ok: false, message: (data.errors && data.errors[0]) || 'ارسال انجام نشد.' }
+    nids = data.nids || []
   } catch (e) {
     const msg = (e as { response?: { data?: { message?: string } } })?.response?.data?.message
     return { ok: false, message: msg || 'ارسال انجام نشد.' }
+  }
+  if (!nids.length) return { ok: true, message: 'اعلان آزمایشی فرستاده شد؛ چند ثانیه صبر کن.' }
+
+  for (let i = 0; i < 10; i++) {
+    await new Promise((r) => setTimeout(r, 2000))
+    try {
+      const { data } = await clientApi.post('/push/test-status', { nids })
+      if (data.delivered > 0) {
+        return { ok: true, delivered: true, message: 'اعلان آزمایشی به گوشی‌ات رسید ✅ اگر روی صفحه نیامد، اعلان‌های Chrome یا اپ را در تنظیمات گوشی روشن کن.' }
+      }
+    } catch {
+      /* keep waiting */
+    }
+  }
+  return {
+    ok: false,
+    delivered: false,
+    message:
+      'سرور اعلان را فرستاد ولی به گوشی‌ات نرسید. معمولاً یعنی اینترنت گوشی به سرویس اعلان گوگل وصل نمی‌شود (روی بعضی اینترنت‌ها مسدود است). با اینترنت دیگر یا وای‌فای دوباره امتحان کن؛ پیام‌ها همیشه در بخش پیام‌های اپ هم هستند.',
   }
 }
 

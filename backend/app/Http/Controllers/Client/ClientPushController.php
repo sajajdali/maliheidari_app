@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Client;
 
 use App\Domain\Clients\Models\Client;
+use App\Domain\Messaging\Models\PushLog;
 use App\Domain\Messaging\Models\PushSubscription;
 use App\Http\Controllers\Controller;
 use App\Services\Push\PushService;
@@ -106,6 +107,30 @@ class ClientPushController extends Controller
         ), 'test');
 
         return response()->json($result + ['ok' => $result['sent'] > 0]);
+    }
+
+    /** Service worker receipt: the push really reached this device (no auth; nid is a 24-char secret). */
+    public function ack(Request $request): JsonResponse
+    {
+        $data = $request->validate(['nid' => ['required', 'string', 'size:24', 'alpha_num']]);
+        PushLog::where('nid', $data['nid'])->whereNull('delivered_at')->update(['delivered_at' => now()]);
+
+        return response()->json(['ok' => true]);
+    }
+
+    /** Did the test notification reach each device? (polled by the app for a few seconds after «ارسال آزمایشی») */
+    public function testStatus(Request $request): JsonResponse
+    {
+        /** @var Client $client */
+        $client = $request->user();
+        $data = $request->validate(['nids' => ['required', 'array', 'max:10'], 'nids.*' => ['string', 'size:24']]);
+        $logs = PushLog::where('client_id', $client->id)->whereIn('nid', $data['nids'])->get(['nid', 'platform', 'delivered_at']);
+
+        return response()->json([
+            'devices' => $logs->map(fn ($l) => ['platform' => $l->platform, 'delivered' => $l->delivered_at !== null])->values(),
+            'delivered' => $logs->whereNotNull('delivered_at')->count(),
+            'total' => $logs->count(),
+        ]);
     }
 
     private function validateSubscription(Request $request): array

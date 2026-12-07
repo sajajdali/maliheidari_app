@@ -30,6 +30,7 @@ type PushPayload = {
   image?: string
   badge_count?: number
   ts?: number
+  nid?: string
 }
 
 const API_BASE: string = (import.meta.env.VITE_API_BASE as string | undefined) || '/client/v1'
@@ -74,6 +75,17 @@ self.addEventListener('push', (event: PushEvent) => {
       list.forEach((c) => c.postMessage({ type: 'hd-push', kind: data.kind, url: data.url }))
     }),
   )
+
+  // delivery receipt → the clinic can see which pushes really reached the phone
+  if (data.nid) {
+    tasks.push(
+      fetch(`${API_BASE}/push/ack`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ nid: data.nid }),
+      }).catch(() => undefined),
+    )
+  }
 
   event.waitUntil(Promise.all(tasks))
 })

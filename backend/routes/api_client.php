@@ -19,6 +19,7 @@ Route::post('/auth/request-otp', [ClientAuthController::class, 'requestOtp']);
 Route::post('/auth/verify-otp', [ClientAuthController::class, 'verifyOtp']);
 Route::get('/clinic/info', [ClientAuthController::class, 'clinicInfo']);
 Route::post('/push/resubscribe', [ClientPushController::class, 'resubscribe'])->middleware('throttle:20,1');
+Route::post('/push/ack', [ClientPushController::class, 'ack'])->middleware('throttle:120,1');
 Route::post('/contact-requests', [ClientContactRequestController::class, 'store']);
 Route::match(['get', 'post'], '/payments/callback/{gateway}', [ClientBillingController::class, 'callback']);
 
@@ -34,6 +35,7 @@ Route::middleware(['auth:client', 'client.last_seen'])->group(function () {
     Route::post('/push/unsubscribe', [ClientPushController::class, 'unsubscribe']);
     Route::patch('/push/prefs', [ClientPushController::class, 'updatePrefs']);
     Route::post('/push/test', [ClientPushController::class, 'test'])->middleware('throttle:6,1');
+    Route::post('/push/test-status', [ClientPushController::class, 'testStatus'])->middleware('throttle:60,1');
     Route::get('/packages', [ClientBillingController::class, 'packages']);
     Route::post('/orders', [ClientBillingController::class, 'createOrder']);
 

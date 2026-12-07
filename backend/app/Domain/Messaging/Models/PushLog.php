@@ -10,7 +10,7 @@ class PushLog extends Model
 
     protected $fillable = [
         'client_id', 'push_subscription_id', 'category', 'kind', 'title',
-        'status', 'platform', 'error', 'duration_ms', 'created_at',
+        'status', 'platform', 'error', 'duration_ms', 'created_at', 'nid', 'delivered_at',
     ];
 
     protected function casts(): array
