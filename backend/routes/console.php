@@ -11,3 +11,4 @@ Schedule::command('sms:sync-status')->everyTenMinutes();
 Schedule::command('payments:reconcile')->everyFifteenMinutes();
 Schedule::command('dashboard:warm-cache')->everyFiveMinutes();
 Schedule::command('backup:run')->dailyAt('03:00')->timezone('Asia/Tehran');
+Schedule::command('followups:run')->everyFiveMinutes()->withoutOverlapping();

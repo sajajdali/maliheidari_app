@@ -3,6 +3,7 @@
 use App\Http\Controllers\Client\ClientArticleController;
 use App\Http\Controllers\Client\ClientAuthController;
 use App\Http\Controllers\Client\ClientBillingController;
+use App\Http\Controllers\Client\ClientCareController;
 use App\Http\Controllers\Client\ClientChatController;
 use App\Http\Controllers\Client\ClientContactRequestController;
 use App\Http\Controllers\Client\ClientFoodLogController;
@@ -40,6 +41,15 @@ Route::middleware(['auth:client', 'client.last_seen'])->group(function () {
     Route::middleware(['client.active_sub'])->group(function () {
         Route::get('/home/today', [ClientHomeController::class, 'today']);
         Route::get('/calendar/month', [ClientHomeController::class, 'calendarMonth']);
+
+        // Follow-up: water, walk, check-ins, sizes/InBody, clinic sessions
+        Route::post('/care/water', [ClientCareController::class, 'water'])->middleware('throttle:60,1');
+        Route::post('/care/walk', [ClientCareController::class, 'walk']);
+        Route::post('/care/checkins/{run}', [ClientCareController::class, 'answerCheckin']);
+        Route::get('/care/progress', [ClientCareController::class, 'progress']);
+        Route::get('/care/sessions', [ClientCareController::class, 'sessions']);
+        Route::post('/care/session-requests', [ClientCareController::class, 'requestSession'])->middleware('throttle:10,1');
+        Route::delete('/care/session-requests/{sessionRequest}', [ClientCareController::class, 'cancelSessionRequest']);
 
         Route::post('/food-logs', [ClientFoodLogController::class, 'storeText']);
         Route::post('/food-logs/photo', [ClientFoodLogController::class, 'storePhoto']);

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Client;
 
+use App\Domain\Care\Services\CareService;
 use App\Domain\Clients\Models\Client;
 use App\Domain\Content\Models\FeaturedArticle;
 use App\Domain\Logging\Models\DailySummary;
@@ -17,7 +18,7 @@ use Illuminate\Http\Request;
 
 class ClientHomeController extends Controller
 {
-    public function today(Request $request, DailySummaryService $summaries): JsonResponse
+    public function today(Request $request, DailySummaryService $summaries, CareService $care): JsonResponse
     {
         /** @var Client $client */
         $client = $request->user();
@@ -224,6 +225,7 @@ class ClientHomeController extends Controller
             'unread_chat' => $unreadChatCount,
             'popups' => $activePopups,
             'chat_enabled' => $client->chat_enabled,
+            'care' => $care->homeBlock($client, $program, $today),
         ]);
     }
 

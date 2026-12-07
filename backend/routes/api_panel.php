@@ -4,6 +4,7 @@ use App\Http\Controllers\Panel\PanelArticleController;
 use App\Http\Controllers\Panel\PanelAuthController;
 use App\Http\Controllers\Panel\PanelAutoRuleController;
 use App\Http\Controllers\Panel\PanelBroadcastController;
+use App\Http\Controllers\Panel\PanelCareController;
 use App\Http\Controllers\Panel\PanelChatController;
 use App\Http\Controllers\Panel\PanelClientController;
 use App\Http\Controllers\Panel\PanelContactRequestController;
@@ -59,6 +60,25 @@ Route::middleware(['auth:staff'])->group(function () {
     Route::post('/clients/{client}/push/test', [PanelPushController::class, 'testClient'])
         ->middleware('staff.perm:clients.view,clients.view.own');
     Route::delete('/clients/{client}/push/devices/{subscription}', [PanelPushController::class, 'removeDevice'])
+        ->middleware('staff.perm:clients.edit,clients.edit.own');
+    // Follow-up (care): sessions, body sizes, timeline
+    Route::get('/clients/{client}/care', [PanelCareController::class, 'show'])
+        ->middleware('staff.perm:clients.view,clients.view.own');
+    Route::post('/clients/{client}/sessions', [PanelCareController::class, 'storeSession'])
+        ->middleware('staff.perm:clients.edit,clients.edit.own');
+    Route::patch('/clients/{client}/sessions/{session}', [PanelCareController::class, 'updateSession'])
+        ->middleware('staff.perm:clients.edit,clients.edit.own');
+    Route::delete('/clients/{client}/sessions/{session}', [PanelCareController::class, 'destroySession'])
+        ->middleware('staff.perm:clients.edit,clients.edit.own');
+    Route::post('/clients/{client}/session-requests/{sessionRequest}/dismiss', [PanelCareController::class, 'dismissRequest'])
+        ->middleware('staff.perm:clients.edit,clients.edit.own');
+    Route::post('/clients/{client}/measurements', [PanelCareController::class, 'storeMeasurements'])
+        ->middleware('staff.perm:clients.edit,clients.edit.own');
+    Route::delete('/clients/{client}/measurements/{date}', [PanelCareController::class, 'destroyMeasurementDay'])
+        ->middleware('staff.perm:clients.edit,clients.edit.own');
+    Route::patch('/clients/{client}/water-target', [PanelCareController::class, 'updateWaterTarget'])
+        ->middleware('staff.perm:clients.edit,clients.edit.own');
+    Route::post('/clients/{client}/care/aftercare', [PanelCareController::class, 'sendAftercare'])
         ->middleware('staff.perm:clients.edit,clients.edit.own');
     Route::get('/clients/{client}/food-days', [PanelFoodLogController::class, 'days'])
         ->middleware('staff.perm:clients.view,clients.view.own');
@@ -187,6 +207,10 @@ Route::middleware(['auth:staff'])->group(function () {
         ->middleware('staff.perm:usage.view,settings.manage');
 
     // Settings
+    Route::get('/settings/care', [PanelCareController::class, 'settings'])
+        ->middleware('staff.perm:settings.manage');
+    Route::put('/settings/care', [PanelCareController::class, 'updateSettings'])
+        ->middleware('staff.perm:settings.manage');
     Route::get('/settings/push', [PanelPushController::class, 'overview'])
         ->middleware('staff.perm:settings.manage');
     Route::get('/settings', [PanelSettingsController::class, 'index'])

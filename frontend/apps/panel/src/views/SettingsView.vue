@@ -4,9 +4,11 @@ import { extractErrorMessage } from '@heidari/api'
 import { toFaDigits } from '@heidari/ui'
 import { panelApi } from '../api'
 import { usePanelToastStore } from '../stores/toast'
+import CareSettingsPanel from '../components/CareSettingsPanel.vue'
 
 const toast = usePanelToastStore()
-const tab = ref<'ai' | 'sms' | 'push' | 'app' | 'meals'>('sms')
+const tab = ref<'ai' | 'sms' | 'push' | 'care' | 'app' | 'meals'>('sms')
+const careRef = ref<InstanceType<typeof CareSettingsPanel> | null>(null)
 const saving = ref(false)
 
 const ai = reactive({
@@ -79,6 +81,7 @@ const TABS = [
   { id: 'ai' as const, t: 'هوش مصنوعی', d: 'تحلیل غذا و InBody' },
   { id: 'sms' as const, t: 'پیامک', d: 'سرویس، فرستنده، الگوها' },
   { id: 'push' as const, t: 'اعلان‌های گوشی', d: 'نوتیفیکیشن واقعی روی گوشی مراجعان' },
+  { id: 'care' as const, t: 'پیگیری مراجع', d: 'آب، پیاده‌روی، مراقبت‌ها، روز ۴۰، متن‌ها' },
   { id: 'app' as const, t: 'اپ', d: 'فیلدها و رفتار اپ مراجع' },
   { id: 'meals' as const, t: 'وعده‌ها', d: 'نام و بازهٔ زمانی وعده‌ها' },
 ]
@@ -247,6 +250,10 @@ async function saveTab() {
     } else if (tab.value === 'push') {
       await panelApi.patch('/settings/push', { enabled: !!push.enabled, use_proxy: !!push.use_proxy })
       await loadPush()
+    } else if (tab.value === 'care') {
+      await careRef.value?.save()
+      saving.value = false
+      return
     } else if (tab.value === 'app') {
       await panelApi.patch('/settings/clinic', {
         name: clinic.name,
@@ -495,6 +502,8 @@ async function saveTab() {
             <button v-if="push.use_proxy && !push.proxy_ready" type="button" class="btn gh sm" style="align-self: flex-start" @click="tab = 'ai'">تنظیم پروکسی در بخش هوش مصنوعی ←</button>
           </div>
         </template>
+
+        <CareSettingsPanel v-else-if="tab === 'care'" ref="careRef" />
 
         <template v-else-if="tab === 'app'">
           <div class="grp">

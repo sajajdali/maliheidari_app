@@ -19,6 +19,7 @@ import {
 import { panelApi } from '../api'
 import { usePanelToastStore } from '../stores/toast'
 import ClientPushCard from '../components/ClientPushCard.vue'
+import ClientCareCard from '../components/ClientCareCard.vue'
 
 const route = useRoute()
 const toast = usePanelToastStore()
@@ -352,6 +353,9 @@ async function sendQuickMessage() {
           </svg>
           <p v-else class="sub">هنوز وزن‌کشی یا InBody برای این مراجع ثبت نشده است.</p>
         </section>
+
+        <!-- follow-up: sessions, sizes, automatic messages -->
+        <ClientCareCard :client-id="clientId" :first-name="client.first_name" />
 
         <!-- daily logs -->
         <section class="card up">
