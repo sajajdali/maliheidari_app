@@ -3,6 +3,8 @@ import { computed, onMounted, ref } from 'vue'
 import { useClientAuthStore } from '../stores/auth'
 import { useClientToastStore } from '../stores/toast'
 import { dismissHomeCard, homeCardDismissed, usePush, type PushPrefs } from '../utils/push'
+import { isStandaloneDisplay } from '../utils/navigation'
+import { promptNativeInstall, usePwaInstallOffer } from '../utils/pwaInstall'
 
 const props = withDefaults(defineProps<{ variant?: 'home' | 'profile' }>(), { variant: 'profile' })
 
@@ -16,6 +18,22 @@ const hiddenOnHome = ref(homeCardDismissed())
 const testing = ref(false)
 const testResult = ref<{ ok: boolean; message: string } | null>(null)
 const tipOpen = ref(false)
+
+// Android in a Chrome tab → notifications show as «Chrome». Installed (WebAPK) → own name + icon.
+const { canNativeInstall } = usePwaInstallOffer()
+const inBrowserTab = computed(() => platform === 'android' && !isStandaloneDisplay())
+const installHelp = ref(false)
+async function onInstallApp() {
+  if (canNativeInstall.value) {
+    const r = await promptNativeInstall()
+    if (r === 'accepted') {
+      toast.ok('نصب شد ✅ از این به بعد اپ را از آیکون «Heidari Diet» روی صفحهٔ گوشی باز کن.')
+      return
+    }
+    if (r === 'dismissed') return
+  }
+  installHelp.value = true
+}
 
 onMounted(() => {
   void refreshPush()
@@ -164,6 +182,20 @@ async function onDisable() {
 
     <!-- states -->
     <template v-if="status === 'on'">
+      <div v-if="inBrowserTab" class="install-tip" data-testid="push-install-tip">
+        <img src="/icons/pwa-192.png?v=7" width="40" height="40" alt="" />
+        <div class="it-body">
+          <b>اعلان‌ها با اسم و آیکون کلینیک بیاید</b>
+          <span>الان اپ داخل Chrome باز است و اعلان‌ها به اسم «Chrome» می‌آیند. اپ را نصب کن تا جداگانه و با آیکون خودش بیاید.</span>
+          <button type="button" class="btn-green" data-testid="push-install-app" @click="onInstallApp">نصب اپ روی گوشی</button>
+          <ol v-if="installHelp" class="it-steps">
+            <li>در Chrome، منوی <b>⋮</b> بالای صفحه را بزن.</li>
+            <li><b>«نصب برنامه»</b> (Install app) یا <b>«افزودن به صفحهٔ اصلی»</b> را بزن و تأیید کن.</li>
+            <li>از این به بعد اپ را از آیکون <b>Heidari Diet</b> روی صفحهٔ گوشی باز کن.</li>
+            <li class="miui">در گوشی‌های شیائومی/پوکو اگر آیکون نیامد: تنظیمات ← برنامه‌ها ← Chrome ← مجوزهای دیگر ← <b>«میان‌برهای صفحهٔ اصلی»</b> را مجاز کن و دوباره امتحان کن.</li>
+          </ol>
+        </div>
+      </div>
       <ul class="prefs">
         <li v-for="row in prefRows" :key="row.key">
           <div>
@@ -425,4 +457,12 @@ button:disabled { opacity: 0.65; cursor: wait; }
 .test-result { flex-basis: 100%; order: 3; margin: 0; padding: 10px 12px; border-radius: 12px; font-size: 12.5px; line-height: 1.9; font-weight: 700; }
 .test-result.ok { background: rgb(27 110 82 / 0.1); color: #14553f; }
 .test-result.bad { background: rgb(200 65 47 / 0.08); color: #8f2f1f; }
+.install-tip { display: flex; gap: 12px; align-items: flex-start; padding: 12px; margin-bottom: 12px; border-radius: 16px; background: linear-gradient(160deg, #fffaf0, #fbefd6); border: 1.5px solid #ecd09a; }
+.install-tip img { border-radius: 11px; flex: 0 0 auto; }
+.it-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.it-body > b { font-size: 13.5px; font-weight: 900; color: #0d2a21; }
+.it-body > span { font-size: 12px; line-height: 1.9; font-weight: 600; color: #5d6a63; }
+.it-body .btn-green { align-self: flex-start; }
+.it-steps { margin: 4px 0 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 5px; font-size: 12px; line-height: 1.9; font-weight: 600; color: #33443c; }
+.it-steps .miui { color: #8a5a12; }
 </style>
