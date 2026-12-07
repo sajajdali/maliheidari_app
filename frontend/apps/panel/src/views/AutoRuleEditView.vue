@@ -275,7 +275,7 @@ async function testSend() {
         <section class="stp">
           <div class="stp-h"><i>۳</i><b>از چه راهی و با چه متنی؟</b></div>
           <div class="ch-row">
-            <button type="button" class="chip" :class="{ on: useApp }" @click="useApp = !useApp">پیغام داخل اپ</button>
+            <button type="button" class="chip" :class="{ on: useApp }" @click="useApp = !useApp">پیغام داخل اپ + اعلان گوشی</button>
             <button type="button" class="chip" :class="{ on: useSms }" @click="useSms = !useSms">پیامک</button>
           </div>
           <div v-if="useApp" class="fld">

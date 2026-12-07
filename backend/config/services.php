@@ -48,6 +48,15 @@ return [
         'sandbox' => (bool) env('PAYMENT_SANDBOX', true),
     ],
 
+    // Web Push (VAPID). Keys: `php artisan push:vapid`. Sending goes through the AI SOCKS proxy when enabled.
+    'webpush' => [
+        'public_key' => env('VAPID_PUBLIC_KEY'),
+        'private_key' => env('VAPID_PRIVATE_KEY'),
+        'subject' => env('VAPID_SUBJECT', 'https://maliheidari.ir'),
+        'ttl' => (int) env('WEBPUSH_TTL', 86400),
+        'timeout' => (int) env('WEBPUSH_TIMEOUT', 20),
+    ],
+
     'clinic' => [
         'timezone' => env('CLINIC_TIMEZONE', 'Asia/Tehran'),
         'client_url' => env('CLIENT_APP_URL', 'http://127.0.0.1:5173'),

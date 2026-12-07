@@ -27,7 +27,7 @@ class Client extends Authenticatable
         'code', 'first_name', 'last_name', 'mobile', 'avatar_path', 'email',
         'gender', 'birth_date', 'height_cm', 'national_id',
         'city', 'job', 'referrer', 'status', 'chat_enabled',
-        'intake_completed', 'assigned_staff_id', 'last_seen_at',
+        'intake_completed', 'assigned_staff_id', 'last_seen_at', 'push_prefs',
     ];
 
     protected function casts(): array
@@ -37,6 +37,7 @@ class Client extends Authenticatable
             'chat_enabled' => 'boolean',
             'intake_completed' => 'boolean',
             'last_seen_at' => 'datetime',
+            'push_prefs' => 'array',
         ];
     }
 
@@ -107,6 +108,11 @@ class Client extends Authenticatable
     public function conversation(): HasOne
     {
         return $this->hasOne(Conversation::class);
+    }
+
+    public function pushSubscriptions(): HasMany
+    {
+        return $this->hasMany(\App\Domain\Messaging\Models\PushSubscription::class);
     }
 
     public function inboxMessages(): HasMany

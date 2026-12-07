@@ -1,4 +1,4 @@
-import { createApp } from 'vue'
+import { createApp, watch } from 'vue'
 import { createPinia } from 'pinia'
 import { VueQueryPlugin } from '@tanstack/vue-query'
 import '@heidari/ui/fonts.css'
@@ -10,6 +10,7 @@ import { registerClientApiHooks } from './api'
 import { useClientAuthStore } from './stores/auth'
 import { installPwaHistoryGuard } from './utils/navigation'
 import { initPwaInstallCapture } from './utils/pwaInstall'
+import { installPushBridge, syncPushSubscription } from './utils/push'
 
 const app = createApp(App)
 const pinia = createPinia()
@@ -42,5 +43,18 @@ registerClientApiHooks({
     }
   },
 })
+
+// Phone notifications: tap → open the right page; after login make sure this phone is registered.
+installPushBridge(router)
+{
+  const auth = useClientAuthStore(pinia)
+  watch(
+    () => auth.client?.id,
+    (id) => {
+      if (id) void syncPushSubscription()
+    },
+    { immediate: true },
+  )
+}
 
 app.mount('#app')

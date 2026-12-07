@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import type { ClientUser, ClinicInfo } from '@heidari/api'
 import { clientApi, getClientToken, setClientToken } from '../api'
+import { detachPushOnLogout } from '../utils/push'
 
 export const useClientAuthStore = defineStore('clientAuth', () => {
   const token = ref<string | null>(getClientToken())
@@ -57,6 +58,8 @@ export const useClientAuthStore = defineStore('clientAuth', () => {
   }
 
   async function logout() {
+    // this phone must stop getting the previous account's notifications
+    await detachPushOnLogout()
     try {
       await clientApi.post('/auth/logout')
     } catch {

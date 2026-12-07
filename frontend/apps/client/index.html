@@ -20,27 +20,30 @@
     <link rel="stylesheet" href="/fonts/fonts.css" />
     <title>Heidari Diet</title>
     <script>
-      // Bust Arvan-sticky /sw.js and prior HD SW: clear old workers, register new SW URL.
+      // Keep ONE service worker: /sw-leaf7.js. Only legacy workers (old /sw.js, HD era) are removed.
+      // Never unregister the current one on load — that would delete the phone-notification subscription.
       ;(function () {
         if (!('serviceWorker' in navigator)) return
         var NEW_SW = '/sw-leaf7.js?v=7'
+        var CLEAN_FLAG = 'heidari.sw.cleaned.v7'
         navigator.serviceWorker.getRegistrations().then(function (regs) {
-          return Promise.all(
-            regs.map(function (r) {
-              return r.unregister()
-            }),
-          )
-        }).then(function () {
-          if (!window.caches) return
-          return caches.keys().then(function (keys) {
-            return Promise.all(
-              keys.map(function (k) {
-                return caches.delete(k)
-              }),
-            )
+          var legacy = regs.filter(function (r) {
+            var w = r.active || r.waiting || r.installing
+            return !w || w.scriptURL.indexOf('/sw-leaf7.js') === -1
           })
-        }).finally(function () {
-          navigator.serviceWorker.register(NEW_SW).catch(function () {})
+          var cleanedBefore = false
+          try { cleanedBefore = localStorage.getItem(CLEAN_FLAG) === '1' } catch (e) {}
+          return Promise.all(legacy.map(function (r) { return r.unregister() })).then(function () {
+            if (cleanedBefore || !legacy.length || !window.caches) return
+            // one-time purge of caches left by legacy workers (workbox precache of the new SW is kept)
+            return caches.keys().then(function (keys) {
+              return Promise.all(keys.filter(function (k) { return k.indexOf('workbox-precache') === -1 }).map(function (k) { return caches.delete(k) }))
+            })
+          }).then(function () {
+            try { localStorage.setItem(CLEAN_FLAG, '1') } catch (e) {}
+          })
+        }).catch(function () {}).finally(function () {
+          navigator.serviceWorker.register(NEW_SW, { scope: '/' }).catch(function () {})
         })
       })()
     </script>

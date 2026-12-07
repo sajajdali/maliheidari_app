@@ -54,6 +54,15 @@ importers:
       vite-plugin-pwa:
         specifier: ^0.21.1
         version: 0.21.2(vite@6.4.6(@types/node@22.20.7)(terser@5.51.4))(workbox-build@7.4.1)(workbox-window@7.4.1)
+      workbox-core:
+        specifier: ^7.4.1
+        version: 7.4.1
+      workbox-precaching:
+        specifier: ^7.4.1
+        version: 7.4.1
+      workbox-routing:
+        specifier: ^7.4.1
+        version: 7.4.1
 
   apps/panel:
     dependencies:

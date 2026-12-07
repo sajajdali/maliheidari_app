@@ -9,6 +9,7 @@ import { useClientToastStore } from '../stores/toast'
 import { goAppBack } from '../utils/navigation'
 import ClientTabBar from '../components/ClientTabBar.vue'
 import PwaInstallPrompt from '../components/PwaInstallPrompt.vue'
+import PushCard from '../components/PushCard.vue'
 
 const router = useRouter()
 const auth = useClientAuthStore()
@@ -148,6 +149,9 @@ function logout() {
           </span>
           <button type="button" class="copy-btn" @click="copyCode">{{ copied ? 'کپی شد' : 'کپی' }}</button>
         </div>
+
+        <!-- real phone notifications -->
+        <PushCard variant="profile" />
 
         <!-- editable identity -->
         <section class="card" aria-labelledby="me-title">

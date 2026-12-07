@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { extractErrorMessage } from '@heidari/api'
 import {
@@ -17,6 +17,7 @@ import ClientTabBar from '../components/ClientTabBar.vue'
 import { ClientAvatar } from '@heidari/ui'
 import LogChooseSheet from '../components/LogChooseSheet.vue'
 import LogDayGatePanel from '../components/LogDayGatePanel.vue'
+import PushCard from '../components/PushCard.vue'
 import { evaluateLogDay } from '../utils/programDay'
 import { LOGO_HD_SRC } from '../branding/logo'
 
@@ -87,6 +88,11 @@ async function loadHome(day?: string) {
 }
 
 onMounted(() => loadHome())
+
+// A notification arrived while the app is open → refresh badges / counts quietly.
+const onPushArrived = () => loadHome(selectedDay.value || undefined)
+onMounted(() => window.addEventListener('hd-push', onPushArrived))
+onBeforeUnmount(() => window.removeEventListener('hd-push', onPushArrived))
 
 const dateLabel = computed(() => (selectedDay.value ? formatJalaliFull(selectedDay.value) : ''))
 
@@ -412,6 +418,9 @@ async function doDeleteLog() {
           </router-link>
         </div>
       </header>
+
+      <!-- invitation to turn on real phone notifications (hidden once on / dismissed) -->
+      <PushCard variant="home" />
 
       <!-- profile stats (4 items from Home.dc.html) -->
       <dl class="glass up stats-strip" aria-label="مشخصات شما" style="animation-delay: 0.04s">

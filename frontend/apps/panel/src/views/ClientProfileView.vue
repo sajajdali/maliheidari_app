@@ -18,6 +18,7 @@ import {
 } from '@heidari/ui'
 import { panelApi } from '../api'
 import { usePanelToastStore } from '../stores/toast'
+import ClientPushCard from '../components/ClientPushCard.vue'
 
 const route = useRoute()
 const toast = usePanelToastStore()
@@ -469,6 +470,8 @@ async function sendQuickMessage() {
           </div>
         </section>
 
+        <ClientPushCard :client-id="clientId" :first-name="client.first_name" />
+
         <section class="card up">
           <h2 class="h2">چت آنلاین</h2>
           <button type="button" class="toggle" @click="toggleChat">
@@ -496,7 +499,7 @@ async function sendQuickMessage() {
     <!-- quick message / sms modal -->
     <div v-if="quickMsgModal" class="modal-bg" @click.self="quickMsgModal = null">
       <div class="card modal-box">
-        <h3 class="h2">{{ quickMsgModal === 'sms' ? 'ارسال پیامک به مراجع' : 'ارسال پیغام داخل اپ' }}</h3>
+        <h3 class="h2">{{ quickMsgModal === 'sms' ? 'ارسال پیامک به مراجع' : 'ارسال پیغام داخل اپ (+ اعلان گوشی)' }}</h3>
         <textarea v-model="quickMsgBody" placeholder="متن پیام را بنویسید…" />
         <div class="row-btns">
           <button type="button" class="btn gh" @click="quickMsgModal = null">انصراف</button>

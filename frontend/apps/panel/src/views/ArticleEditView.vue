@@ -272,7 +272,7 @@ async function submit(forcedStatus?: 'draft' | 'published' | 'scheduled') {
             <span class="sw" :class="{ on: featureToday }" />«خواندنی امروز» در خانهٔ اپ
           </button>
           <button type="button" class="toggle" @click="notifyClients = !notifyClients">
-            <span class="sw" :class="{ on: notifyClients }" />پیغام داخل اپ به همهٔ مراجعان فعال
+            <span class="sw" :class="{ on: notifyClients }" />پیغام داخل اپ و اعلان گوشی به همهٔ مراجعان فعال
           </button>
           <button type="button" class="drop cover-btn" :disabled="coverCompressing || saving" @click="coverInput?.click()">
             <b style="font-size: 12.5px">{{

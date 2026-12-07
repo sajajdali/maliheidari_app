@@ -9,6 +9,7 @@ use App\Http\Controllers\Client\ClientFoodLogController;
 use App\Http\Controllers\Client\ClientHomeController;
 use App\Http\Controllers\Client\ClientInboxController;
 use App\Http\Controllers\Client\ClientProfileController;
+use App\Http\Controllers\Client\ClientPushController;
 use App\Http\Controllers\ClientAvatarController;
 use Illuminate\Support\Facades\Route;
 
@@ -16,6 +17,7 @@ use Illuminate\Support\Facades\Route;
 Route::post('/auth/request-otp', [ClientAuthController::class, 'requestOtp']);
 Route::post('/auth/verify-otp', [ClientAuthController::class, 'verifyOtp']);
 Route::get('/clinic/info', [ClientAuthController::class, 'clinicInfo']);
+Route::post('/push/resubscribe', [ClientPushController::class, 'resubscribe'])->middleware('throttle:20,1');
 Route::post('/contact-requests', [ClientContactRequestController::class, 'store']);
 Route::match(['get', 'post'], '/payments/callback/{gateway}', [ClientBillingController::class, 'callback']);
 
@@ -25,6 +27,12 @@ Route::middleware(['auth:client', 'client.last_seen'])->group(function () {
     Route::post('/auth/logout', [ClientAuthController::class, 'logout']);
     Route::post('/profile/avatar', [ClientAvatarController::class, 'clientStore']);
     Route::delete('/profile/avatar', [ClientAvatarController::class, 'clientDestroy']);
+    // Phone notifications work even when the subscription has expired (renew reminders).
+    Route::get('/push/config', [ClientPushController::class, 'config']);
+    Route::post('/push/subscribe', [ClientPushController::class, 'subscribe']);
+    Route::post('/push/unsubscribe', [ClientPushController::class, 'unsubscribe']);
+    Route::patch('/push/prefs', [ClientPushController::class, 'updatePrefs']);
+    Route::post('/push/test', [ClientPushController::class, 'test'])->middleware('throttle:6,1');
     Route::get('/packages', [ClientBillingController::class, 'packages']);
     Route::post('/orders', [ClientBillingController::class, 'createOrder']);
 

@@ -13,6 +13,7 @@ use App\Http\Controllers\Panel\PanelFoodLogController;
 use App\Http\Controllers\Panel\PanelInBodyController;
 use App\Http\Controllers\Panel\PanelLoggingMonitorController;
 use App\Http\Controllers\Panel\PanelProgramController;
+use App\Http\Controllers\Panel\PanelPushController;
 use App\Http\Controllers\Panel\PanelQuestionnaireController;
 use App\Http\Controllers\Panel\PanelSettingsController;
 use App\Http\Controllers\Panel\PanelStaffController;
@@ -52,6 +53,12 @@ Route::middleware(['auth:staff'])->group(function () {
     Route::post('/clients/{client}/avatar', [ClientAvatarController::class, 'panelStore'])
         ->middleware('staff.perm:clients.edit,clients.edit.own');
     Route::delete('/clients/{client}/avatar', [ClientAvatarController::class, 'panelDestroy'])
+        ->middleware('staff.perm:clients.edit,clients.edit.own');
+    Route::get('/clients/{client}/push', [PanelPushController::class, 'client'])
+        ->middleware('staff.perm:clients.view,clients.view.own');
+    Route::post('/clients/{client}/push/test', [PanelPushController::class, 'testClient'])
+        ->middleware('staff.perm:clients.view,clients.view.own');
+    Route::delete('/clients/{client}/push/devices/{subscription}', [PanelPushController::class, 'removeDevice'])
         ->middleware('staff.perm:clients.edit,clients.edit.own');
     Route::get('/clients/{client}/food-days', [PanelFoodLogController::class, 'days'])
         ->middleware('staff.perm:clients.view,clients.view.own');
@@ -180,6 +187,8 @@ Route::middleware(['auth:staff'])->group(function () {
         ->middleware('staff.perm:usage.view,settings.manage');
 
     // Settings
+    Route::get('/settings/push', [PanelPushController::class, 'overview'])
+        ->middleware('staff.perm:settings.manage');
     Route::get('/settings', [PanelSettingsController::class, 'index'])
         ->middleware('staff.perm:settings.manage');
     Route::patch('/settings/{group}', [PanelSettingsController::class, 'updateGroup'])

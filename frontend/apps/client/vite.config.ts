@@ -7,9 +7,16 @@ export default defineConfig({
     vue(),
     VitePWA({
       registerType: 'autoUpdate',
-      // New filename so Arvan-cached /sw.js cannot pin clients to a stale precache.
-      filename: 'sw-leaf7.js',
+      // Custom SW (precache + Web Push notifications). Built to /sw-leaf7.js — same URL as before,
+      // so already-installed apps keep their registration (and their notification subscription).
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw-leaf7.ts',
       injectRegister: false,
+      injectManifest: {
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,woff}'],
+        globIgnores: ['**/sw.js', '**/sw-leaf7.js', '**/workbox-*.js'],
+      },
       includeAssets: [
         'favicon.ico',
         'assets/heidari-diet-logo-leaf.webp',
@@ -60,18 +67,10 @@ export default defineConfig({
           },
         ],
       },
-      workbox: {
-        navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/client\/v1/, /^\/media\//, /^\/panel\//],
-        // Do not precache static brand webps by glob — only hashed build assets + icons.
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,woff}'],
-        globIgnores: ['**/sw.js', '**/sw-leaf7.js', '**/workbox-*.js'],
-        cleanupOutdatedCaches: true,
-        clientsClaim: true,
-        skipWaiting: true,
-      },
       devOptions: {
-        enabled: false,
+        // `VITE_PWA_DEV=1 pnpm dev` to test notifications in dev (localhost is a secure context).
+        enabled: process.env.VITE_PWA_DEV === '1',
+        type: 'module',
       },
     }),
   ],

@@ -6,7 +6,7 @@ import { panelApi } from '../api'
 import { usePanelToastStore } from '../stores/toast'
 
 const toast = usePanelToastStore()
-const tab = ref<'ai' | 'sms' | 'app' | 'meals'>('sms')
+const tab = ref<'ai' | 'sms' | 'push' | 'app' | 'meals'>('sms')
 const saving = ref(false)
 
 const ai = reactive({
@@ -54,9 +54,31 @@ const mealTypes = ref<any[]>([])
 const formFields = ref<any[]>([])
 const testPhone = ref('')
 
+// phone notifications (Web Push)
+const push = reactive({
+  loaded: false,
+  configured: false,
+  enabled: true,
+  use_proxy: true,
+  proxy_ready: false,
+  proxy_label: null as string | null,
+  last_error: null as string | null,
+  stats: { clients: 0, active_clients: 0, devices: 0, android: 0, ios: 0, sent_7d: 0, failed_7d: 0, expired_7d: 0 },
+})
+async function loadPush() {
+  try {
+    const { data } = await panelApi.get('/settings/push')
+    Object.assign(push, data, { loaded: true })
+  } catch {
+    push.loaded = true
+  }
+}
+const pushCoverage = computed(() => (push.stats.active_clients ? Math.round((push.stats.clients / push.stats.active_clients) * 100) : 0))
+
 const TABS = [
   { id: 'ai' as const, t: 'هوش مصنوعی', d: 'تحلیل غذا و InBody' },
   { id: 'sms' as const, t: 'پیامک', d: 'سرویس، فرستنده، الگوها' },
+  { id: 'push' as const, t: 'اعلان‌های گوشی', d: 'نوتیفیکیشن واقعی روی گوشی مراجعان' },
   { id: 'app' as const, t: 'اپ', d: 'فیلدها و رفتار اپ مراجع' },
   { id: 'meals' as const, t: 'وعده‌ها', d: 'نام و بازهٔ زمانی وعده‌ها' },
 ]
@@ -87,6 +109,7 @@ async function load() {
   }
 }
 
+onMounted(() => void loadPush())
 onMounted(load)
 
 const curTpl = computed(() => smsTemplates.value[selTplIdx.value] || null)
@@ -221,6 +244,9 @@ async function saveTab() {
         window_to: sms.window_to,
         daily_cap: sms.daily_cap,
       })
+    } else if (tab.value === 'push') {
+      await panelApi.patch('/settings/push', { enabled: !!push.enabled, use_proxy: !!push.use_proxy })
+      await loadPush()
     } else if (tab.value === 'app') {
       await panelApi.patch('/settings/clinic', {
         name: clinic.name,
@@ -419,6 +445,57 @@ async function saveTab() {
         </template>
 
         <!-- App tab -->
+        <!-- Push tab -->
+        <template v-else-if="tab === 'push'">
+          <div class="grp">
+            <div class="row-between">
+              <h3>اعلان واقعی روی گوشی مراجعان</h3>
+              <span v-if="!push.loaded" class="sub">در حال بارگذاری…</span>
+              <span v-else-if="!push.configured" class="bad"><i />کلید سرور ساخته نشده</span>
+              <span v-else-if="!push.enabled" class="bad"><i />خاموش</span>
+              <span v-else class="ok"><i />فعال</span>
+            </div>
+            <span class="sub" style="font-size: 12px; line-height: 1.9">
+              هر پیامی که داخل اپ برای مراجع ثبت شود (ارسال همگانی، پیام‌های خودکار، تمدید، مقالهٔ جدید) و هر پیام مشاور در چت،
+              به‌صورت اعلان واقعی — با لوگو، حتی وقتی گوشی قفل است — روی گوشی مراجع هم می‌آید. مراجع باید یک‌بار در اپ «روشن کردن اعلان‌ها» را بزند.
+            </span>
+            <button type="button" class="toggle" data-testid="push-enabled-toggle" @click="push.enabled = !push.enabled">
+              <span class="sw" :class="{ on: push.enabled }" />
+              {{ push.enabled ? 'ارسال اعلان روشن است' : 'ارسال اعلان خاموش است' }}
+            </button>
+            <p v-if="push.loaded && !push.configured" class="warn-box">
+              روی سرور یک‌بار این دستور را اجرا کنید: <code dir="ltr">php artisan push:vapid</code> و بعد <code dir="ltr">php artisan config:cache</code>
+            </p>
+          </div>
+
+          <div class="grp">
+            <h3>آمار</h3>
+            <div class="push-stats">
+              <div><b>{{ toFaDigits(push.stats.clients) }}</b><span>مراجع با اعلان فعال</span><small>{{ toFaDigits(pushCoverage) }}٪ از مراجعان فعال</small></div>
+              <div><b>{{ toFaDigits(push.stats.devices) }}</b><span>دستگاه</span><small>اندروید {{ toFaDigits(push.stats.android) }} · آیفون {{ toFaDigits(push.stats.ios) }}</small></div>
+              <div><b>{{ toFaDigits(push.stats.sent_7d) }}</b><span>اعلان رسیده</span><small>۷ روز اخیر</small></div>
+              <div :class="{ red: push.stats.failed_7d }"><b>{{ toFaDigits(push.stats.failed_7d) }}</b><span>خطا</span><small>۷ روز اخیر</small></div>
+            </div>
+            <p v-if="push.last_error" class="warn-box">آخرین خطا: {{ push.last_error }}</p>
+          </div>
+
+          <div class="grp">
+            <div class="row-between">
+              <h3>ارسال از طریق پروکسی</h3>
+              <span v-if="push.use_proxy && push.proxy_ready" class="ok"><i />{{ push.proxy_label }}</span>
+              <span v-else-if="push.use_proxy" class="bad"><i />پروکسی تنظیم نشده</span>
+            </div>
+            <span class="sub" style="font-size: 12px; line-height: 1.9">
+              سرورهای اعلان گوگل و اپل از ایران در دسترس نیستند؛ ارسال از همان پروکسی SOCKS بخش «هوش مصنوعی» انجام می‌شود.
+            </span>
+            <button type="button" class="toggle" @click="push.use_proxy = !push.use_proxy">
+              <span class="sw" :class="{ on: push.use_proxy }" />
+              {{ push.use_proxy ? 'استفاده از پروکسی هوش مصنوعی' : 'ارسال مستقیم (بدون پروکسی)' }}
+            </button>
+            <button v-if="push.use_proxy && !push.proxy_ready" type="button" class="btn gh sm" style="align-self: flex-start" @click="tab = 'ai'">تنظیم پروکسی در بخش هوش مصنوعی ←</button>
+          </div>
+        </template>
+
         <template v-else-if="tab === 'app'">
           <div class="grp">
             <h3>فیلدهای فرم مراجع جدید</h3>
@@ -505,6 +582,16 @@ async function saveTab() {
 textarea { width: 100%; min-height: 84px; resize: vertical; border-radius: 9px; border: 1px solid rgb(13 42 33 / 0.12); background: rgb(255 255 255 / 0.85); padding: 10px 12px; font: 500 13px/1.8 Vazirmatn, sans-serif; color: #0d2a21; outline: none; }
 .ok { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: #14553f; }
 .ok i { width: 8px; height: 8px; border-radius: 50%; background: #1f8a5f; }
+.bad { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: #a4321f; }
+.bad i { width: 8px; height: 8px; border-radius: 50%; background: #c8452f; }
+.warn-box { margin: 0; padding: 10px 12px; border-radius: 10px; background: #fbf1dc; color: #6e4a0e; font-size: 12px; font-weight: 700; line-height: 1.9; }
+.warn-box code { background: rgb(0 0 0 / 0.06); padding: 1px 6px; border-radius: 5px; font-size: 11.5px; }
+.push-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.push-stats > div { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 12px; background: #fff; border: 1px solid rgb(13 42 33 / 0.06); }
+.push-stats b { font-size: 22px; font-weight: 900; color: #0f4a37; }
+.push-stats span { font-size: 12px; font-weight: 800; color: #34433c; }
+.push-stats small { font-size: 11px; color: #7a8a82; font-weight: 600; }
+.push-stats .red b { color: #a4321f; }
 .rng { width: 100%; accent-color: #1b6e52; }
 .time-row, .test-row { display: flex; gap: 6px; align-items: center; }
 .tpl-split { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }

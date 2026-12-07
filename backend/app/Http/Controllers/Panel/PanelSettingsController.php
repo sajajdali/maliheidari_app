@@ -73,7 +73,7 @@ class PanelSettingsController extends Controller
 
     public function updateGroup(Request $request, string $group): JsonResponse
     {
-        abort_unless(in_array($group, ['ai', 'sms', 'clinic'], true), 404);
+        abort_unless(in_array($group, ['ai', 'sms', 'clinic', 'push'], true), 404);
 
         $staff = $request->user();
         $secretKeys = match ($group) {
@@ -96,6 +96,13 @@ class PanelSettingsController extends Controller
             }
             if ($group === 'ai' && $key === 'socks_enabled') {
                 Setting::setValue('ai.socks_enabled', filter_var($val, FILTER_VALIDATE_BOOLEAN), false, $staff->id);
+
+                continue;
+            }
+            if ($group === 'push') {
+                if (in_array($key, ['enabled', 'use_proxy'], true)) {
+                    Setting::setValue("push.{$key}", filter_var($val, FILTER_VALIDATE_BOOLEAN), false, $staff->id);
+                }
 
                 continue;
             }

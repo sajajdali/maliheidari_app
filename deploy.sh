@@ -87,6 +87,10 @@ fi
 log "php artisan migrate --force"
 "$PHP" artisan migrate --force
 
+# Phone notifications: create VAPID keys once (never replaced on later deploys).
+log "php artisan push:vapid (only if missing)"
+"$PHP" artisan push:vapid || log "WARN: push:vapid failed — phone notifications stay off until keys exist"
+
 # Writable storage for uploads (this project only) + public/storage symlink.
 mkdir -p \
   storage/app/public \
