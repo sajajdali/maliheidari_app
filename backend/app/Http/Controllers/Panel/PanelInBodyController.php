@@ -177,6 +177,18 @@ class PanelInBodyController extends Controller
             ]
         );
 
+        \App\Domain\Clients\Models\ClientVisit::updateOrCreate(
+            ['inbody_scan_id' => $scan->id],
+            [
+                'client_id' => $scan->client_id,
+                'kind' => 'inbody',
+                'staff_id' => $staff->id,
+                'visited_on' => $scan->scan_date ?? now(config('services.clinic.timezone', 'Asia/Tehran'))->toDateString(),
+                'weight_kg' => $scan->weight_kg,
+                'bmr_kcal' => $scan->bmr_kcal,
+            ]
+        );
+
         AuditLog::record($staff, 'inbody.confirmed', $scan, null, ['edited_fields' => $editedFields], $request->ip());
 
         return response()->json(['scan' => $this->serializeScan($scan->fresh())]);

@@ -33,7 +33,7 @@ function messagePhoto(m: any): string | null {
 
 async function load(scroll = false) {
   try {
-    const { data } = await clientApi.get('/chat')
+    const { data } = await clientApi.get('/chat', scroll ? undefined : { headers: { 'X-Silent': '1' } })
     closed.value = data.chat_enabled === false || Boolean(data.closed)
     messages.value = data.messages || []
     if (scroll) {

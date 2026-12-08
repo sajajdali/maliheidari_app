@@ -21,8 +21,10 @@ const confirming = ref(false)
 const dragging = ref(false)
 /** Mobile sheet focus: 0 upload, 1 composition, 2 scores */
 const mobileStep = ref(0)
-/** «تحلیل InBody ندارم» mode */
-const noInbody = ref(route.query.mode === 'estimate')
+/** every visit starts with: does the client have an InBody sheet today? */
+const mode = ref<'choose' | 'inbody' | 'manual'>(route.query.scan ? 'inbody' : route.query.mode === 'estimate' ? 'manual' : 'choose')
+/** renewal / new visit of an existing client (vs. brand-new client) */
+const isRevisit = computed(() => route.query.visit === 'new' || !!client.value?.active_program || (client.value?.programs || []).length > 0)
 const MOBILE_STEPS = ['بارگذاری', 'ترکیب بدن', 'امتیاز و کنترل'] as const
 const edited = reactive<Record<string, boolean>>({})
 
@@ -165,9 +167,9 @@ async function loadClient() {
     const { data } = await panelApi.get(`/clients/${clientId}`)
     client.value = { ...data.client, body_profile: data.body_profile, body_estimate: data.body_estimate }
     const scans = data.client?.inbody_scans || []
-    // ?scan=ID from the client file's InBody gallery opens that sheet; otherwise the latest
+    // ?scan=ID (gallery in the client file) opens that sheet; a new visit starts clean
     const wanted = Number(route.query.scan || 0)
-    const target = (wanted && scans.find((x: any) => x.id === wanted)) || scans[0]
+    const target = wanted ? scans.find((x: any) => x.id === wanted) : null
     if (target) {
       const { data: scanRes } = await panelApi.get(`/inbody/${target.id}`)
       applyScan(scanRes.scan)
@@ -305,7 +307,7 @@ async function confirmAndContinue() {
     // Toast used to fire before navigation, and push was not awaited — a failed
     // lazy load / aborted route left the wizard on InBody with a success toast.
     try {
-      await router.push({ name: 'client-activate', params: { id: clientRouteId } })
+      await router.push({ name: 'client-activate', params: { id: clientRouteId }, query: { scan: String(scan.value.id) } })
     } catch {
       window.location.assign(`/clients/${clientRouteId}/activate`)
       return
@@ -431,25 +433,45 @@ onMounted(loadClient)
   <div class="inbody-page" data-testid="panel-client-inbody">
     <header class="top up">
       <div>
-        <span class="crumb">مراجعان › مراجع جدید › {{ client?.full_name || '...' }}</span>
-        <h1>فایل InBody</h1>
+        <span class="crumb">مراجعان › {{ isRevisit ? 'مراجعهٔ جدید' : 'مراجع جدید' }} › {{ client?.full_name || '...' }}</span>
+        <h1>{{ mode === 'choose' ? 'اندازه‌گیری بدن' : mode === 'manual' ? 'اطلاعات بدن (بدون دستگاه)' : 'فایل InBody' }}</h1>
       </div>
       <div class="steps flow-steps" aria-label="مراحل">
-        <span class="st done"><i>✓</i>اطلاعات</span><span class="sep"></span>
-        <span class="st on"><i>۲</i>فایل InBody</span><span class="sep"></span>
-        <span class="st"><i>۳</i>بسته و فعال‌سازی</span>
+        <template v-if="!isRevisit"><span class="st done"><i>✓</i>اطلاعات</span><span class="sep"></span></template>
+        <span class="st" :class="mode === 'choose' ? 'on' : 'done'"><i>{{ mode === 'choose' ? (isRevisit ? '۱' : '۲') : '✓' }}</i>دستگاه InBody</span><span class="sep"></span>
+        <span class="st" :class="{ on: mode !== 'choose' }"><i>{{ isRevisit ? '۲' : '۳' }}</i>{{ mode === 'manual' ? 'محاسبه و تأیید' : 'برگهٔ InBody' }}</span><span class="sep"></span>
+        <span class="st"><i>{{ isRevisit ? '۳' : '۴' }}</i>بسته و فعال‌سازی</span>
       </div>
     </header>
 
-    <div v-if="!hasScan && !scanning && client" class="nib-toggle up">
-      <span>مراجع تحلیل InBody ندارد؟</span>
-      <div class="seg2" role="tablist">
-        <button type="button" :class="{ on: !noInbody }" @click="noInbody = false">بارگذاری InBody</button>
-        <button type="button" :class="{ on: noInbody }" data-testid="no-inbody-toggle" @click="noInbody = true">تحلیل InBody ندارم</button>
+    <!-- step: InBody device or not -->
+    <section v-if="mode === 'choose'" class="chooser up" data-testid="visit-chooser">
+      <h2>امروز با دستگاه InBody اندازه‌گیری شد؟</h2>
+      <p>اگر برگهٔ InBody داری، عکس یا PDF آن را بارگذاری کن. اگر نه، قد، وزن و تاریخ تولد را وارد کن تا کالری و درشت‌مغذی‌ها محاسبه شود.</p>
+      <div class="ch-grid">
+        <button type="button" class="ch-card" data-testid="choose-inbody" @click="mode = 'inbody'">
+          <span class="ch-ic">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3" /><path d="M9 6.5h6M9 10h6" /><circle cx="12" cy="15.5" r="2.4" /></svg>
+          </span>
+          <b>بله، با دستگاه InBody</b>
+          <small>بارگذاری عکس یا PDF برگه؛ هوش مصنوعی همهٔ مقادیر را می‌خواند</small>
+          <i aria-hidden="true">‹</i>
+        </button>
+        <button type="button" class="ch-card alt" data-testid="no-inbody-toggle" @click="mode = 'manual'">
+          <span class="ch-ic">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16" /><path d="M7 20V9M12 20V4M17 20v-7" /></svg>
+          </span>
+          <b>نه، بدون دستگاه</b>
+          <small>ورود تاریخ تولد، قد، دور مچ و وزن؛ محاسبهٔ کالری پایه و برنامه</small>
+          <i aria-hidden="true">‹</i>
+        </button>
       </div>
-    </div>
+      <div class="ch-foot">
+        <router-link :to="`/clients/${clientId}`" class="btn gh">بازگشت به پروندهٔ مراجع</router-link>
+      </div>
+    </section>
 
-    <NoInbodyEstimate v-if="noInbody && !hasScan" :client-id="clientId" :client="client" @cancel="noInbody = false" />
+    <NoInbodyEstimate v-else-if="mode === 'manual'" :client-id="clientId" :client="client" @cancel="mode = 'choose'" />
 
     <template v-else>
     <nav class="m-wiz" aria-label="مراحل InBody در موبایل">
@@ -719,7 +741,7 @@ onMounted(loadClient)
     </section>
 
     <div class="up footer-bar">
-      <router-link to="/clients/new" class="btn gh">مرحلهٔ قبل</router-link>
+      <button type="button" class="btn gh" @click="mode = 'choose'">مرحلهٔ قبل</button>
       <div class="footer-acts">
         <button type="button" class="btn gh" :disabled="scanning" @click="rescanExisting">استخراج دوباره</button>
         <button
@@ -741,13 +763,40 @@ onMounted(loadClient)
 </template>
 
 <style scoped>
-.nib-toggle {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 10px 14px; border-radius: 14px; background: rgb(27 110 82 / 0.07); font-size: 13px; font-weight: 800; color: #24362e;
+.chooser {
+  border-radius: 18px;
+  padding: 24px;
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.82), rgb(255 255 255 / 0.56));
+  border: 1px solid rgb(255 255 255 / 0.8);
+  box-shadow: 0 18px 40px -26px rgb(13 42 33 / 0.35);
 }
-.seg2 { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: rgb(13 42 33 / 0.07); }
-.seg2 button { border: 0; background: transparent; font: inherit; font-size: 12.5px; font-weight: 800; color: #4b5a52; padding: 8px 14px; border-radius: 9px; cursor: pointer; }
-.seg2 button.on { background: #fff; color: #0f4a37; box-shadow: 0 2px 8px -3px rgb(13 42 33 / 0.3); }
+.chooser h2 { margin: 0; font-size: 20px; font-weight: 900; color: #0d2a21; }
+.chooser > p { margin: 6px 0 18px; font-size: 13px; line-height: 1.9; color: #5d6a63; }
+.ch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.ch-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  text-align: start;
+  padding: 20px 20px 18px;
+  border-radius: 18px;
+  border: 1.5px solid rgb(27 110 82 / 0.25);
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+.ch-card:hover { transform: translateY(-2px); border-color: #1b6e52; box-shadow: 0 16px 30px -18px rgb(15 74 55 / 0.6); }
+.ch-card b { font-size: 16px; font-weight: 900; color: #0d2a21; }
+.ch-card small { font-size: 12.5px; line-height: 1.8; color: #5d6a63; }
+.ch-card > i { position: absolute; left: 18px; top: 50%; margin-top: -14px; font-style: normal; font-size: 26px; color: #1b6e52; }
+.ch-ic { width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center; color: #fff; background: linear-gradient(150deg, #1b6e52, #0f4a37); margin-bottom: 6px; }
+.ch-card.alt { border-color: rgb(201 162 90 / 0.4); }
+.ch-card.alt:hover { border-color: #b08a45; }
+.ch-card.alt .ch-ic { background: linear-gradient(150deg, #d4ad62, #a8813a); }
+.ch-foot { margin-top: 16px; display: flex; }
 .inbody-page {
   display: flex;
   flex-direction: column;

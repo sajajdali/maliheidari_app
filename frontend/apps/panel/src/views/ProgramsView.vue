@@ -20,7 +20,7 @@ const tab = ref<'all' | 'active' | 'expiring' | 'ended' | 'no_program'>('all')
 const q = ref(String(route.query.q || ''))
 const dietFilter = ref('')
 const pkgFilter = ref('')
-const sortBy = ref('ends_soon')
+const sortBy = ref('newest')
 const selected = reactive<Record<number, boolean>>({})
 const bulkModal = ref<'app' | 'sms' | null>(null)
 const bulkBody = ref('')
@@ -155,8 +155,9 @@ async function sendBulk() {
             <option v-for="p in pkgOptions" :key="p.id" :value="String(p.id)">{{ p.name_fa || p.name }}</option>
           </select>
           <select v-model="sortBy" class="sel" aria-label="مرتب‌سازی">
+            <option value="newest">ترتیب ثبت: جدیدترین اول</option>
+            <option value="oldest">ترتیب ثبت: قدیمی‌ترین اول</option>
             <option value="ends_soon">نزدیک‌ترین پایان</option>
-            <option value="newest">جدیدترین</option>
             <option value="lowest_compliance">کمترین پایبندی</option>
           </select>
         </div>
@@ -175,7 +176,10 @@ async function sendBulk() {
           <thead>
             <tr>
               <th><input type="checkbox" class="cb" aria-label="انتخاب همه" :checked="allOn" @change="toggleAll" /></th>
+              <th>#</th>
               <th>مراجع</th>
+              <th>تاریخ ثبت</th>
+              <th>مراجعه‌ها</th>
               <th>بسته</th>
               <th>الگوی رژیم</th>
               <th>شروع / پایان</th>
@@ -188,10 +192,11 @@ async function sendBulk() {
           </thead>
           <tbody>
             <tr v-if="!rows.length">
-              <td colspan="10" class="empty-td">{{ loading ? 'در حال بارگذاری…' : 'مراجعی با این فیلتر پیدا نشد.' }}</td>
+              <td colspan="13" class="empty-td">{{ loading ? 'در حال بارگذاری…' : 'مراجعی با این فیلتر پیدا نشد.' }}</td>
             </tr>
             <tr v-for="(r, idx) in rows" :key="r.client_id" :class="{ 'sel-row': selected[r.client_id] }">
               <td><input type="checkbox" class="cb" :checked="!!selected[r.client_id]" @change="selected[r.client_id] = !selected[r.client_id]" /></td>
+              <td class="rn">{{ toFaDigits(r.client_id) }}</td>
               <td>
                 <router-link :to="`/clients/${r.client_id}`" class="u-cell">
                   <ClientAvatar class="av" :name="r.client?.full_name" :src="r.client?.avatar_url" :size="34" :shape="8" />
@@ -200,6 +205,13 @@ async function sendBulk() {
                     <span dir="ltr">{{ r.client?.code }} · {{ r.client?.mobile }}</span>
                   </span>
                 </router-link>
+              </td>
+              <td class="reg-d">{{ r.registered_at ? formatJalaliShort(r.registered_at) : '—' }}</td>
+              <td>
+                <span class="vc" :title="`با دستگاه: ${r.visits?.inbody || 0} — بدون دستگاه: ${r.visits?.manual || 0}`">
+                  <b>{{ toFaDigits(r.visits?.total || 0) }}</b>
+                  <small><i class="ib">{{ toFaDigits(r.visits?.inbody || 0) }}</i> با دستگاه<br /><i class="mn">{{ toFaDigits(r.visits?.manual || 0) }}</i> بدون</small>
+                </span>
               </td>
               <td>{{ r.package_name || '—' }}</td>
               <td style="font-size: 12.5px">{{ r.diet_template_name || '—' }}</td>
@@ -251,6 +263,8 @@ async function sendBulk() {
             <span class="pill" :style="{ color: statusMeta(r).fg, background: statusMeta(r).bg }">{{ statusMeta(r).t }}</span>
           </div>
           <div class="m-card-meta">
+            <span>ثبت {{ r.registered_at ? formatJalaliShort(r.registered_at) : '—' }}</span>
+            <span>{{ toFaDigits(r.visits?.total || 0) }} مراجعه ({{ toFaDigits(r.visits?.inbody || 0) }} InBody · {{ toFaDigits(r.visits?.manual || 0) }} دستی)</span>
             <span>{{ r.package_name || '—' }}</span>
             <span>{{ r.diet_template_name || '—' }}</span>
             <span :style="{ color: statusMeta(r).lc, fontWeight: 800 }">
@@ -374,4 +388,12 @@ tr.sel-row { background: rgb(27 110 82 / 0.06); }
   .m-card-acts .btn { flex: 1; justify-content: center; }
   .act { width: 40px; height: 40px; }
 }
+.rn { font-size: 12px; font-weight: 800; color: #8a968f; }
+.reg-d { font-size: 12px; color: #4f5d56; white-space: nowrap; }
+.vc { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.vc b { min-width: 24px; height: 24px; border-radius: 8px; display: inline-grid; place-items: center; background: #0f4a37; color: #fff; font-size: 12px; }
+.vc small { font-size: 10.5px; line-height: 1.6; color: #6a776f; }
+.vc i { font-style: normal; font-weight: 900; }
+.vc i.ib { color: #1b6e52; }
+.vc i.mn { color: #8a6a32; }
 </style>

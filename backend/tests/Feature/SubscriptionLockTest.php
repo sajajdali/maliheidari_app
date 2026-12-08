@@ -25,7 +25,8 @@ it('returns 402 on all protected endpoints for expired clients while keeping /me
     $this->withToken($token)->postJson('/client/v1/food-logs', ['text' => 'یک سیب'])->assertStatus(402);
     $this->withToken($token)->getJson('/client/v1/chat')->assertStatus(402);
     $this->withToken($token)->getJson('/client/v1/articles')->assertStatus(402);
-    $this->withToken($token)->getJson('/client/v1/profile')->assertStatus(402);
+    // profile (and logout) stay reachable without a package
+    $this->withToken($token)->getJson('/client/v1/profile')->assertOk();
 
     // Allowed renewal routes remain 200/201
     $this->withToken($token)->getJson('/client/v1/me')->assertOk()->assertJsonPath('client.has_active_program', false);

@@ -75,6 +75,11 @@ class Client extends Authenticatable
         return $this->hasOne(Program::class)->latestOfMany('id');
     }
 
+    public function visits(): HasMany
+    {
+        return $this->hasMany(ClientVisit::class);
+    }
+
     public function inbodyScans(): HasMany
     {
         return $this->hasMany(InBodyScan::class)->orderByDesc('scan_date')->orderByDesc('id');

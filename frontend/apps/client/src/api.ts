@@ -1,4 +1,5 @@
 import { createHttpClient } from '@heidari/api'
+import { busy } from './stores/busy'
 
 const TOKEN_KEY = 'hc_client_token'
 
@@ -28,3 +29,27 @@ export const clientApi = createHttpClient({
   onUnauthorized: () => unauthorizedHandler?.(),
   onSubscriptionExpired: () => expiredHandler?.(),
 })
+
+// global loading bar: count requests in flight (background polls pass `headers: { 'X-Silent': '1' }`)
+clientApi.interceptors.request.use((config) => {
+  const silent = (config.headers as any)?.['X-Silent']
+  if (silent) delete (config.headers as any)['X-Silent']
+  else {
+    busy.api++
+    ;(config as any).__busy = true
+  }
+  return config
+})
+const done = (cfg: any) => {
+  if (cfg?.__busy) busy.api = Math.max(0, busy.api - 1)
+}
+clientApi.interceptors.response.use(
+  (res) => {
+    done(res.config)
+    return res
+  },
+  (err) => {
+    done(err?.config)
+    return Promise.reject(err)
+  },
+)

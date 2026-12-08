@@ -293,7 +293,7 @@ async function sendQuickMessage() {
         <router-link :to="{ path: '/chat', query: { client: String(clientId) } }" class="btn gh">چت</router-link>
         <button type="button" class="btn gh" @click="quickMsgModal = 'app'">پیغام داخل اپ</button>
         <button type="button" class="btn gold" @click="quickMsgModal = 'sms'">پیامک</button>
-        <router-link :to="`/clients/${clientId}/activate`" class="btn pri">تمدید / برنامهٔ جدید</router-link>
+        <router-link :to="{ path: `/clients/${clientId}/inbody`, query: { visit: 'new' } }" class="btn pri" data-testid="profile-new-visit">مراجعهٔ جدید / تمدید</router-link>
       </div>
     </header>
 
@@ -445,6 +445,33 @@ async function sendQuickMessage() {
 
       <!-- right side column (NO OpenAI/SMS cost card per report) -->
       <div class="col-side">
+        <section class="card up visits-card" data-testid="client-visits">
+          <div class="row-between">
+            <h2 class="h2">مراجعه‌ها</h2>
+            <router-link :to="{ path: `/clients/${clientId}/inbody`, query: { visit: 'new' } }" class="btn gh sm">+ مراجعهٔ جدید</router-link>
+          </div>
+          <div class="v-stats">
+            <div class="vs all"><b>{{ toFaDigits(data?.visit_counts?.total || 0) }}</b><span>کل مراجعه‌ها</span></div>
+            <div class="vs ib"><b>{{ toFaDigits(data?.visit_counts?.inbody || 0) }}</b><span>با دستگاه InBody</span></div>
+            <div class="vs mn"><b>{{ toFaDigits(data?.visit_counts?.manual || 0) }}</b><span>بدون دستگاه</span></div>
+          </div>
+          <ol v-if="(data?.visits || []).length" class="v-list">
+            <li v-for="(v, i) in data.visits" :key="v.id">
+              <span class="v-n">{{ toFaDigits(data.visits.length - i) }}</span>
+              <span class="v-kind" :class="v.kind">{{ v.kind === 'inbody' ? 'InBody' : 'بدون دستگاه' }}</span>
+              <b class="v-date">{{ formatJalaliShort(v.visited_on) }}</b>
+              <span class="sub v-meta">
+                <template v-if="v.weight_kg">{{ toFaDigits(v.weight_kg) }} کیلو</template>
+                <template v-if="v.daily_kcal"> · {{ formatNumber(v.daily_kcal) }} کالری</template>
+                <template v-else-if="v.bmr_kcal"> · BMR {{ formatNumber(v.bmr_kcal) }}</template>
+                <template v-if="v.edited"> · ویرایش‌شده</template>
+              </span>
+              <router-link v-if="v.inbody_scan_id" :to="{ path: `/clients/${clientId}/inbody`, query: { scan: String(v.inbody_scan_id) } }" class="v-open">برگه</router-link>
+            </li>
+          </ol>
+          <span v-else class="sub">هنوز مراجعه‌ای ثبت نشده است.</span>
+        </section>
+
         <section class="card up" data-testid="inbody-sheets">
           <div class="row-between">
             <h2 class="h2">برگه‌های InBody <small class="sub">({{ toFaDigits((data?.inbody_sheets || []).length) }})</small></h2>
@@ -609,6 +636,23 @@ async function sendQuickMessage() {
 .msg:last-child { border-bottom: 0; }
 .msg i { font-style: normal; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; flex: 0 0 auto; font-size: 11px; font-weight: 900; }
 .msg-in { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.v-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+.vs { border-radius: 12px; padding: 10px; text-align: center; display: flex; flex-direction: column; gap: 2px; background: rgb(13 42 33 / 0.05); }
+.vs b { font-size: 22px; font-weight: 900; color: #0d2a21; }
+.vs span { font-size: 11px; font-weight: 700; color: #5d6a63; }
+.vs.ib { background: rgb(27 110 82 / 0.09); }
+.vs.ib b { color: #1b6e52; }
+.vs.mn { background: rgb(201 162 90 / 0.13); }
+.vs.mn b { color: #8a6a32; }
+.v-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow: auto; }
+.v-list li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgb(255 255 255 / 0.7); border: 1px solid rgb(13 42 33 / 0.06); }
+.v-n { width: 24px; height: 24px; flex: 0 0 auto; border-radius: 8px; display: grid; place-items: center; font-size: 11.5px; font-weight: 900; background: #0f4a37; color: #fff; }
+.v-kind { flex: 0 0 auto; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800; }
+.v-kind.inbody { background: rgb(27 110 82 / 0.12); color: #1b6e52; }
+.v-kind.manual { background: rgb(201 162 90 / 0.18); color: #8a6a32; }
+.v-date { font-size: 12.5px; font-weight: 900; }
+.v-meta { font-size: 11.5px; flex: 1; min-width: 0; }
+.v-open { font-size: 11.5px; font-weight: 800; color: #1b6e52; }
 .ib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
 .ib-item { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit; }
 .ib-item b { font-size: 12.5px; font-weight: 900; color: #16342a; }

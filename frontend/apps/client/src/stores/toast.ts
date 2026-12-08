@@ -8,8 +8,10 @@ export const useToastStore = defineStore('toast', () => {
   const items = ref<ToastItem[]>([])
 
   function push(message: string, tone: ToastItem['tone'] = 'info', duration = 3800) {
+    // same message already showing → don't stack it; keep at most 3 on screen
+    if (items.value.some((t) => t.message === message)) return
     const id = seq++
-    items.value.push({ id, tone, message })
+    items.value = [...items.value.slice(-2), { id, tone, message }]
     if (duration > 0) {
       window.setTimeout(() => dismiss(id), duration)
     }

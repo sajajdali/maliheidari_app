@@ -22,6 +22,9 @@ const todayStr = computed(() => formatJalaliFull(new Date().toISOString().slice(
             <span>{{ todayStr }}</span>
           </div>
         </div>
+        <router-link to="/profile" class="icon-btn" aria-label="پروفایل و خروج">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+        </router-link>
         <router-link to="/chat" class="icon-btn" aria-label="گفتگو با کلینیک">
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />

@@ -212,6 +212,14 @@ const { show: openGuide } = useWelcomeGuide()
         </section>
 
         <!-- subscription ring -->
+        <section v-if="profile && !prog" class="card nopkg-card" data-testid="profile-no-package">
+          <div>
+            <h2>بستهٔ فعالی نداری</h2>
+            <p>برای دیدن برنامه، ثبت غذا و گفتگو با کارشناس، یک بسته انتخاب کن.</p>
+          </div>
+          <router-link to="/renew" class="nopkg-btn">خرید / تمدید بسته</router-link>
+        </section>
+
         <section v-if="prog" class="card sub-card" aria-labelledby="sub-title">
           <div class="ring-box">
             <svg width="80" height="80" viewBox="0 0 80 80" style="transform: rotate(-90deg)">
@@ -276,11 +284,11 @@ const { show: openGuide } = useWelcomeGuide()
 
         <!-- links & logout -->
         <section class="card links-card" aria-label="سایر">
-          <router-link to="/calendar" class="row-link">
+          <router-link v-if="prog" to="/calendar" class="row-link">
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1b6e52" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>
             تقویم ثبت وعده‌ها
           </router-link>
-          <router-link to="/blog" class="row-link">
+          <router-link v-if="prog" to="/blog" class="row-link">
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1b6e52" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h11a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3z" /><path d="M8 9h6M8 13h6" /></svg>
             مقاله‌ها و ویدئوها
           </router-link>
@@ -353,6 +361,10 @@ const { show: openGuide } = useWelcomeGuide()
 .row-link { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 4px; font-size: 14px; font-weight: 700; color: #0d2a21; border: 0; border-bottom: 1px solid rgb(13 42 33 / 0.06); background: transparent; cursor: pointer; text-decoration: none; font-family: Vazirmatn, sans-serif; width: 100%; text-align: right; }
 .row-link:last-child { border-bottom: 0; }
 .logout-row { color: #a4321f; }
+.nopkg-card { display: flex; flex-direction: column; gap: 12px; background: linear-gradient(150deg, #14553f, #0b3a2b); color: #fff; }
+.nopkg-card h2 { margin: 0; font-size: 16px; font-weight: 900; }
+.nopkg-card p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.9; opacity: 0.85; }
+.nopkg-btn { align-self: flex-start; padding: 10px 18px; border-radius: 12px; background: linear-gradient(150deg, #e2c27c, #c49a4f); color: #0b2a20; font-weight: 900; font-size: 13px; text-decoration: none; }
 .guide-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border: 0; border-radius: 18px; text-align: right; cursor: pointer; color: #fff; font-family: inherit; background: radial-gradient(120% 120% at 90% 0%, #23805e, #0b3a2b); box-shadow: 0 16px 28px -20px rgb(11 58 43 / 0.9); }
 .guide-btn > span:first-child { font-size: 24px; }
 .guide-btn > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; gap: 2px; }

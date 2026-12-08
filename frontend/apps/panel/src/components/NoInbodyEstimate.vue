@@ -7,7 +7,7 @@
 import { computed, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { extractErrorMessage } from '@heidari/api'
-import { toEnDigits, toFaDigits } from '@heidari/ui'
+import { formatJalaliInputValue, parseJalaliToIso, toEnDigits, toFaDigits } from '@heidari/ui'
 import { panelApi } from '../api'
 import { usePanelToastStore } from '../stores/toast'
 
@@ -20,10 +20,28 @@ const profile = computed(() => props.client?.body_profile || {})
 const editing = ref(!profile.value.complete)
 const saving = ref(false)
 const result = ref<any>(null)
+const weightUsed = ref<number | null>(null)
+/** editable targets (expert can change before confirming) */
+const tgt = reactive({ bmr_kcal: '', maintenance_kcal: '', daily_kcal: '', protein_g: '', carbs_g: '', fat_g: '', fiber_g: '' })
+const editMode = ref(false)
+const confirming = ref(false)
+const TGT_KEYS = ['bmr_kcal', 'maintenance_kcal', 'daily_kcal', 'protein_g', 'carbs_g', 'fat_g', 'fiber_g'] as const
+function fillTargets(e: any) {
+  for (const k of TGT_KEYS) tgt[k] = e?.[k] != null ? String(Math.round(Number(e[k]))) : ''
+}
+const isEdited = computed(() => !!result.value && TGT_KEYS.some((k) => n(tgt[k]) !== Math.round(Number(result.value[k] ?? 0))))
+const ageFromBirth = computed(() => {
+  const iso = parseJalaliToIso(toEnDigits(String(f.birth || '').trim()))
+  if (!iso) return null
+  const b = new Date(iso + 'T00:00:00'), t = new Date()
+  let a = t.getFullYear() - b.getFullYear()
+  if (t.getMonth() < b.getMonth() || (t.getMonth() === b.getMonth() && t.getDate() < b.getDate())) a--
+  return a > 0 && a < 120 ? a : null
+})
 
 const f = reactive({
   gender: profile.value.gender || props.client?.gender || '',
-  age: profile.value.age ? String(profile.value.age) : '',
+  birth: profile.value.birth_date ? formatJalaliInputValue(profile.value.birth_date) : '',
   height_cm: profile.value.height_cm ? String(profile.value.height_cm) : '',
   wrist_cm: profile.value.wrist_cm ? String(profile.value.wrist_cm) : '',
   weight_kg: '',
@@ -47,12 +65,13 @@ async function submit() {
   }
   const payload: Record<string, any> = { weight_kg: weight }
   if (editing.value) {
-    if (!f.gender || !n(f.age) || !n(f.height_cm)) {
-      toast.error('جنسیت، سن و قد لازم است.')
+    const birthIso = parseJalaliToIso(toEnDigits(f.birth.trim()))
+    if (!f.gender || !birthIso || !n(f.height_cm)) {
+      toast.error(!birthIso && f.birth ? 'تاریخ تولد را مثل ۱۳۶۸/۰۵/۲۱ بنویس.' : 'جنسیت، تاریخ تولد و قد لازم است.')
       return
     }
     payload.gender = f.gender
-    payload.age = Math.round(n(f.age)!)
+    payload.birth_date = birthIso
     payload.height_cm = n(f.height_cm)
     if (n(f.wrist_cm)) payload.wrist_cm = n(f.wrist_cm)
   }
@@ -60,6 +79,9 @@ async function submit() {
   try {
     const { data } = await panelApi.post(`/clients/${props.clientId}/body-estimate`, payload)
     result.value = data.estimate
+    weightUsed.value = weight
+    fillTargets(data.estimate)
+    editMode.value = false
     if (props.client) props.client.body_profile = data.profile
     if (props.client) props.client.body_estimate = data.estimate
     editing.value = false
@@ -70,8 +92,26 @@ async function submit() {
   }
 }
 
-function confirm() {
-  router.push({ name: 'client-activate', params: { id: String(props.clientId) }, query: { source: 'estimate' } })
+async function confirm() {
+  const body: Record<string, any> = { weight_kg: weightUsed.value, edited: isEdited.value }
+  for (const k of TGT_KEYS) {
+    const v = n(tgt[k])
+    if (v == null && k !== 'maintenance_kcal') {
+      toast.error('همهٔ مقادیر را کامل کنید.')
+      return
+    }
+    if (v != null) body[k] = Math.round(v)
+  }
+  if (body.daily_kcal < body.bmr_kcal && !window.confirm('کالری روزانه کمتر از کالری پایه است. همین را تأیید می‌کنید؟')) return
+  confirming.value = true
+  try {
+    await panelApi.post(`/clients/${props.clientId}/body-estimate/confirm`, body)
+    router.push({ name: 'client-activate', params: { id: String(props.clientId) }, query: { source: 'estimate' } })
+  } catch (err) {
+    toast.error(extractErrorMessage(err))
+  } finally {
+    confirming.value = false
+  }
 }
 
 const genderLabel = computed(() => (profile.value.gender === 'female' ? 'زن' : profile.value.gender === 'male' ? 'مرد' : '—'))
@@ -89,9 +129,9 @@ const genderLabel = computed(() => (profile.value.gender === 'female' ? 'زن' :
       </span>
       <div>
         <h2>محاسبه بدون InBody</h2>
-        <p>با قد، وزن، سن، جنسیت و دور مچ، کالری پایه و برنامهٔ غذایی پیشنهادی محاسبه می‌شود.</p>
+        <p>با قد، وزن، تاریخ تولد، جنسیت و دور مچ، کالری پایه و برنامهٔ غذایی پیشنهادی محاسبه می‌شود.</p>
       </div>
-      <button type="button" class="lnk" @click="emit('cancel')">برگشت به بارگذاری InBody</button>
+      <button type="button" class="lnk" @click="emit('cancel')">تغییر به «با دستگاه InBody»</button>
     </header>
 
     <!-- step 1: inputs -->
@@ -105,8 +145,9 @@ const genderLabel = computed(() => (profile.value.gender === 'female' ? 'زن' :
           </div>
         </div>
         <div class="fld">
-          <label for="nib-age">سن <small>(سال)</small></label>
-          <input id="nib-age" v-model="f.age" inputmode="numeric" placeholder="مثلاً ۳۴" data-testid="nib-age" />
+          <label for="nib-age">تاریخ تولد <small>(شمسی)</small></label>
+          <input id="nib-age" v-model="f.birth" inputmode="numeric" placeholder="مثلاً ۱۳۶۸/۰۵/۲۱" dir="ltr" class="ltr-in" data-testid="nib-birth" />
+          <span class="hint">{{ ageFromBirth ? `${toFaDigits(ageFromBirth)} سال — سن هر بار خودکار حساب می‌شود.` : 'سن هر بار از روی تاریخ تولد حساب می‌شود.' }}</span>
         </div>
         <div class="fld">
           <label for="nib-h">قد <small>(سانتی‌متر)</small></label>
@@ -120,7 +161,7 @@ const genderLabel = computed(() => (profile.value.gender === 'female' ? 'زن' :
       </template>
       <div v-else class="prof">
         <span><b>{{ genderLabel }}</b> جنسیت</span>
-        <span><b>{{ fa(profile.age) }}</b> سال</span>
+        <span><b>{{ fa(profile.age) }}</b> سال <small v-if="profile.birth_date">({{ toFaDigits(formatJalaliInputValue(profile.birth_date)) }})</small></span>
         <span><b>{{ fa(profile.height_cm) }}</b> سانتی‌متر قد</span>
         <span><b>{{ fa(profile.wrist_cm, 1) }}</b> سانتی‌متر دور مچ</span>
         <button type="button" class="lnk" data-testid="nib-edit" @click="editing = true">ویرایش اطلاعات</button>
@@ -141,23 +182,28 @@ const genderLabel = computed(() => (profile.value.gender === 'female' ? 'زن' :
 
     <!-- step 2: result -->
     <div v-else class="nib-res" data-testid="nib-result">
+      <div class="res-bar">
+        <span>{{ isEdited ? 'مقادیر توسط کارشناس ویرایش شد' : 'پیشنهاد محاسبه‌شده' }}</span>
+        <button type="button" class="lnk" data-testid="nib-edit-targets" @click="editMode = !editMode">{{ editMode ? 'پایان ویرایش' : 'ویرایش مقادیر' }}</button>
+      </div>
       <div class="hero">
         <div class="hero-main">
           <span class="lbl">کالری پیشنهادی روزانه</span>
-          <b>{{ fa(result.daily_kcal) }}</b>
+          <input v-if="editMode" v-model="tgt.daily_kcal" class="hin big" inputmode="numeric" data-testid="nib-t-daily" />
+          <b v-else>{{ fa(n(tgt.daily_kcal)) }}</b>
           <span class="unit">کیلوکالری</span>
         </div>
         <div class="hero-side">
-          <div><span>کالری پایه (BMR)</span><b>{{ fa(result.bmr_kcal) }}</b></div>
-          <div><span>کالری نگهداری</span><b>{{ fa(result.maintenance_kcal) }}</b></div>
+          <div><span>کالری پایه (BMR)</span><input v-if="editMode" v-model="tgt.bmr_kcal" class="hin" inputmode="numeric" /><b v-else>{{ fa(n(tgt.bmr_kcal)) }}</b></div>
+          <div><span>کالری نگهداری</span><input v-if="editMode" v-model="tgt.maintenance_kcal" class="hin" inputmode="numeric" /><b v-else>{{ fa(n(tgt.maintenance_kcal)) }}</b></div>
         </div>
       </div>
 
       <div class="macros">
-        <div class="mc p"><span>پروتئین</span><b>{{ fa(result.protein_g) }}</b><small>گرم</small></div>
-        <div class="mc c"><span>کربوهیدرات</span><b>{{ fa(result.carbs_g) }}</b><small>گرم</small></div>
-        <div class="mc f"><span>چربی</span><b>{{ fa(result.fat_g) }}</b><small>گرم</small></div>
-        <div class="mc fi"><span>فیبر</span><b>{{ fa(result.fiber_g) }}</b><small>گرم</small></div>
+        <div class="mc p"><span>پروتئین</span><input v-if="editMode" v-model="tgt.protein_g" class="min" inputmode="numeric" /><b v-else>{{ fa(n(tgt.protein_g)) }}</b><small>گرم</small></div>
+        <div class="mc c"><span>کربوهیدرات</span><input v-if="editMode" v-model="tgt.carbs_g" class="min" inputmode="numeric" /><b v-else>{{ fa(n(tgt.carbs_g)) }}</b><small>گرم</small></div>
+        <div class="mc f"><span>چربی</span><input v-if="editMode" v-model="tgt.fat_g" class="min" inputmode="numeric" /><b v-else>{{ fa(n(tgt.fat_g)) }}</b><small>گرم</small></div>
+        <div class="mc fi"><span>فیبر</span><input v-if="editMode" v-model="tgt.fiber_g" class="min" inputmode="numeric" /><b v-else>{{ fa(n(tgt.fiber_g)) }}</b><small>گرم</small></div>
       </div>
 
       <div class="facts">
@@ -167,12 +213,13 @@ const genderLabel = computed(() => (profile.value.gender === 'female' ? 'زن' :
         <span>وزن هدف <b>{{ fa(result.target_weight_kg, 1) }}</b> کیلو<template v-if="result.to_target_kg > 0"> · {{ fa(result.to_target_kg, 1) }} کیلو تا هدف</template></span>
       </div>
 
-      <p v-if="result.below_bmr_warning" class="warn">کالری پیشنهادی به حداقل امن رسیده؛ کمتر از کالری پایه پیشنهاد نمی‌شود.</p>
-      <p class="note">این اعداد تخمینی‌اند (فرمول میفلین و فعالیت سبک). در مرحلهٔ بعد می‌توانید شدت برنامه را تغییر دهید؛ با اولین InBody دقیق‌تر می‌شود.</p>
+      <p v-if="(n(tgt.daily_kcal) || 0) < (n(tgt.bmr_kcal) || 0)" class="warn">کالری روزانه کمتر از کالری پایه است؛ فقط با نظر کارشناس.</p>
+      <p v-else-if="result.below_bmr_warning && !isEdited" class="warn">کالری پیشنهادی به حداقل امن رسیده؛ کمتر از کالری پایه پیشنهاد نمی‌شود.</p>
+      <p class="note">این اعداد تخمینی‌اند (فرمول میفلین و فعالیت سبک). با «ویرایش مقادیر» هر عدد را می‌توانید عوض کنید؛ با تأیید، این مراجعه با همین مقادیر در پروندهٔ مراجع ثبت می‌شود.</p>
 
       <div class="nib-actions">
         <button type="button" class="btn gh" @click="result = null">تغییر اطلاعات</button>
-        <button type="button" class="btn pri" data-testid="nib-confirm" @click="confirm">تأیید و ادامه به فعال‌سازی</button>
+        <button type="button" class="btn pri" :disabled="confirming" data-testid="nib-confirm" @click="confirm">{{ confirming ? 'در حال ثبت…' : 'تأیید و ادامه به فعال‌سازی' }}</button>
       </div>
     </div>
   </section>
@@ -252,6 +299,13 @@ const genderLabel = computed(() => (profile.value.gender === 'female' ? 'زن' :
 .facts span { padding: 7px 11px; border-radius: 999px; background: rgb(13 42 33 / 0.06); font-size: 12px; color: #4b5a52; }
 .facts b { color: #0d2a21; }
 .warn { margin: 0; padding: 10px 12px; border-radius: 10px; background: #fff4e5; color: #8a5a12; font-size: 12.5px; font-weight: 700; }
+.res-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; font-weight: 800; color: #4b5a52; }
+.hin { width: 96px; height: 34px; border-radius: 9px; border: 1px solid rgb(255 255 255 / 0.4); background: rgb(255 255 255 / 0.16); color: #fff; font: inherit; font-size: 16px; font-weight: 900; text-align: center; outline: none; }
+.hin.big { width: 150px; height: 54px; font-size: 32px; margin: 4px 0; }
+.hin:focus { border-color: #f0cf86; background: rgb(255 255 255 / 0.24); }
+.min { width: 100%; height: 38px; border-radius: 9px; border: 1px solid rgb(13 42 33 / 0.18); font: inherit; font-size: 20px; font-weight: 900; text-align: center; outline: none; margin: 2px 0; }
+.min:focus { border-color: #1b6e52; box-shadow: 0 0 0 3px rgb(27 110 82 / 0.15); }
+.ltr-in { text-align: right; }
 .note { margin: 0; font-size: 11.5px; color: #7a877f; line-height: 1.8; }
 @media (max-width: 640px) {
   .macros { grid-template-columns: repeat(2, 1fr); }

@@ -27,6 +27,9 @@ Route::match(['get', 'post'], '/payments/callback/{gateway}', [ClientBillingCont
 Route::middleware(['auth:client', 'client.last_seen'])->group(function () {
     Route::get('/me', [ClientAuthController::class, 'me']);
     Route::post('/auth/logout', [ClientAuthController::class, 'logout']);
+    // Profile + logout stay reachable without a package.
+    Route::get('/profile', [ClientProfileController::class, 'show']);
+    Route::patch('/profile', [ClientProfileController::class, 'update']);
     Route::post('/profile/avatar', [ClientAvatarController::class, 'clientStore']);
     Route::delete('/profile/avatar', [ClientAvatarController::class, 'clientDestroy']);
     // Phone notifications work even when the subscription has expired (renew reminders).
@@ -70,7 +73,5 @@ Route::middleware(['auth:client', 'client.last_seen'])->group(function () {
         Route::get('/articles', [ClientArticleController::class, 'index']);
         Route::get('/articles/{slug}', [ClientArticleController::class, 'show']);
 
-        Route::get('/profile', [ClientProfileController::class, 'show']);
-        Route::patch('/profile', [ClientProfileController::class, 'update']);
     });
 });

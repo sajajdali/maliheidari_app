@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { extractErrorMessage } from '@heidari/api'
 import { addDaysIso, formatJalaliShort, formatNumber, toFaDigits } from '@heidari/ui'
 import { clientApi } from '../api'
@@ -72,6 +72,9 @@ async function pay() {
     phase.value = 'form'
   }
 }
+
+// each step of this page starts at the top
+watch(phase, () => window.scrollTo({ top: 0, behavior: 'smooth' }))
 </script>
 
 <template>

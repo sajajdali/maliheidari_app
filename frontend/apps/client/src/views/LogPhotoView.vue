@@ -502,6 +502,9 @@ function reanalyze() {
   if (!hint) return
   runAnalysis(hint, true)
 }
+
+// each step of this page starts at the top
+watch(phase, () => window.scrollTo({ top: 0, behavior: 'smooth' }))
 </script>
 
 <template>

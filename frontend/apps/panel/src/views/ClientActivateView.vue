@@ -44,8 +44,19 @@ async function load() {
       panelApi.get('/diet-templates'),
     ])
     client.value = cRes.data.client
-    latestScan.value = (cRes.data.client?.inbody_scans || cRes.data.inbody_scans || [])[0] || null
+    const scans = cRes.data.client?.inbody_scans || cRes.data.inbody_scans || []
+    const wantScan = Number(route.query.scan || 0)
+    const fromEstimate = route.query.source === 'estimate'
+    latestScan.value = fromEstimate ? null : (wantScan && scans.find((x: any) => x.id === wantScan)) || scans[0] || null
     estimate.value = latestScan.value ? null : cRes.data.body_estimate || null
+    // targets the expert approved on the no-device step
+    if (estimate.value?.confirmed) {
+      customKcal.value = Number(estimate.value.daily_kcal) || null
+      customProtein.value = Number(estimate.value.protein_g) || null
+      customCarbs.value = Number(estimate.value.carbs_g) || null
+      customFat.value = Number(estimate.value.fat_g) || null
+      customFiber.value = Number(estimate.value.fiber_g) || null
+    }
     packages.value = (pRes.data.packages || []).filter((p: any) => p.is_active !== false && p.active !== false)
     diets.value = (dRes.data.templates || dRes.data.diet_templates || []).filter((d: any) => d.is_active !== false && d.active !== false)
     if (packages.value.length) selectedPkgId.value = packages.value[0].id
@@ -131,13 +142,14 @@ async function activate() {
   <div class="act-wrap">
     <header class="top up">
       <div>
-        <span class="crumb">مراجعان › مراجع جدید › {{ client?.full_name || '…' }}</span>
+        <span class="crumb">مراجعان › {{ (client?.programs || []).length ? 'مراجعهٔ جدید' : 'مراجع جدید' }} › {{ client?.full_name || '…' }}</span>
         <h1>بسته، رژیم و فعال‌سازی</h1>
       </div>
       <div class="steps flow-steps" aria-label="مراحل">
-        <span class="st done"><i>✓</i>اطلاعات</span><span class="sep" />
-        <span class="st done"><i>✓</i>فایل InBody</span><span class="sep" />
-        <span class="st on"><i>۳</i>بسته و فعال‌سازی</span>
+        <template v-if="!(client?.programs || []).length"><span class="st done"><i>✓</i>اطلاعات</span><span class="sep" /></template>
+        <span class="st done"><i>✓</i>دستگاه InBody</span><span class="sep" />
+        <span class="st done"><i>✓</i>{{ estimate ? 'محاسبه و تأیید' : 'برگهٔ InBody' }}</span><span class="sep" />
+        <span class="st on"><i>{{ (client?.programs || []).length ? '۳' : '۴' }}</i>بسته و فعال‌سازی</span>
       </div>
     </header>
 
@@ -186,7 +198,7 @@ async function activate() {
             <span class="mchip">وزن فعلی {{ curWeight ? `${toFaDigits(curWeight)} کیلو` : '—' }}</span>
             <span class="mchip">وزن هدف {{ targetWeight ? `${toFaDigits(targetWeight)} کیلو` : '—' }}</span>
             <span class="mchip">BMR {{ formatNumber(bmr) }}</span>
-            <span v-if="estimate" class="mchip est-chip" data-testid="estimate-chip">بر اساس اطلاعات بدنی (بدون InBody)</span>
+            <span v-if="estimate" class="mchip est-chip" data-testid="estimate-chip">{{ estimate.confirmed ? (estimate.edited ? 'بدون InBody · ویرایش‌شده توسط کارشناس' : 'بدون InBody · تأییدشده') : 'بر اساس اطلاعات بدنی (بدون InBody)' }}</span>
           </div>
           <div class="m-step-nav">
             <span />

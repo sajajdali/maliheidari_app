@@ -65,6 +65,8 @@ Route::middleware(['auth:staff'])->group(function () {
     // «تحلیل InBody ندارم»: body profile + estimated nutrition targets
     Route::post('/clients/{client}/body-estimate', [PanelBodyEstimateController::class, 'store'])
         ->middleware('staff.perm:clients.create,clients.edit,clients.edit.own');
+    Route::post('/clients/{client}/body-estimate/confirm', [PanelBodyEstimateController::class, 'confirm'])
+        ->middleware('staff.perm:clients.create,clients.edit,clients.edit.own');
 
     // Follow-up (care): sessions, body sizes, timeline
     Route::get('/clients/{client}/care', [PanelCareController::class, 'show'])

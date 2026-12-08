@@ -220,6 +220,9 @@ async function runConfirmLog() {
     saving.value = false
   }
 }
+
+// each step of this page starts at the top
+watch(phase, () => window.scrollTo({ top: 0, behavior: 'smooth' }))
 </script>
 
 <template>

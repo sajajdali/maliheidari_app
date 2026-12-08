@@ -306,23 +306,20 @@ function nextNotice() {
   noticeIdx.value++
 }
 
+/** ✕ closes every current notice at once and they don't come back */
 async function dismissCurrentNotice() {
-  if (!currentNotice.value) return
-  const id = currentNotice.value.id
-  if (!dismissedNotices.value.includes(id)) {
-    const next = [...dismissedNotices.value, id]
-    dismissedNotices.value = next
-    persistDismissedNotices(next)
-  }
+  const ids = notices.value.map((n) => n.id)
+  if (!ids.length) return
+  const next = Array.from(new Set([...dismissedNotices.value, ...ids]))
+  dismissedNotices.value = next
+  persistDismissedNotices(next)
+  noticeIdx.value = 0
   // Inbox popups: also mark seen on server so they never return in /home/today
-  if (id.startsWith('pop-')) {
-    const messageId = id.slice(4)
-    try {
-      await clientApi.post(`/inbox/${messageId}/read`)
-    } catch {
-      // local dismiss already persisted; server sync can retry on next CTA
-    }
-  }
+  await Promise.all(
+    ids
+      .filter((id) => id.startsWith('pop-'))
+      .map((id) => clientApi.post(`/inbox/${id.slice(4)}/read`, null, { headers: { 'X-Silent': '1' } }).catch(() => null)),
+  )
 }
 
 function openLogChoose(mealId?: number | null) {
@@ -500,15 +497,20 @@ const nutriDefs = computed(() => [
   { key: 'fat_g', name: 'چربی', unit: 'گرم', color: '#c46d55', eaten: Number(summary.value.fat_g || 0), goal: Number(program.value.fat_g || 0) },
   { key: 'veg', name: 'سبزیجات', unit: 'گرم', color: '#86b85a', eaten: Number(care.value?.veg?.eaten_g || 0), goal: Number(care.value?.veg?.target_g || 300) },
 ])
-const rings = computed(() =>
-  nutriDefs.value.map((n, i) => {
-    const r = 72 - i * 13
-    const circ = 2 * Math.PI * r
-    const ratio = n.goal > 0 ? Math.min(1, n.eaten / n.goal) : 0
-    const over = n.goal > 0 && n.eaten > n.goal * 1.05
-    return { key: n.key, r, circ: circ.toFixed(1), dash: (circ * ratio).toFixed(1), color: over ? '#c8412f' : n.color, track: 'rgb(13 42 33 / 0.07)' }
-  }),
-)
+const kcalPct = computed(() => (cap.value > 0 ? Math.min(100, Math.round((consumed.value / cap.value) * 100)) : 0))
+const kcalPctRaw = computed(() => (cap.value > 0 ? Math.round((consumed.value / cap.value) * 100) : 0))
+/** calorie gauge: half circle, fills from the right (RTL), ticks every 10% */
+const G = { cx: 130, cy: 132, r: 104 }
+const gaugeTicks = Array.from({ length: 21 }, (_, i) => {
+  const a = (i / 20) * Math.PI
+  const major = i % 5 === 0
+  const r1 = G.r + 13, r2 = G.r + (major ? 22 : 17)
+  return { i, major, x1: G.cx + r1 * Math.cos(a), y1: G.cy - r1 * Math.sin(a), x2: G.cx + r2 * Math.cos(a), y2: G.cy - r2 * Math.sin(a) }
+})
+const gaugeDot = computed(() => {
+  const a = (Math.min(100, kcalPct.value) / 100) * Math.PI
+  return { x: G.cx + G.r * Math.cos(a), y: G.cy - G.r * Math.sin(a) }
+})
 const nutriRows = computed(() =>
   nutriDefs.value.map((n) => {
     const eaten = Math.round(n.eaten)
@@ -527,6 +529,8 @@ const nutriRows = computed(() =>
       goal: formatNumber(goal),
       state: vegOver || done ? 'done' : over ? 'over' : 'left',
       leftText: vegOver || done ? 'کامل ✓' : over ? `${formatNumber(eaten - goal)} زیادی` : `${formatNumber(left)} مانده`,
+      pct: goal > 0 ? Math.min(100, Math.round((eaten / goal) * 100)) : 0,
+      pctRaw: goal > 0 ? Math.round((eaten / goal) * 100) : 0,
     }
   }),
 )
@@ -548,32 +552,28 @@ onMounted(() => {
       </div>
 
       <!-- floating in-page notice card -->
-      <div v-if="currentNotice" class="toast" :class="currentNotice.cls" role="status" aria-live="polite">
+      <Transition name="ntc" mode="out-in">
+      <div v-if="currentNotice" :key="currentNotice.id" class="toast" :class="currentNotice.cls" role="status" aria-live="polite" data-testid="home-notice">
         <span class="t-ico" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z" />
-            <path d="M10 20a2 2 0 0 0 4 0" />
-          </svg>
+          <svg v-if="currentNotice.cls === 'read'" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z" /><path d="m4 7 8 6 8-6" /></svg>
+          <svg v-else width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z" /><path d="M10 20a2 2 0 0 0 4 0" /></svg>
         </span>
         <div class="t-main">
-          <span class="t-head">
-            <span class="t-title">{{ currentNotice.title }}</span>
-            <span v-if="notices.length > 1" class="t-count">
-              {{ toFaDigits((noticeIdx % notices.length) + 1) }} از {{ toFaDigits(notices.length) }}
-            </span>
-          </span>
+          <span class="t-title">{{ currentNotice.title }}</span>
           <span class="t-body">{{ currentNotice.body }}</span>
           <span class="t-actions">
             <button type="button" class="t-cta" @click="currentNotice.action">{{ currentNotice.cta }}</button>
-            <button v-if="notices.length > 1" type="button" class="t-next" @click="nextNotice">پیغام بعدی</button>
+            <button v-if="notices.length > 1" type="button" class="t-next" @click="nextNotice">
+              بعدی
+              <span class="t-dots" aria-hidden="true"><i v-for="(n, i) in notices" :key="n.id" :class="{ on: i === noticeIdx % notices.length }" /></span>
+            </button>
           </span>
         </div>
-        <button type="button" class="t-close" aria-label="بستن پیغام" @click="dismissCurrentNotice">
-          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
-            <path d="M6 6l12 12M18 6 6 18" />
-          </svg>
+        <button type="button" class="t-close" :aria-label="notices.length > 1 ? 'بستن همهٔ پیغام‌ها' : 'بستن پیغام'" data-testid="home-notice-close" @click="dismissCurrentNotice">
+          <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
         </button>
       </div>
+      </Transition>
 
       <!-- header: greeting + logo + bell (layout from the clinic's design) -->
       <header class="hdr up">
@@ -774,30 +774,52 @@ onMounted(() => {
         </button>
       </nav>
 
-      <!-- today's nutrition: rings (how much is left / how much over) -->
+      <!-- today's nutrition: calories bar + one bar per nutrient -->
       <section class="glass up nutri" aria-labelledby="nutri-title" style="animation-delay: 0.18s" data-testid="home-nutrition">
         <div class="nutri-hdr">
           <h2 id="nutri-title">{{ isTodaySelected ? 'تغذیهٔ امروز' : `تغذیهٔ ${dateLabel}` }}</h2>
           <span>{{ toFaDigits(loggedMealsCount) }} از {{ toFaDigits(mealRows.length) }} وعده ثبت شده</span>
         </div>
-        <div class="nutri-body">
-          <svg class="rings" viewBox="0 0 160 160" role="img" :aria-label="`${formatNumber(consumed)} از ${formatNumber(cap)} کالری`">
-            <g v-for="r in rings" :key="r.key" transform="rotate(-90 80 80)">
-              <circle cx="80" cy="80" :r="r.r" fill="none" :stroke="r.track" stroke-width="10" />
-              <circle v-if="Number(r.dash) > 0.5" cx="80" cy="80" :r="r.r" fill="none" :stroke="r.color" stroke-width="10" stroke-linecap="round" :stroke-dasharray="`${r.dash} ${r.circ}`" class="ring-arc" />
-            </g>
-            <text x="80" y="76" text-anchor="middle" class="rc-num" :class="level">{{ formatNumber(level === 'over' ? diff : Math.max(0, cap - consumed)) }}</text>
-            <text x="80" y="94" text-anchor="middle" class="rc-lbl">{{ level === 'over' ? 'کالری اضافه' : 'کالری مانده' }}</text>
+        <!-- calories: half-circle gauge -->
+        <div class="kc" :class="level">
+          <svg class="kc-gauge" viewBox="0 0 260 150" role="img" :aria-label="`${formatNumber(consumed)} از ${formatNumber(cap)} کالری خورده شده`">
+            <defs>
+              <linearGradient id="kcg" gradientUnits="userSpaceOnUse" x1="234" y1="0" x2="26" y2="0">
+                <stop offset="0" stop-color="#f6dfa4" />
+                <stop offset="0.6" stop-color="#d9b46a" />
+                <stop offset="1" stop-color="#c08a3e" />
+              </linearGradient>
+              <filter id="kcglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" /></filter>
+            </defs>
+            <line v-for="t in gaugeTicks" :key="t.i" :x1="t.x1" :y1="t.y1" :x2="t.x2" :y2="t.y2" class="kc-tick" :class="{ major: t.major, lit: t.i * 5 <= kcalPct && consumed > 0 }" />
+            <path d="M 234 132 A 104 104 0 0 0 26 132" class="kc-track" pathLength="100" />
+            <path v-if="kcalPct > 0" d="M 234 132 A 104 104 0 0 0 26 132" class="kc-arc" pathLength="100" :stroke-dasharray="`${kcalPct} 100`" />
+            <circle v-if="consumed > 0" :cx="gaugeDot.x" :cy="gaugeDot.y" r="9" class="kc-dot-glow" filter="url(#kcglow)" />
+            <circle v-if="consumed > 0" :cx="gaugeDot.x" :cy="gaugeDot.y" r="6" class="kc-dot" />
+            <text x="130" y="100" text-anchor="middle" class="kc-num">{{ formatNumber(level === 'over' ? diff : Math.max(0, cap - consumed)) }}</text>
+            <text x="130" y="124" text-anchor="middle" class="kc-lbl">{{ level === 'over' ? 'کالری بیشتر از سقف' : 'کالری مانده' }}</text>
           </svg>
-          <ul class="n-list">
-            <li v-for="n in nutriRows" :key="n.key">
-              <i :style="{ background: n.color }" aria-hidden="true" />
-              <span class="n-name">{{ n.name }}</span>
-              <span class="n-val"><b>{{ n.eaten }}</b>/{{ n.goal }} {{ n.unit }}</span>
-              <span class="n-left" :class="n.state">{{ n.leftText }}</span>
-            </li>
-          </ul>
+          <div class="kc-stats">
+            <div><b>{{ formatNumber(consumed) }}</b><span>خوردی</span></div>
+            <div class="kc-pct"><b>{{ toFaDigits(kcalPctRaw) }}٪</b><span>از سقف</span></div>
+            <div><b>{{ formatNumber(cap) }}</b><span>سقف روزانه</span></div>
+          </div>
         </div>
+        <!-- macros: each box with a small ring -->
+        <ul class="mx-list">
+          <li v-for="n in nutriRows.filter((r) => r.key !== 'kcal')" :key="n.key" :class="n.state">
+            <div class="mx-txt">
+              <span class="mx-name">{{ n.name }}</span>
+              <span class="mx-val"><b>{{ n.eaten }}</b> از {{ n.goal }} {{ n.unit }}</span>
+              <span class="mx-left">{{ n.leftText }}</span>
+            </div>
+            <svg class="mx-ring" viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="24" r="19" class="mx-track" />
+              <circle v-if="n.pct > 0" cx="24" cy="24" r="19" class="mx-arc" pathLength="100" :stroke="n.color" :stroke-dasharray="`${n.pct} 100`" transform="rotate(-90 24 24)" />
+              <text x="24" y="28" text-anchor="middle" class="mx-pct">{{ toFaDigits(n.pctRaw) }}٪</text>
+            </svg>
+          </li>
+        </ul>
         <div v-if="level !== 'ok'" role="alert" class="alert" :class="level">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto">
             <path d="M12 9v4M12 17h.01" />
@@ -1523,103 +1545,82 @@ onMounted(() => {
 }
 /* floating reminder card */
 .toast {
+  --tc: #1b6e52;
   position: relative;
-  z-index: 5;
-  border-radius: 22px;
-  padding: 12px 12px 12px 10px;
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  background: linear-gradient(160deg, rgb(255 255 255 / 0.97), rgb(255 255 255 / 0.9));
-  backdrop-filter: blur(24px);
-  box-shadow: 0 24px 50px -20px rgb(13 42 33 / 0.4), 0 0 0 1px rgb(13 42 33 / 0.06);
-  animation: toastIn 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  gap: 12px;
+  margin: 2px 0 14px;
+  padding: 14px 14px 13px 12px;
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.94), rgb(255 255 255 / 0.78));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgb(255 255 255 / 0.9);
+  box-shadow: 0 16px 34px -22px rgb(13 42 33 / 0.45);
+  overflow: hidden;
 }
-.toast.missed { box-shadow: 0 20px 44px -20px rgb(200 65 47 / 0.4), 0 0 0 1.5px rgb(200 65 47 / 0.35); }
-.toast.due { box-shadow: 0 20px 44px -20px rgb(185 134 29 / 0.4), 0 0 0 1.5px rgb(217 166 43 / 0.45); }
-.toast.read { box-shadow: 0 20px 44px -20px rgb(15 74 55 / 0.4), 0 0 0 1.5px rgb(27 110 82 / 0.3); }
+.toast::before { content: ''; position: absolute; inset: 0 0 0 auto; width: 4px; background: var(--tc); }
+.toast.missed { --tc: #c8412f; }
+.toast.due { --tc: #c9962a; }
+.toast.read { --tc: #1b6e52; }
 .t-ico {
-  width: 36px;
-  height: 36px;
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
   border-radius: 12px;
   display: grid;
   place-items: center;
-  flex: 0 0 auto;
-  color: #ffffff;
-  background: #1b6e52;
+  color: var(--tc);
+  background: color-mix(in srgb, var(--tc) 13%, white);
 }
-.toast.missed .t-ico { background: #c8412f; }
-.toast.due .t-ico { background: #d9a62b; }
-.t-main {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.t-head {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.t-title {
-  font-size: 13.5px;
-  font-weight: 900;
-  color: #0d2a21;
-}
-.t-count {
-  font-size: 10px;
-  font-weight: 800;
-  color: #4f5d56;
-  background: rgb(13 42 33 / 0.07);
-  padding: 2px 7px;
-  border-radius: 999px;
-}
-.t-body {
-  font-size: 12px;
-  line-height: 1.75;
-  font-weight: 500;
-  color: #4f5d56;
-}
-.t-actions {
-  display: flex;
-  gap: 6px;
-  margin-top: 6px;
-}
+.t-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.t-title { font-size: 14px; font-weight: 900; color: #0d2a21; line-height: 1.6; }
+.t-body { font-size: 12.5px; line-height: 1.85; color: #56635c; }
+.t-actions { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
 .t-cta {
-  min-height: 34px;
-  padding: 0 14px;
-  border-radius: 11px;
   border: 0;
+  padding: 8px 14px;
+  border-radius: 11px;
+  background: var(--tc);
+  color: #fff;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
   cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  font: 800 12px/1 Vazirmatn, sans-serif;
-  color: #ffffff;
-  background: #0f4a37;
 }
 .t-next {
-  min-height: 34px;
-  padding: 0 12px;
-  border-radius: 11px;
-  border: 1px solid rgb(13 42 33 / 0.1);
-  background: #ffffff;
-  cursor: pointer;
-  font: 700 12px/1 Vazirmatn, sans-serif;
-  color: #0d2a21;
-}
-.t-close {
-  width: 30px;
-  height: 30px;
-  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   border: 0;
+  padding: 8px 10px;
+  border-radius: 11px;
+  background: transparent;
+  color: #4b5a52;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
   cursor: pointer;
+}
+.t-dots { display: inline-flex; gap: 3px; }
+.t-dots i { width: 5px; height: 5px; border-radius: 3px; background: rgb(13 42 33 / 0.18); transition: width 0.2s; }
+.t-dots i.on { width: 13px; background: var(--tc); }
+.t-close {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 9px;
   display: grid;
   place-items: center;
-  color: #4f5d56;
+  color: #6a776f;
   background: rgb(13 42 33 / 0.05);
-  flex: 0 0 auto;
+  cursor: pointer;
 }
+.ntc-enter-active, .ntc-leave-active { transition: opacity 0.22s, transform 0.22s; }
+.ntc-enter-from { opacity: 0; transform: translateY(-6px); }
+.ntc-leave-to { opacity: 0; transform: translateY(-6px) scale(0.98); }
 /* modals */
 .modal-root {
   position: fixed;
@@ -1938,22 +1939,40 @@ onMounted(() => {
 .nutri-hdr { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .nutri-hdr h2 { margin: 0; font-size: 15px; font-weight: 900; }
 .nutri-hdr span { font-size: 11px; font-weight: 700; color: #6a776f; }
-.nutri-body { display: flex; align-items: center; gap: 12px; }
-.rings { width: 146px; height: 146px; flex: 0 0 auto; }
-.ring-arc { transition: stroke-dasharray 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.rc-num { font: 900 22px Vazirmatn, sans-serif; fill: #0d2a21; }
-.rc-num.over { fill: #c8412f; }
-.rc-lbl { font: 700 10px Vazirmatn, sans-serif; fill: #6a776f; }
-.n-list { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
-.n-list li { display: grid; grid-template-columns: 9px 1fr auto; grid-template-areas: 'dot name left' 'dot val left'; column-gap: 7px; align-items: center; }
-.n-list i { grid-area: dot; width: 9px; height: 9px; border-radius: 50%; align-self: start; margin-top: 4px; }
-.n-name { grid-area: name; font-size: 12px; font-weight: 800; }
-.n-val { grid-area: val; font-size: 10.5px; font-weight: 600; color: #6a776f; }
-.n-val b { color: #0d2a21; font-weight: 800; }
-.n-left { grid-area: left; font-size: 10.5px; font-weight: 800; padding: 3px 7px; border-radius: 7px; white-space: nowrap; }
-.n-left.left { color: #14553f; background: rgb(27 110 82 / 0.08); }
-.n-left.done { color: #fff; background: #1b6e52; }
-.n-left.over { color: #a4321f; background: rgb(200 65 47 / 0.1); }
+.kc { position: relative; padding: 14px 14px 12px; border-radius: 20px; background: radial-gradient(120% 90% at 50% 0%, #1d6b51, #0b3a2b 70%); color: #fff; overflow: hidden; }
+.kc-gauge { display: block; width: 100%; max-width: 290px; margin: 0 auto; }
+.kc-tick { stroke: rgb(255 255 255 / 0.22); stroke-width: 1.6; stroke-linecap: round; }
+.kc-tick.major { stroke-width: 2.4; stroke: rgb(255 255 255 / 0.35); }
+.kc-tick.lit { stroke: #e9c77f; }
+.kc-track { fill: none; stroke: rgb(255 255 255 / 0.12); stroke-width: 14; stroke-linecap: round; }
+.kc-arc { fill: none; stroke: url(#kcg); stroke-width: 14; stroke-linecap: round; transition: stroke-dasharray 0.8s ease; }
+.kc-dot { fill: #fff; stroke: #c9a25a; stroke-width: 2.5; }
+.kc-dot-glow { fill: #f6dfa4; opacity: 0.7; }
+.kc-num { font: 900 38px Vazirmatn, sans-serif; fill: #fff; }
+.kc-lbl { font: 700 12px Vazirmatn, sans-serif; fill: rgb(255 255 255 / 0.75); }
+.kc.near .kc-tick.lit { stroke: #f3b85a; }
+.kc.over { background: radial-gradient(120% 90% at 50% 0%, #b8432c, #7e2416 70%); }
+.kc.over .kc-arc { stroke: #ffd2c8; }
+.kc.over .kc-tick.lit { stroke: #ffd2c8; }
+.kc-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 4px; padding-top: 10px; border-top: 1px solid rgb(255 255 255 / 0.12); text-align: center; }
+.kc-stats div { display: flex; flex-direction: column; gap: 1px; }
+.kc-stats b { font-size: 15px; font-weight: 900; }
+.kc-stats span { font-size: 10.5px; opacity: 0.7; }
+.kc-stats .kc-pct b { color: #f0cf86; }
+.mx-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mx-list li { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 10px 10px 10px 8px; border-radius: 15px; background: rgb(255 255 255 / 0.75); border: 1px solid rgb(13 42 33 / 0.06); min-width: 0; }
+.mx-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.mx-name { font-size: 13px; font-weight: 900; color: #0d2a21; }
+.mx-val { font-size: 10.5px; color: #6a776f; white-space: nowrap; }
+.mx-val b { color: #0d2a21; font-weight: 800; }
+.mx-left { font-size: 10.5px; font-weight: 800; color: #14553f; }
+.mx-list li.done .mx-left { color: #1b6e52; }
+.mx-list li.over { border-color: rgb(200 65 47 / 0.25); background: rgb(200 65 47 / 0.05); }
+.mx-list li.over .mx-left { color: #a4321f; }
+.mx-ring { width: 50px; height: 50px; flex: 0 0 auto; }
+.mx-track { fill: none; stroke: rgb(13 42 33 / 0.08); stroke-width: 5.5; }
+.mx-arc { fill: none; stroke-width: 5.5; stroke-linecap: round; transition: stroke-dasharray 0.7s ease; }
+.mx-pct { font: 800 10.5px Vazirmatn, sans-serif; fill: #0d2a21; }
 
 .walk { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 18px; scroll-margin: 90px; }
 .wk-ic { font-size: 26px; }
@@ -1983,7 +2002,6 @@ onMounted(() => {
 
 @media (max-width: 360px) {
   .qk b { font-size: 11px; }
-  .rings { width: 124px; height: 124px; }
   .hero-txt h2 { font-size: 18px; }
 }
 </style>

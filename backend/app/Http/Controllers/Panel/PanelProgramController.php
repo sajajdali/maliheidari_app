@@ -32,6 +32,10 @@ class PanelProgramController extends Controller
             'activeProgram.dietTemplate',
             'latestProgram.package',
             'latestProgram.dietTemplate',
+        ])->withCount([
+            'visits',
+            'visits as inbody_visits_count' => fn ($q) => $q->where('kind', 'inbody'),
+            'visits as manual_visits_count' => fn ($q) => $q->where('kind', 'manual'),
         ]);
 
         if ($staff->hasScopedOnly('clients.view')) {
@@ -53,7 +57,7 @@ class PanelProgramController extends Controller
         $dietFilter = $request->query('diet_template_id');
         $pkgFilter = $request->query('package_id');
         $q = trim((string) $request->query('q', ''));
-        $sort = $request->query('sort', 'ends_soon');
+        $sort = $request->query('sort', 'newest');
 
         $filtered = $allClients->filter(function (Client $c) use ($filter, $dietFilter, $pkgFilter, $q, $today, $expiringLimit) {
             $prog = $c->activeProgram ?? $c->latestProgram;
@@ -139,12 +143,22 @@ class PanelProgramController extends Controller
                 'progress_pct' => $daysTotal > 0 ? min(100, max(0, (int) round((($daysTotal - $daysLeft) / $daysTotal) * 100))) : 0,
                 'compliance_pct' => $compliance,
                 'weight_change_kg' => $wChange,
+                'registered_at' => $c->created_at?->toIso8601String(),
+                'visits' => [
+                    'total' => (int) $c->visits_count,
+                    'inbody' => (int) $c->inbody_visits_count,
+                    'manual' => (int) $c->manual_visits_count,
+                ],
             ];
         })->values();
 
         if ($sort === 'ends_soon') {
             $rows = $rows->sortBy(fn ($r) => $r['ends_on'] ?? '9999-12-31')->values();
-        } elseif ($sort === 'compliance_low') {
+        } elseif ($sort === 'oldest') {
+            $rows = $rows->sortBy('client_id')->values();
+        } elseif ($sort === 'newest') {
+            $rows = $rows->sortByDesc('client_id')->values();
+        } elseif ($sort === 'compliance_low' || $sort === 'lowest_compliance') {
             $rows = $rows->sortBy('compliance_pct')->values();
         }
 

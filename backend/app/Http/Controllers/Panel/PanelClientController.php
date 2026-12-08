@@ -31,7 +31,12 @@ class PanelClientController extends Controller
     {
         /** @var Staff $staff */
         $staff = $request->user();
-        $query = Client::with(['assignedStaff:id,name', 'activeProgram.package', 'activeProgram.dietTemplate', 'latestProgram.package', 'latestProgram.dietTemplate']);
+        $query = Client::with(['assignedStaff:id,name', 'activeProgram.package', 'activeProgram.dietTemplate', 'latestProgram.package', 'latestProgram.dietTemplate'])
+            ->withCount([
+                'visits',
+                'visits as inbody_visits_count' => fn ($q) => $q->where('kind', 'inbody'),
+                'visits as manual_visits_count' => fn ($q) => $q->where('kind', 'manual'),
+            ]);
 
         if ($staff->hasScopedOnly('clients.view')) {
             $query->where('assigned_staff_id', $staff->id);
@@ -73,6 +78,7 @@ class PanelClientController extends Controller
                 ] : null,
                 'daily_kcal' => $prog?->daily_kcal,
                 'ends_on' => $prog?->ends_on?->toDateString(),
+                'registered_at' => $c->created_at?->toIso8601String(),
             ]);
         });
 
@@ -279,7 +285,13 @@ class PanelClientController extends Controller
                 'inbody_score' => $s->inbody_score,
             ])->values(),
             'body_profile' => PanelBodyEstimateController::profile($client),
-            'body_estimate' => app(BodyEstimator::class)->forClient($client),
+            'body_estimate' => PanelBodyEstimateController::currentEstimate($client),
+            'visits' => $client->visits()->orderByDesc('visited_on')->orderByDesc('id')->limit(100)->get()->map->toPayload()->values(),
+            'visit_counts' => [
+                'total' => $client->visits()->count(),
+                'inbody' => $client->visits()->where('kind', 'inbody')->count(),
+                'manual' => $client->visits()->where('kind', 'manual')->count(),
+            ],
             'active_program' => $activeProgramPayload,
             'weight_summary' => [
                 'first_weight_kg' => $firstWeight,
