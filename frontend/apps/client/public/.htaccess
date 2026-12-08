@@ -13,7 +13,7 @@
 
 # Force revalidation for shell + service worker so logo/icon swaps are not sticky.
 <IfModule mod_headers.c>
-  <FilesMatch "^(index\.html|sw\.js|sw-hd4\.js|registerSW\.js|manifest\.webmanifest)$">
+  <FilesMatch "^(index\.html|sw\.js|sw-[a-z0-9]+\.js|registerSW\.js|manifest\.webmanifest)$">
     Header set Cache-Control "no-cache, no-store, must-revalidate"
     Header set Pragma "no-cache"
   </FilesMatch>
