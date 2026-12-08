@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { extractErrorMessage } from '@heidari/api'
 import { formatJalaliFull, formatJalaliInputValue, parseJalaliToIso, toEnDigits, toFaDigits } from '@heidari/ui'
 import { clientApi } from '../api'
@@ -22,6 +22,7 @@ type Ses = {
 type Req = { id: number; treatment: string | null; when: string; when_text: string; preferred_date: string | null; time_pref: string; time_text: string; note: string | null; created_at: string }
 
 const router = useRouter()
+const route = useRoute()
 const toast = useClientToastStore()
 const loading = ref(true)
 const data = ref<any>(null)
@@ -41,8 +42,14 @@ async function load() {
 // ---- live clock (1s) ----
 const now = ref(Date.now())
 let tick: number | undefined
-onMounted(() => {
-  load()
+onMounted(async () => {
+  await load()
+  // «درخواست نوبت تحلیل InBody» from the progress page
+  if (route.query.request === 'inbody') {
+    openSheet()
+    form.treatment = treatments.value.find((t) => /inbody/i.test(t)) || 'ارزیابی و InBody'
+    router.replace({ path: '/sessions' })
+  }
   tick = window.setInterval(() => (now.value = Date.now()), 1000)
 })
 onBeforeUnmount(() => window.clearInterval(tick))

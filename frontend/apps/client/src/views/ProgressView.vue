@@ -16,13 +16,16 @@ const toast = useClientToastStore()
 
 const loading = ref(true)
 const data = ref<any>(null)
-const tab = ref<'body' | 'sizes' | 'inbody'>((['body', 'sizes', 'inbody'] as const).find((t) => t === route.query.tab) || 'body')
+const queryTab = (['body', 'sizes', 'inbody'] as const).find((t) => t === route.query.tab)
+const tab = ref<'body' | 'sizes' | 'inbody'>(queryTab || 'body')
 const ibIdx = ref(0)
 
 onMounted(async () => {
   try {
     const { data: d } = await clientApi.get('/care/progress')
     data.value = d
+    // default: InBody analysis when there is one, otherwise «بدن من»
+    if (!queryTab) tab.value = (d?.inbody || []).length ? 'inbody' : 'body'
   } catch (err) {
     toast.error(extractErrorMessage(err))
   } finally {
@@ -34,6 +37,16 @@ const body = computed(() => data.value?.body || {})
 const progress = computed(() => data.value?.progress || {})
 const measurements = computed<any[]>(() => data.value?.measurements || [])
 const inbody = computed<any[]>(() => data.value?.inbody || [])
+
+const IB_BENEFITS = [
+  { ic: '🔬', t: 'درصد چربی و عضلهٔ واقعی', d: 'نه فقط وزن؛ دقیق می‌فهمی چقدر چربی و چقدر عضله داری.' },
+  { ic: '🫀', t: 'چربی احشایی', d: 'خطرناک‌ترین چربیِ دور اندام‌های داخلی را اندازه می‌گیرد.' },
+  { ic: '🔥', t: 'متابولیسم پایه (BMR)', d: 'کالری برنامه‌ات دقیقاً بر اساس بدن خودت تنظیم می‌شود.' },
+  { ic: '📈', t: 'پیشرفت قابل‌اندازه‌گیری', d: 'هر بار مقایسه می‌کنی چقدر چربی کم و عضله حفظ شده.' },
+]
+function requestInbody() {
+  router.push({ path: '/sessions', query: { request: 'inbody' } })
+}
 
 const bmi = computed(() => {
   const h = Number(body.value.height_cm || 0) / 100
@@ -117,6 +130,11 @@ const pct = (v: number, max: number) => Math.max(0, Math.min(100, (v / max) * 10
           <div><dt>BMI</dt><dd>{{ bmi ? toFaDigits(bmi) : '—' }}</dd></div>
           <div><dt>درصد چربی</dt><dd>{{ body.pbf ? toFaDigits(body.pbf) : '—' }} <small>٪</small></dd></div>
         </dl>
+        <button v-if="!inbody.length" type="button" class="ib-promo" data-testid="inbody-promo" @click="tab = 'inbody'">
+          <span aria-hidden="true">🔬</span>
+          <div><b>هنوز تحلیل InBody نداری</b><small>درصد چربی، عضله و متابولیسمت را دقیق بسنج · درخواست نوبت</small></div>
+          <i aria-hidden="true">‹</i>
+        </button>
         <section class="card prog">
           <h2>از روز اول تا امروز</h2>
           <div class="pg-row"><span>وزن</span><b :class="(progress.weight?.delta || 0) < 0 ? 'down' : ''">{{ signed(progress.weight?.delta, 'کیلو') }}</b></div>
@@ -241,7 +259,23 @@ const pct = (v: number, max: number) => Math.max(0, Math.min(100, (v / max) * 10
             <div><b>{{ t.title }}</b><p>{{ t.text }}</p></div>
           </section>
         </template>
-        <p v-if="!inbody.length" class="empty">هنوز InBody برایت ثبت نشده. بعد از اسکن در کلینیک، تحلیل کامل بدنت اینجا نمایش داده می‌شود.</p>
+        <section v-if="!inbody.length" class="ib-none" data-testid="inbody-empty">
+          <div class="ibn-top">
+            <span class="ibn-ic" aria-hidden="true">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3" /><path d="M9 6.5h6M9 10h6" /><circle cx="12" cy="15.5" r="2.4" /></svg>
+            </span>
+            <b>هنوز تحلیل InBody برای شما ثبت نشده</b>
+            <p>InBody در چند ثانیه ترکیب بدنت را می‌سنجد تا برنامه‌ات دقیق و شخصی شود.</p>
+          </div>
+          <ul class="ibn-list">
+            <li v-for="b in IB_BENEFITS" :key="b.t">
+              <span aria-hidden="true">{{ b.ic }}</span>
+              <div><b>{{ b.t }}</b><small>{{ b.d }}</small></div>
+            </li>
+          </ul>
+          <button type="button" class="ibn-cta" data-testid="inbody-request" @click="requestInbody">درخواست نوبت تحلیل InBody</button>
+          <small class="ibn-note">درخواستت مستقیم به کلینیک می‌رسد و برای تعیین وقت با تو هماهنگ می‌کنند.</small>
+        </section>
       </template>
 
       <ClientTabBar />
@@ -287,6 +321,24 @@ const pct = (v: number, max: number) => Math.max(0, Math.min(100, (v / max) * 10
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { font-size: 11.5px; font-weight: 700; color: #4f5d56; padding: 5px 9px; border-radius: 9px; background: #f3f0e9; }
 .chip b { color: #0d2a21; margin-inline-start: 3px; }
+.ib-promo { display: flex; align-items: center; gap: 12px; width: 100%; text-align: start; padding: 12px 14px; border-radius: 18px; border: 1px solid rgb(201 162 75 / 0.35); background: linear-gradient(150deg, #fffaf0, #fbf1dc); cursor: pointer; font-family: Vazirmatn, sans-serif; }
+.ib-promo > span { font-size: 24px; }
+.ib-promo div { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.ib-promo b { font-size: 13px; font-weight: 900; color: #5c4210; }
+.ib-promo small { font-size: 11.5px; color: #806a3c; }
+.ib-promo i { font-style: normal; font-size: 22px; color: #a8843a; }
+.ib-none { display: flex; flex-direction: column; gap: 14px; padding: 20px 16px 18px; border-radius: 22px; background: linear-gradient(165deg, #ffffff 0%, #f1f7f3 100%); border: 1px solid rgb(13 42 33 / 0.08); box-shadow: 0 18px 36px -26px rgb(13 42 33 / 0.45); }
+.ibn-top { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
+.ibn-ic { width: 62px; height: 62px; border-radius: 20px; display: grid; place-items: center; color: #fff; background: radial-gradient(120% 120% at 30% 20%, #2f9b74, #0f4a37); box-shadow: 0 12px 24px -12px rgb(15 74 55 / 0.7); margin-bottom: 4px; }
+.ibn-top b { font-size: 15.5px; font-weight: 900; color: #0d2a21; }
+.ibn-top p { margin: 0; font-size: 12.5px; line-height: 1.9; color: #5d6a63; }
+.ibn-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ibn-list li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 14px; background: rgb(255 255 255 / 0.85); border: 1px solid rgb(13 42 33 / 0.06); }
+.ibn-list li > span { font-size: 20px; line-height: 1.3; }
+.ibn-list b { display: block; font-size: 13px; font-weight: 900; color: #16342a; }
+.ibn-list small { display: block; font-size: 11.5px; line-height: 1.8; color: #66736c; }
+.ibn-cta { height: 50px; border: 0; border-radius: 16px; font: 900 14px Vazirmatn, sans-serif; color: #fff; cursor: pointer; background: linear-gradient(150deg, #1b6e52, #0f4a37); box-shadow: 0 14px 26px -14px rgb(15 74 55 / 0.8); }
+.ibn-note { text-align: center; font-size: 11px; color: #7a877f; }
 .empty { margin: 8px 0 0; padding: 18px; border-radius: 16px; text-align: center; font-size: 12.5px; line-height: 1.9; font-weight: 600; color: #5d6a63; background: rgb(255 255 255 / 0.6); border: 1px dashed rgb(13 42 33 / 0.14); }
 .ib { flex-direction: row; align-items: flex-start; }
 .ib-img { width: 84px; height: 110px; flex: 0 0 auto; border: 0; padding: 0; border-radius: 12px; overflow: hidden; background: #eef2ef; cursor: zoom-in; display: grid; place-items: center; text-decoration: none; color: #0f4a37; font-weight: 900; }

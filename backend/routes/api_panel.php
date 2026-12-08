@@ -4,6 +4,7 @@ use App\Http\Controllers\Panel\PanelArticleController;
 use App\Http\Controllers\Panel\PanelAuthController;
 use App\Http\Controllers\Panel\PanelAutoRuleController;
 use App\Http\Controllers\Panel\PanelBroadcastController;
+use App\Http\Controllers\Panel\PanelBodyEstimateController;
 use App\Http\Controllers\Panel\PanelCareController;
 use App\Http\Controllers\Panel\PanelChatController;
 use App\Http\Controllers\Panel\PanelClientController;
@@ -61,6 +62,10 @@ Route::middleware(['auth:staff'])->group(function () {
         ->middleware('staff.perm:clients.view,clients.view.own');
     Route::delete('/clients/{client}/push/devices/{subscription}', [PanelPushController::class, 'removeDevice'])
         ->middleware('staff.perm:clients.edit,clients.edit.own');
+    // «تحلیل InBody ندارم»: body profile + estimated nutrition targets
+    Route::post('/clients/{client}/body-estimate', [PanelBodyEstimateController::class, 'store'])
+        ->middleware('staff.perm:clients.create,clients.edit,clients.edit.own');
+
     // Follow-up (care): sessions, body sizes, timeline
     Route::get('/clients/{client}/care', [PanelCareController::class, 'show'])
         ->middleware('staff.perm:clients.view,clients.view.own');

@@ -5,6 +5,7 @@ import { extractErrorMessage } from '@heidari/api'
 import { imagePrepareErrorMessage, prepareUploadImage, toEnDigits, toFaDigits } from '@heidari/ui'
 import { panelApi } from '../api'
 import { usePanelToastStore } from '../stores/toast'
+import NoInbodyEstimate from '../components/NoInbodyEstimate.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -20,6 +21,8 @@ const confirming = ref(false)
 const dragging = ref(false)
 /** Mobile sheet focus: 0 upload, 1 composition, 2 scores */
 const mobileStep = ref(0)
+/** «تحلیل InBody ندارم» mode */
+const noInbody = ref(route.query.mode === 'estimate')
 const MOBILE_STEPS = ['بارگذاری', 'ترکیب بدن', 'امتیاز و کنترل'] as const
 const edited = reactive<Record<string, boolean>>({})
 
@@ -160,10 +163,13 @@ function applyScan(s: any) {
 async function loadClient() {
   try {
     const { data } = await panelApi.get(`/clients/${clientId}`)
-    client.value = data.client
+    client.value = { ...data.client, body_profile: data.body_profile, body_estimate: data.body_estimate }
     const scans = data.client?.inbody_scans || []
-    if (scans.length) {
-      const { data: scanRes } = await panelApi.get(`/inbody/${scans[0].id}`)
+    // ?scan=ID from the client file's InBody gallery opens that sheet; otherwise the latest
+    const wanted = Number(route.query.scan || 0)
+    const target = (wanted && scans.find((x: any) => x.id === wanted)) || scans[0]
+    if (target) {
+      const { data: scanRes } = await panelApi.get(`/inbody/${target.id}`)
       applyScan(scanRes.scan)
       mobileStep.value = 1
     }
@@ -435,6 +441,17 @@ onMounted(loadClient)
       </div>
     </header>
 
+    <div v-if="!hasScan && !scanning && client" class="nib-toggle up">
+      <span>مراجع تحلیل InBody ندارد؟</span>
+      <div class="seg2" role="tablist">
+        <button type="button" :class="{ on: !noInbody }" @click="noInbody = false">بارگذاری InBody</button>
+        <button type="button" :class="{ on: noInbody }" data-testid="no-inbody-toggle" @click="noInbody = true">تحلیل InBody ندارم</button>
+      </div>
+    </div>
+
+    <NoInbodyEstimate v-if="noInbody && !hasScan" :client-id="clientId" :client="client" @cancel="noInbody = false" />
+
+    <template v-else>
     <nav class="m-wiz" aria-label="مراحل InBody در موبایل">
       <button
         v-for="(label, i) in MOBILE_STEPS"
@@ -719,10 +736,18 @@ onMounted(loadClient)
         </button>
       </div>
     </div>
+  </template>
   </div>
 </template>
 
 <style scoped>
+.nib-toggle {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 14px; border-radius: 14px; background: rgb(27 110 82 / 0.07); font-size: 13px; font-weight: 800; color: #24362e;
+}
+.seg2 { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: rgb(13 42 33 / 0.07); }
+.seg2 button { border: 0; background: transparent; font: inherit; font-size: 12.5px; font-weight: 800; color: #4b5a52; padding: 8px 14px; border-radius: 9px; cursor: pointer; }
+.seg2 button.on { background: #fff; color: #0f4a37; box-shadow: 0 2px 8px -3px rgb(13 42 33 / 0.3); }
 .inbody-page {
   display: flex;
   flex-direction: column;

@@ -17,6 +17,7 @@ use App\Domain\Messaging\Models\InboxMessage;
 use App\Domain\Messaging\Models\SmsLog;
 use App\Domain\Staff\Models\AuditLog;
 use App\Domain\Staff\Models\Staff;
+use App\Domain\Programs\Services\BodyEstimator;
 use App\Http\Controllers\Controller;
 use App\Services\Auth\LatestOtpPresenter;
 use App\Services\Media\SignedMediaUrl;
@@ -262,6 +263,23 @@ class PanelClientController extends Controller
                 'avatar_url' => $client->avatar_url,
                 'age' => $client->birth_date ? Carbon::parse($client->birth_date)->age : ($latestInBody?->age ?? null),
             ]),
+            // no-InBody path: profile + estimated targets (activation falls back to these when there is no scan)
+            // every uploaded InBody sheet (image/PDF) for the gallery in the client file
+            'inbody_sheets' => $client->inbodyScans->map(fn ($s) => [
+                'id' => $s->id,
+                'scan_date' => $s->scan_date?->toDateString(),
+                'created_at' => $s->created_at?->toIso8601String(),
+                'status' => $s->status,
+                'file_name' => $s->file_name,
+                'is_pdf' => str_contains((string) $s->mime_type, 'pdf'),
+                'url' => $s->image_path ? \App\Services\Media\SignedMediaUrl::forPath($s->image_path) : null,
+                'weight_kg' => $s->weight_kg !== null ? (float) $s->weight_kg : null,
+                'pbf' => $s->pbf !== null ? (float) $s->pbf : null,
+                'smm_kg' => $s->smm_kg !== null ? (float) $s->smm_kg : null,
+                'inbody_score' => $s->inbody_score,
+            ])->values(),
+            'body_profile' => PanelBodyEstimateController::profile($client),
+            'body_estimate' => app(BodyEstimator::class)->forClient($client),
             'active_program' => $activeProgramPayload,
             'weight_summary' => [
                 'first_weight_kg' => $firstWeight,

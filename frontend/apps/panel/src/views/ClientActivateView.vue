@@ -12,6 +12,8 @@ const clientId = computed(() => Number(route.params.id))
 
 const client = ref<any>(null)
 const latestScan = ref<any>(null)
+/** No InBody: numbers estimated from height/weight/age/gender/wrist */
+const estimate = ref<any>(null)
 const packages = ref<any[]>([])
 const diets = ref<any[]>([])
 
@@ -43,6 +45,7 @@ async function load() {
     ])
     client.value = cRes.data.client
     latestScan.value = (cRes.data.client?.inbody_scans || cRes.data.inbody_scans || [])[0] || null
+    estimate.value = latestScan.value ? null : cRes.data.body_estimate || null
     packages.value = (pRes.data.packages || []).filter((p: any) => p.is_active !== false && p.active !== false)
     diets.value = (dRes.data.templates || dRes.data.diet_templates || []).filter((d: any) => d.is_active !== false && d.active !== false)
     if (packages.value.length) selectedPkgId.value = packages.value[0].id
@@ -54,8 +57,10 @@ async function load() {
 
 onMounted(load)
 
-const bmr = computed(() => Number(latestScan.value?.bmr_kcal || 1650))
-const ffm = computed(() => Number(latestScan.value?.ffm_kg || latestScan.value?.slm_kg || 55))
+const bmr = computed(() => Number(latestScan.value?.bmr_kcal || estimate.value?.bmr_kcal || 1650))
+const ffm = computed(() => Number(latestScan.value?.ffm_kg || latestScan.value?.slm_kg || estimate.value?.ffm_kg || 55))
+const curWeight = computed(() => latestScan.value?.weight_kg || estimate.value?.weight_kg || null)
+const targetWeight = computed(() => latestScan.value?.target_weight_kg || estimate.value?.target_weight_kg || null)
 const tdee = computed(() => Math.round(bmr.value * 1.32))
 
 const speedDeltasLoss = [450, 750, 950]
@@ -178,9 +183,10 @@ async function activate() {
           </div>
 
           <div class="chips-row">
-            <span class="mchip">وزن فعلی {{ latestScan?.weight_kg ? `${toFaDigits(latestScan.weight_kg)} کیلو` : '—' }}</span>
-            <span class="mchip">وزن هدف {{ latestScan?.target_weight_kg ? `${toFaDigits(latestScan.target_weight_kg)} کیلو` : '—' }}</span>
+            <span class="mchip">وزن فعلی {{ curWeight ? `${toFaDigits(curWeight)} کیلو` : '—' }}</span>
+            <span class="mchip">وزن هدف {{ targetWeight ? `${toFaDigits(targetWeight)} کیلو` : '—' }}</span>
             <span class="mchip">BMR {{ formatNumber(bmr) }}</span>
+            <span v-if="estimate" class="mchip est-chip" data-testid="estimate-chip">بر اساس اطلاعات بدنی (بدون InBody)</span>
           </div>
           <div class="m-step-nav">
             <span />
@@ -340,6 +346,7 @@ async function activate() {
 </template>
 
 <style scoped>
+.est-chip { background: rgb(215 154 43 / 0.14) !important; color: #7a5410 !important; }
 .act-wrap { display: flex; flex-direction: column; gap: 16px; }
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid rgb(13 42 33 / 0.08); }
 .top h1 { margin: 2px 0 0; font-size: 24px; font-weight: 900; }

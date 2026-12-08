@@ -445,6 +445,35 @@ async function sendQuickMessage() {
 
       <!-- right side column (NO OpenAI/SMS cost card per report) -->
       <div class="col-side">
+        <section class="card up" data-testid="inbody-sheets">
+          <div class="row-between">
+            <h2 class="h2">برگه‌های InBody <small class="sub">({{ toFaDigits((data?.inbody_sheets || []).length) }})</small></h2>
+            <router-link :to="`/clients/${clientId}/inbody`" class="btn gh sm">+ بارگذاری</router-link>
+          </div>
+          <div v-if="(data?.inbody_sheets || []).length" class="ib-grid">
+            <router-link
+              v-for="sh in data.inbody_sheets"
+              :key="sh.id"
+              :to="{ path: `/clients/${clientId}/inbody`, query: { scan: String(sh.id) } }"
+              class="ib-item"
+              :title="'باز کردن تحلیل InBody'"
+            >
+              <span class="ib-thumb">
+                <img v-if="sh.url && !sh.is_pdf" :src="sh.url" alt="برگهٔ InBody" loading="lazy" />
+                <span v-else class="ib-pdf">PDF</span>
+                <span v-if="sh.status !== 'confirmed'" class="ib-badge">تأیید نشده</span>
+                <span class="ib-open">مشاهدهٔ تحلیل</span>
+              </span>
+              <b>{{ sh.scan_date ? formatJalaliShort(sh.scan_date) : formatJalaliShort(sh.created_at) }}</b>
+              <span class="sub ib-meta">
+                <template v-if="sh.weight_kg">{{ toFaDigits(sh.weight_kg) }} کیلو</template>
+                <template v-if="sh.pbf"> · چربی {{ toFaDigits(sh.pbf) }}٪</template>
+              </span>
+            </router-link>
+          </div>
+          <span v-else class="sub">هنوز برگهٔ InBody برای این مراجع بارگذاری نشده است.</span>
+        </section>
+
         <section class="card up">
           <div class="row-between">
             <h2 class="h2">عکس‌های پیشرفت</h2>
@@ -580,6 +609,18 @@ async function sendQuickMessage() {
 .msg:last-child { border-bottom: 0; }
 .msg i { font-style: normal; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; flex: 0 0 auto; font-size: 11px; font-weight: 900; }
 .msg-in { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.ib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+.ib-item { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit; }
+.ib-item b { font-size: 12.5px; font-weight: 900; color: #16342a; }
+.ib-meta { font-size: 11px; }
+.ib-thumb { position: relative; display: block; aspect-ratio: 3/4; border-radius: 12px; overflow: hidden; background: #eef2ef; border: 1px solid rgb(13 42 33 / 0.1); transition: transform 0.15s, box-shadow 0.15s; }
+.ib-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.ib-pdf { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 900; color: #c8412f; font-size: 18px; }
+.ib-badge { position: absolute; top: 6px; inset-inline-start: 6px; padding: 2px 7px; border-radius: 999px; background: #fff4e5; color: #8a5a12; font-size: 10px; font-weight: 800; }
+.ib-open { position: absolute; inset-inline: 0; bottom: 0; padding: 18px 6px 7px; text-align: center; font-size: 11px; font-weight: 900; color: #fff; background: linear-gradient(transparent, rgb(11 55 41 / 0.85)); opacity: 0; transition: opacity 0.15s; }
+.ib-item:hover .ib-thumb { transform: translateY(-2px); box-shadow: 0 12px 24px -14px rgb(13 42 33 / 0.5); }
+.ib-item:hover .ib-open, .ib-item:focus-visible .ib-open { opacity: 1; }
+@media (hover: none) { .ib-open { opacity: 1; } }
 .photo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .p-item { display: flex; flex-direction: column; gap: 4px; text-align: center; }
 .p-img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 8px; }

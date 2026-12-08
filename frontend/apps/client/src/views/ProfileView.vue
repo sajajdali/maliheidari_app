@@ -10,6 +10,8 @@ import { goAppBack } from '../utils/navigation'
 import ClientTabBar from '../components/ClientTabBar.vue'
 import PwaInstallPrompt from '../components/PwaInstallPrompt.vue'
 import PushCard from '../components/PushCard.vue'
+import WelcomeGuide from '../components/WelcomeGuide.vue'
+import { useWelcomeGuide } from '../utils/welcomeGuide'
 
 const router = useRouter()
 const auth = useClientAuthStore()
@@ -122,6 +124,7 @@ function logout() {
   auth.logout()
   router.replace('/')
 }
+const { show: openGuide } = useWelcomeGuide()
 </script>
 
 <template>
@@ -151,7 +154,13 @@ function logout() {
         </div>
 
         <!-- real phone notifications -->
+        <button type="button" class="guide-btn" data-testid="open-guide" @click="openGuide">
+          <span aria-hidden="true">📲</span>
+          <span><b>راهنمای نصب اپ و روشن کردن اعلان‌ها</b><small>مخصوص گوشی خودت، قدم‌به‌قدم</small></span>
+          <i aria-hidden="true">‹</i>
+        </button>
         <PushCard variant="profile" />
+        <WelcomeGuide />
 
         <!-- editable identity -->
         <section class="card" aria-labelledby="me-title">
@@ -344,4 +353,10 @@ function logout() {
 .row-link { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 4px; font-size: 14px; font-weight: 700; color: #0d2a21; border: 0; border-bottom: 1px solid rgb(13 42 33 / 0.06); background: transparent; cursor: pointer; text-decoration: none; font-family: Vazirmatn, sans-serif; width: 100%; text-align: right; }
 .row-link:last-child { border-bottom: 0; }
 .logout-row { color: #a4321f; }
+.guide-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border: 0; border-radius: 18px; text-align: right; cursor: pointer; color: #fff; font-family: inherit; background: radial-gradient(120% 120% at 90% 0%, #23805e, #0b3a2b); box-shadow: 0 16px 28px -20px rgb(11 58 43 / 0.9); }
+.guide-btn > span:first-child { font-size: 24px; }
+.guide-btn > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.guide-btn b { font-size: 14px; font-weight: 900; }
+.guide-btn small { font-size: 11.5px; font-weight: 600; color: rgb(255 255 255 / 0.75); }
+.guide-btn i { font-style: normal; font-size: 22px; color: #f3d79a; }
 </style>

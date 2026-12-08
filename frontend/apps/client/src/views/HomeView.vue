@@ -18,6 +18,7 @@ import { ClientAvatar } from '@heidari/ui'
 import LogChooseSheet from '../components/LogChooseSheet.vue'
 import LogDayGatePanel from '../components/LogDayGatePanel.vue'
 import PushCard from '../components/PushCard.vue'
+import WelcomeGuide from '../components/WelcomeGuide.vue'
 import BodySchematic from '../components/BodySchematic.vue'
 import { evaluateLogDay } from '../utils/programDay'
 import { LOGO_HD_SRC } from '../branding/logo'
@@ -599,6 +600,7 @@ onMounted(() => {
 
       <!-- invitation to turn on real phone notifications (hidden once on / dismissed) -->
       <PushCard variant="home" />
+      <WelcomeGuide />
 
       <!-- hero banner -->
       <section class="hero up" aria-label="کلینیک حیدری" style="animation-delay: 0.03s">

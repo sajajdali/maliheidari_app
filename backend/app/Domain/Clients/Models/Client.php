@@ -25,7 +25,7 @@ class Client extends Authenticatable
 
     protected $fillable = [
         'code', 'first_name', 'last_name', 'mobile', 'avatar_path', 'email',
-        'gender', 'birth_date', 'height_cm', 'national_id',
+        'gender', 'birth_date', 'height_cm', 'wrist_cm', 'national_id',
         'city', 'job', 'referrer', 'status', 'chat_enabled',
         'intake_completed', 'assigned_staff_id', 'last_seen_at', 'push_prefs', 'water_target',
     ];
