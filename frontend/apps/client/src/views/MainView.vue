@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { extractErrorMessage } from '@heidari/api'
-import { normalizeMobile, toEnDigits, toFaDigits } from '@heidari/ui'
+import { normalizeMobile, toEnDigits } from '@heidari/ui'
 import { clientApi } from '../api'
 import { LOGO_HD_SRC } from '../branding/logo'
 import ContactPhonesSheet from '../components/ContactPhonesSheet.vue'
@@ -17,27 +17,11 @@ const toast = useClientToastStore()
 
 const phone = ref('')
 const sending = ref(false)
-const displayKcal = ref(0)
 const supportOpen = ref(false)
-let timer: number | undefined
-
-const kcalFa = computed(() => toFaDigits(displayKcal.value))
+const portrait = '/assets/heidari-portrait.webp'
 
 onMounted(() => {
   auth.fetchClinicInfo()
-  const target = 760
-  const start = Date.now() + 500
-  const dur = 1900
-  timer = window.setInterval(() => {
-    const t = Math.min(1, Math.max(0, (Date.now() - start) / dur))
-    const eased = 1 - Math.pow(1 - t, 3)
-    displayKcal.value = Math.round(target * eased)
-    if (t >= 1 && timer) window.clearInterval(timer)
-  }, 30)
-})
-
-onUnmounted(() => {
-  if (timer) window.clearInterval(timer)
 })
 
 function onPhoneInput(ev: Event) {
@@ -105,112 +89,90 @@ function callSupport() {
 
       <ContactPhonesSheet :open="supportOpen" type="support" source="main" @close="supportOpen = false" />
 
-      <!-- dial showcase -->
-      <div class="dial-block">
-        <svg role="img" aria-label="۷۶۰ از ۱۴۰۰ کالری امروز دریافت شده" width="290" height="172" viewBox="0 0 320 190" style="overflow: visible">
-          <defs>
-            <linearGradient id="arcg" x1="1" y1="0" x2="0" y2="0">
-              <stop offset="0" stop-color="#1b6e52" />
-              <stop offset="1" stop-color="#c9a25a" />
-            </linearGradient>
-          </defs>
-          <path d="M310 170 A150 150 0 0 0 10 170" fill="none" stroke="rgb(13 42 33 / 0.08)" stroke-width="5" stroke-linecap="round" />
-          <path d="M310 170 A150 150 0 0 0 10 170" fill="none" stroke="url(#arcg)" stroke-width="5" stroke-linecap="round" stroke-dasharray="471.24" stroke-dashoffset="215.43" class="arc-anim" />
-          <g class="ticks-anim">
-            <line x1="284.0" y1="170.0" x2="298.0" y2="170.0" stroke="#b08a45" stroke-width="2" stroke-linecap="round" />
-            <line x1="291.2" y1="155.2" x2="297.1" y2="154.5" stroke="rgb(13 42 33 / 0.28)" stroke-width="1.2" stroke-linecap="round" />
-            <line x1="288.7" y1="140.6" x2="294.5" y2="139.3" stroke="rgb(13 42 33 / 0.28)" stroke-width="1.2" stroke-linecap="round" />
-            <line x1="284.6" y1="126.4" x2="290.3" y2="124.4" stroke="rgb(13 42 33 / 0.28)" stroke-width="1.2" stroke-linecap="round" />
-            <line x1="278.9" y1="112.7" x2="284.3" y2="110.1" stroke="rgb(13 42 33 / 0.28)" stroke-width="1.2" stroke-linecap="round" />
-            <line x1="271.8" y1="99.8" x2="276.8" y2="96.6" stroke="rgb(13 42 33 / 0.28)" stroke-width="1.2" stroke-linecap="round" />
-            <line x1="263.2" y1="87.7" x2="267.9" y2="84.0" stroke="rgb(13 42 33 / 0.28)" stroke-width="1.2" stroke-linecap="round" />
-            <line x1="247.7" y1="82.3" x2="257.6" y2="72.4" stroke="#b08a45" stroke-width="2" stroke-linecap="round" />
-            <line x1="242.3" y1="66.8" x2="246.0" y2="62.1" stroke="rgb(13 42 33 / 0.28)" stroke-width="1.2" stroke-linecap="round" />
-            <line x1="230.2" y1="58.2" x2="233.4" y2="53.2" stroke="rgb(13 42 33 / 0.28)" stroke-width="1.2" stroke-linecap="round" />
-            <line x1="217.3" y1="51.1" x2="219.9" y2="45.7" stroke="rgb(13 42 33 / 0.28)" stroke-width="1.2" stroke-linecap="round" />
-            <line x1="203.6" y1="45.4" x2="205.6" y2="39.7" stroke="rgb(13 42 33 / 0.28)" stroke-width="1.2" stroke-linecap="round" />
-            <line x1="189.4" y1="41.3" x2="190.7" y2="35.5" stroke="rgb(13 42 33 / 0.28)" stroke-width="1.2" stroke-linecap="round" />
-            <line x1="174.8" y1="38.8" x2="175.5" y2="32.9" stroke="rgb(13 42 33 / 0.28)" stroke-width="1.2" stroke-linecap="round" />
-            <line x1="160.0" y1="46.0" x2="160.0" y2="32.0" stroke="#b08a45" stroke-width="2" stroke-linecap="round" />
-            <line x1="145.2" y1="38.8" x2="144.5" y2="32.9" stroke="rgb(13 42 33 / 0.28)" stroke-width="1.2" stroke-linecap="round" />
-            <line x1="130.6" y1="41.3" x2="129.3" y2="35.5" stroke="rgb(13 42 33 / 0.28)" stroke-width="1.2" stroke-linecap="round" />
-            <line x1="116.4" y1="45.4" x2="114.4" y2="39.7" stroke="rgb(13 42 33 / 0.28)" stroke-width="1.2" stroke-linecap="round" />
-            <line x1="102.7" y1="51.1" x2="100.1" y2="45.7" stroke="rgb(13 42 33 / 0.28)" stroke-width="1.2" stroke-linecap="round" />
-            <line x1="89.8" y1="58.2" x2="86.6" y2="53.2" stroke="rgb(13 42 33 / 0.28)" stroke-width="1.2" stroke-linecap="round" />
-            <line x1="77.7" y1="66.8" x2="74.0" y2="62.1" stroke="rgb(13 42 33 / 0.28)" stroke-width="1.2" stroke-linecap="round" />
-            <line x1="72.3" y1="82.3" x2="62.4" y2="72.4" stroke="#b08a45" stroke-width="2" stroke-linecap="round" />
-            <line x1="56.8" y1="87.7" x2="52.1" y2="84.0" stroke="rgb(13 42 33 / 0.28)" stroke-width="1.2" stroke-linecap="round" />
-            <line x1="48.2" y1="99.8" x2="43.2" y2="96.6" stroke="rgb(13 42 33 / 0.28)" stroke-width="1.2" stroke-linecap="round" />
-            <line x1="41.1" y1="112.7" x2="35.7" y2="110.1" stroke="rgb(13 42 33 / 0.28)" stroke-width="1.2" stroke-linecap="round" />
-            <line x1="35.4" y1="126.4" x2="29.7" y2="124.4" stroke="rgb(13 42 33 / 0.28)" stroke-width="1.2" stroke-linecap="round" />
-            <line x1="31.3" y1="140.6" x2="25.5" y2="139.3" stroke="rgb(13 42 33 / 0.28)" stroke-width="1.2" stroke-linecap="round" />
-            <line x1="28.8" y1="155.2" x2="22.9" y2="154.5" stroke="rgb(13 42 33 / 0.28)" stroke-width="1.2" stroke-linecap="round" />
-            <line x1="36.0" y1="170.0" x2="22.0" y2="170.0" stroke="#b08a45" stroke-width="2" stroke-linecap="round" />
-            <text x="266.0" y="174.0" text-anchor="middle" font-family="Vazirmatn" font-size="11" font-weight="700" fill="#6b5530">۰</text>
-            <text x="235.0" y="99.0" text-anchor="middle" font-family="Vazirmatn" font-size="11" font-weight="700" fill="#6b5530">۳۵۰</text>
-            <text x="160.0" y="68.0" text-anchor="middle" font-family="Vazirmatn" font-size="11" font-weight="700" fill="#6b5530">۷۰۰</text>
-            <text x="85.0" y="99.0" text-anchor="middle" font-family="Vazirmatn" font-size="11" font-weight="700" fill="#6b5530">۱۰۵۰</text>
-            <text x="54.0" y="174.0" text-anchor="middle" font-family="Vazirmatn" font-size="11" font-weight="700" fill="#6b5530">۱۴۰۰</text>
-          </g>
-          <g class="needle-anim">
-            <polygon points="160,165.5 262,170 160,174.5" fill="#0d2a21" />
-            <circle cx="262" cy="170" r="3" fill="#c9a25a" />
-          </g>
-          <circle cx="160" cy="170" r="11" fill="#ffffff" stroke="#c9a25a" stroke-width="2" />
-          <circle cx="160" cy="170" r="4.5" fill="#0d2a21" />
-        </svg>
+      <!-- hero: full-bleed portrait (the star), gauge + headline on its dark lower part -->
+      <section class="cover" aria-label="کلینیک تغذیه حیدری">
+        <img :src="portrait" alt="ملیحه حیدری" class="cover-img" width="800" height="1000" fetchpriority="high" />
+        <span aria-hidden="true" class="cover-top" />
+        <span aria-hidden="true" class="cover-shade" />
+        <span aria-hidden="true" class="cover-sweep" />
+        <div aria-hidden="true" class="sparks"><i v-for="n in 12" :key="n" :style="{ '--i': n }" /></div>
 
-        <div class="up kcal-stack" style="animation-delay: 0.4s">
-          <span class="kcal-big">{{ kcalFa }}</span>
-          <span class="kcal-lbl">کالری امروز دریافت کردی</span>
-          <span class="kcal-sub"><b>۶۴۰</b> کالری دیگر جا داری تا سقف ۱۴۰۰</span>
+        <div class="name-tag up" style="animation-delay: 0.9s">
+          <span class="nt-line" aria-hidden="true" />
+          <b>ملیحه حیدری</b>
+          <small>برنامهٔ تغذیهٔ اختصاصی</small>
         </div>
 
-        <div class="up macro-card" style="animation-delay: 0.5s">
-          <ul aria-label="دریافتی امروز و مقدار باقی‌ماندهٔ هر گروه غذایی" class="macro-grid">
-            <li class="macro" style="--c: #d4a24c">
-              <span class="m-name">کربوهیدرات</span>
-              <span class="m-val">۸۵<span class="m-unit">گرم</span></span>
-              <span class="m-of"><b class="m-left">۹۵</b> تا مونده</span>
-              <span aria-hidden="true" class="m-track"><span class="m-fill" style="width: 47%; animation-delay: 1s" /></span>
-            </li>
-            <li class="macro" style="--c: #1b6e52">
-              <span class="m-name">پروتئین</span>
-              <span class="m-val">۸۵<span class="m-unit">گرم</span></span>
-              <span class="m-of"><b class="m-left">۳۰</b> تا مونده</span>
-              <span aria-hidden="true" class="m-track"><span class="m-fill" style="width: 74%; animation-delay: 1.1s" /></span>
-            </li>
-            <li class="macro" style="--c: #c46d55">
-              <span class="m-name">چربی</span>
-              <span class="m-val">۲۷<span class="m-unit">گرم</span></span>
-              <span class="m-of"><b class="m-left">۱۸</b> تا مونده</span>
-              <span aria-hidden="true" class="m-track"><span class="m-fill" style="width: 60%; animation-delay: 1.2s" /></span>
-            </li>
-            <li class="macro" style="--c: #7aa88a">
-              <span class="m-name">فیبر</span>
-              <span class="m-val">۱۶<span class="m-unit">گرم</span></span>
-              <span class="m-of"><b class="m-left">۹</b> تا مونده</span>
-              <span aria-hidden="true" class="m-track"><span class="m-fill" style="width: 64%; animation-delay: 1.3s" /></span>
-            </li>
-          </ul>
-        </div>
-      </div>
+        <div class="cover-bottom">
+          <svg viewBox="0 0 240 128" class="gauge up" style="animation-delay: 0.3s" aria-hidden="true">
+            <defs>
+              <linearGradient id="gArc" x1="1" y1="0" x2="0" y2="0">
+                <stop offset="0" stop-color="#8be8c6" />
+                <stop offset="1" stop-color="#f0cf86" />
+              </linearGradient>
+              <filter id="gGlow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="2.5" /></filter>
+            </defs>
+            <path d="M216 118 A96 96 0 0 0 24 118" class="g-trk" />
+            <path d="M216 118 A96 96 0 0 0 24 118" class="g-prog" stroke="url(#gArc)" style="--len: 301.6; --off: 137.9" />
+            <g class="g-ticks">
+                <line x1="223.0" y1="118.0" x2="233.0" y2="118.0" class="tk maj" />
+                <line x1="223.3" y1="106.4" x2="228.3" y2="105.8" class="tk" />
+                <line x1="221.4" y1="94.9" x2="226.3" y2="93.7" class="tk" />
+                <line x1="218.2" y1="83.7" x2="222.9" y2="82.0" class="tk" />
+                <line x1="213.7" y1="72.9" x2="218.2" y2="70.7" class="tk" />
+                <line x1="208.1" y1="62.7" x2="212.3" y2="60.0" class="tk" />
+                <line x1="201.3" y1="53.2" x2="205.2" y2="50.0" class="tk" />
+                <line x1="192.8" y1="45.2" x2="199.9" y2="38.1" class="tk maj" />
+                <line x1="184.8" y1="36.7" x2="188.0" y2="32.8" class="tk" />
+                <line x1="175.3" y1="29.9" x2="178.0" y2="25.7" class="tk" />
+                <line x1="165.1" y1="24.3" x2="167.3" y2="19.8" class="tk" />
+                <line x1="154.3" y1="19.8" x2="156.0" y2="15.1" class="tk" />
+                <line x1="143.1" y1="16.6" x2="144.3" y2="11.7" class="tk" />
+                <line x1="131.6" y1="14.7" x2="132.2" y2="9.7" class="tk" />
+                <line x1="120.0" y1="15.0" x2="120.0" y2="5.0" class="tk maj" />
+                <line x1="108.4" y1="14.7" x2="107.8" y2="9.7" class="tk" />
+                <line x1="96.9" y1="16.6" x2="95.7" y2="11.7" class="tk" />
+                <line x1="85.7" y1="19.8" x2="84.0" y2="15.1" class="tk" />
+                <line x1="74.9" y1="24.3" x2="72.7" y2="19.8" class="tk" />
+                <line x1="64.7" y1="29.9" x2="62.0" y2="25.7" class="tk" />
+                <line x1="55.2" y1="36.7" x2="52.0" y2="32.8" class="tk" />
+                <line x1="47.2" y1="45.2" x2="40.1" y2="38.1" class="tk maj" />
+                <line x1="38.7" y1="53.2" x2="34.8" y2="50.0" class="tk" />
+                <line x1="31.9" y1="62.7" x2="27.7" y2="60.0" class="tk" />
+                <line x1="26.3" y1="72.9" x2="21.8" y2="70.7" class="tk" />
+                <line x1="21.8" y1="83.7" x2="17.1" y2="82.0" class="tk" />
+                <line x1="18.6" y1="94.9" x2="13.7" y2="93.7" class="tk" />
+                <line x1="16.7" y1="106.4" x2="11.7" y2="105.8" class="tk" />
+                <line x1="17.0" y1="118.0" x2="7.0" y2="118.0" class="tk maj" />
+            </g>
+            <g class="g-labels">
+                <text x="200.0" y="121.5" class="tl">۰</text>
+                <text x="176.6" y="64.9" class="tl">۳۵۰</text>
+                <text x="120.0" y="41.5" class="tl">۷۰۰</text>
+                <text x="63.4" y="64.9" class="tl">۱۰۵۰</text>
+                <text x="40.0" y="121.5" class="tl">۱۴۰۰</text>
+            </g>
+            <g class="g-needle">
+              <polygon points="120,114.5 210,118 120,121.5" fill="#ffffff" />
+              <circle cx="210" cy="118" r="5" fill="#f0cf86" filter="url(#gGlow)" class="g-tip" />
+              <circle cx="210" cy="118" r="2.4" fill="#f0cf86" />
+            </g>
+            <circle cx="120" cy="118" r="7" fill="#0f2e24" stroke="#f0cf86" stroke-width="2" />
+            <circle cx="120" cy="118" r="2.6" fill="#fff" />
+          </svg>
 
-      <!-- headline -->
-      <div class="headline-block">
-        <h1 class="up" style="animation-delay: 0.6s">
-          <span class="hl-light">هر لقمه، </span>
-          <span class="hl-wrap">
-            <span class="gold-text">حساب‌شده</span>
-            <svg aria-hidden="true" width="100%" height="14" viewBox="0 0 140 14" preserveAspectRatio="none" class="hl-line">
-              <path d="M136 9 C 100 2, 50 2, 4 10" fill="none" stroke="#c9a25a" stroke-width="3" stroke-linecap="round" stroke-dasharray="150" stroke-dashoffset="0" class="draw-anim" />
-            </svg>
-          </span>
-        </h1>
-        <p class="up hl-sub" style="animation-delay: 0.75s">
-          هرچه دوست داری بخور؛ <span>به اندازه‌ای که ما می‌گوییم.</span>
-        </p>
-      </div>
+          <h1 class="up" style="animation-delay: 0.6s">
+            <span class="hl-light">هر لقمه، </span>
+            <span class="hl-wrap">
+              <span class="gold-text">حساب‌شده</span>
+              <svg aria-hidden="true" width="100%" height="12" viewBox="0 0 140 14" preserveAspectRatio="none" class="hl-line">
+                <path d="M136 9 C 100 2, 50 2, 4 10" fill="none" stroke="#f0cf86" stroke-width="3" stroke-linecap="round" stroke-dasharray="150" stroke-dashoffset="0" class="draw-anim" />
+              </svg>
+            </span>
+          </h1>
+          <p class="up hl-sub" style="animation-delay: 0.75s">هرچه دوست داری بخور؛ <span>به اندازه‌ای که ما می‌گیم</span></p>
+        </div>
+      </section>
 
       <!-- bottom login sheet -->
       <div class="bottom-sheet up" style="animation-delay: 0.85s">
@@ -304,8 +266,11 @@ function callSupport() {
   background: radial-gradient(closest-side, rgb(27 110 82 / 0.16), rgb(27 110 82 / 0));
 }
 .top-bar {
-  position: relative;
-  z-index: 1;
+  position: absolute;
+  top: 18px;
+  left: 16px;
+  right: 16px;
+  z-index: 5;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -332,12 +297,15 @@ function callSupport() {
 .b-fa {
   font-size: 13px;
   font-weight: 800;
+  color: #fff;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.35);
 }
 .b-en {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.32em;
-  color: #8a6a32;
+  color: #f0cf86;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.35);
   text-align: right;
 }
 .icon-btn {
@@ -347,211 +315,144 @@ function callSupport() {
   display: grid;
   place-items: center;
   cursor: pointer;
-  color: #0d2a21;
-  border: 1px solid rgb(13 42 33 / 0.1);
-  background: rgb(255 255 255 / 0.6);
+  color: #fff;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  background: rgb(8 30 23 / 0.28);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 .icon-btn:hover {
-  background: #ffffff;
+  background: rgb(8 30 23 / 0.45);
 }
-.dial-block {
+.cover {
   position: relative;
   z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-top: -2px;
-}
-.arc-anim {
-  animation: arc 2s cubic-bezier(0.2, 0.8, 0.2, 1) 0.5s both;
-}
-.ticks-anim {
-  transform-origin: 160px 170px;
-  animation: ticks 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s both;
-}
-.needle-anim {
-  transform-origin: 160px 170px;
-  transform: rotate(-97.71deg);
-  animation: needle 2.2s cubic-bezier(0.34, 1.45, 0.5, 1) 0.6s both;
-}
-.kcal-stack {
-  margin-top: 2px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0;
-}
-.kcal-big {
-  font-size: 40px;
-  font-weight: 900;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-}
-.kcal-lbl {
-  font-size: 13px;
-  font-weight: 700;
-  color: #0d2a21;
-}
-.kcal-sub {
-  margin-top: 3px;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: #4f5d56;
-}
-.kcal-sub b {
-  color: #1b6e52;
-  font-weight: 800;
-}
-.macro-card {
-  margin-top: 14px;
-  padding: 12px 4px 14px;
-  width: 100%;
-  border-radius: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.5));
-  border: 1px solid rgb(255 255 255 / 0.9);
-  box-shadow: 0 18px 40px -22px rgb(40 34 20 / 0.35), 0 0 0 1px rgb(13 42 33 / 0.04);
-}
-.macro-grid {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-.macro {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: 0 6px;
-  position: relative;
-}
-.macro + .macro::before {
-  content: '';
-  position: absolute;
-  right: 0;
-  top: 10%;
-  bottom: 10%;
-  width: 1px;
-  background: linear-gradient(180deg, rgb(13 42 33 / 0), rgb(13 42 33 / 0.1), rgb(13 42 33 / 0));
-}
-.m-name {
-  font-size: 10px;
-  font-weight: 600;
-  color: #4f5d56;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-.m-name::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 2px;
-  background: var(--c);
-  flex: 0 0 auto;
-}
-.m-val {
-  font-size: 16px;
-  font-weight: 900;
-  line-height: 1.3;
-  color: #0d2a21;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 3px;
-}
-.m-unit {
-  font-size: 9px;
-  font-weight: 600;
-  color: #4f5d56;
-}
-.m-of {
-  font-size: 9.5px;
-  font-weight: 500;
-  color: #5d6a63;
-  white-space: nowrap;
-}
-.m-left {
-  color: #1b6e52;
-  font-weight: 800;
-}
-.m-track {
-  margin-top: 5px;
-  width: 62%;
-  height: 3px;
-  border-radius: 999px;
-  background: rgb(13 42 33 / 0.08);
+  margin: -20px -16px 0;
+  flex: 1 1 auto;
+  min-height: max(360px, 58dvh);
   overflow: hidden;
+  background: #163a2d;
+  isolation: isolate;
 }
-.m-fill {
-  display: block;
+.cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
   height: 100%;
-  border-radius: 999px;
-  background: var(--c);
-  animation: bar 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  object-fit: cover;
+  object-position: 50% 12%;
+  transform-origin: 50% 25%;
+  animation: coverIn 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) both, kenburns 18s ease-in-out 1.6s infinite alternate;
 }
-.headline-block {
-  position: relative;
-  z-index: 1;
+.cover-top {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 120px;
+  background: linear-gradient(180deg, rgb(8 30 23 / 0.45), rgb(8 30 23 / 0));
+  pointer-events: none;
+}
+.cover-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(8 30 23 / 0) 44%, rgb(8 30 23 / 0.55) 62%, rgb(8 30 23 / 0.9) 82%, #0b2a20 100%);
+}
+.cover-sweep {
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  width: 35%;
+  left: -50%;
+  transform: skewX(-14deg);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.16), transparent);
+  animation: sweep 9s ease-in-out 2.5s infinite;
+  pointer-events: none;
+}
+.name-tag {
+  position: absolute;
+  top: 92px;
+  right: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  color: #fff;
+  text-shadow: 0 2px 10px rgb(0 0 0 / 0.35);
+}
+.nt-line { width: 26px; height: 2px; border-radius: 2px; background: #f0cf86; margin-bottom: 4px; }
+.name-tag b { font-size: 17px; font-weight: 900; letter-spacing: -0.01em; }
+.name-tag small { font-size: 11px; font-weight: 700; color: #f3dca8; }
+.cover-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 40px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 8px;
-  margin-top: 4px;
+  padding: 0 16px;
+  color: #fff;
 }
-.headline-block h1 {
+.gauge { width: 232px; height: auto; overflow: visible; margin-bottom: 2px; }
+.g-trk { fill: none; stroke: rgb(255 255 255 / 0.16); stroke-width: 5; stroke-linecap: round; }
+.g-prog {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: var(--len);
+  stroke-dashoffset: var(--off);
+  animation: prog 2.3s cubic-bezier(0.3, 0.7, 0.3, 1) 0.8s both;
+}
+.tk { stroke: rgb(255 255 255 / 0.35); stroke-width: 1; stroke-linecap: round; }
+.tk.maj { stroke: #f0cf86; stroke-width: 1.8; }
+.g-ticks, .g-labels { animation: fade 1.2s ease 0.4s both; }
+.tl { font: 800 9px Vazirmatn, sans-serif; fill: rgb(255 255 255 / 0.78); text-anchor: middle; }
+.g-needle {
+  transform-origin: 120px 118px;
+  transform: rotate(-97.71deg);
+  animation: needle 2.6s cubic-bezier(0.3, 0.7, 0.3, 1) 0.8s both;
+}
+.g-tip { animation: tip 2s ease-in-out 3.4s infinite; }
+.cover-bottom h1 {
   margin: 0;
-  font-size: 34px;
-  line-height: 1.35;
+  font-size: 32px;
+  line-height: 1.3;
   letter-spacing: -0.02em;
+  color: #fff;
 }
-.hl-light {
-  font-weight: 300;
-  color: #0d2a21;
-}
-.hl-wrap {
-  position: relative;
-  display: inline-block;
-  font-weight: 900;
-}
+.hl-light { font-weight: 300; color: #fff; }
+.hl-wrap { position: relative; display: inline-block; font-weight: 900; }
 .gold-text {
-  background: linear-gradient(100deg, #0f4a37 0%, #1b6e52 35%, #a9813d 55%, #1b6e52 75%, #0f4a37 100%);
+  background: linear-gradient(100deg, #f0cf86 0%, #fff3d2 35%, #d8ac5a 55%, #fff3d2 75%, #f0cf86 100%);
   background-size: 250% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  animation: sheen 6s ease-in-out infinite;
+  animation: sheen 5s ease-in-out infinite;
 }
-.hl-line {
+.hl-line { position: absolute; left: 0; right: 0; bottom: -6px; overflow: visible; }
+.draw-anim { animation: draw 1.1s cubic-bezier(0.6, 0, 0.2, 1) 3.2s both; }
+.hl-sub { margin: 10px 0 0; font-size: 13px; line-height: 1.8; font-weight: 600; color: rgb(255 255 255 / 0.78); }
+.hl-sub span { color: #fff; font-weight: 800; }
+.sparks { position: absolute; inset: 0; pointer-events: none; }
+.sparks i {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -8px;
-  overflow: visible;
-}
-.draw-anim {
-  animation: draw 1.1s cubic-bezier(0.6, 0, 0.2, 1) 1.3s both;
-}
-.hl-sub {
-  margin: 4px 0 0;
-  font-size: 13.5px;
-  line-height: 1.9;
-  font-weight: 600;
-  color: #4f5d56;
-}
-.hl-sub span {
-  color: #0d2a21;
-  font-weight: 800;
+  bottom: 8%;
+  left: calc(4% + var(--i) * 7.6%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffeec4, rgb(240 207 134 / 0));
+  opacity: 0;
+  animation: rise 7s ease-in infinite;
+  animation-delay: calc(var(--i) * 0.55s);
 }
 .bottom-sheet {
   position: relative;
-  z-index: 1;
-  margin-top: auto;
+  z-index: 3;
+  margin: -44px -16px -14px;
 }
 .glass {
   position: relative;
@@ -573,8 +474,24 @@ function callSupport() {
   pointer-events: none;
 }
 .login-card {
-  border-radius: 36px;
-  padding: 22px 20px 18px;
+  border-radius: 30px 30px 0 0;
+  padding: 24px 20px calc(20px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #fffdf9, #f6f2ea);
+  box-shadow: 0 -18px 40px -18px rgb(8 30 23 / 0.55);
+}
+.login-card::before {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: 9px auto auto 50%;
+  width: 44px;
+  height: 4px;
+  margin-left: -22px;
+  border-radius: 4px;
+  padding: 0;
+  background: rgb(13 42 33 / 0.12);
+  -webkit-mask: none;
+  mask: none;
 }
 .login-form {
   display: flex;
@@ -684,8 +601,29 @@ function callSupport() {
 }
 @keyframes up { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes needle { from { transform: rotate(0deg); } to { transform: rotate(-97.71deg); } }
+@keyframes needle {
+  0% { transform: rotate(0deg); }
+  48% { transform: rotate(-168deg); }
+  64% { transform: rotate(-84deg); }
+  78% { transform: rotate(-104deg); }
+  90% { transform: rotate(-95deg); }
+  100% { transform: rotate(-97.71deg); }
+}
+@keyframes coverIn { from { opacity: 0; transform: scale(1.12); } to { opacity: 1; transform: scale(1.02); } }
+@keyframes prog { from { stroke-dashoffset: var(--len); } }
+@keyframes glint { 0% { stroke-dashoffset: 30; opacity: 0; } 10% { opacity: 1; } 55% { opacity: 1; } 70%, 100% { stroke-dashoffset: calc(var(--len) * -1 + 210); opacity: 0; } }
+@keyframes tip { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+@keyframes avIn { from { opacity: 0; transform: translate(-50%, -50%) scale(0.85); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+@keyframes ripple { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(1.35); opacity: 0; } }
+@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes rise { 0% { opacity: 0; transform: translateY(0) scale(0.6); } 20% { opacity: 0.9; } 100% { opacity: 0; transform: translateY(-190px) scale(1); } }
 @keyframes arc { from { stroke-dashoffset: 471.24; } }
+@keyframes live { 0% { box-shadow: 0 0 0 0 rgb(139 232 198 / 0.7); } 100% { box-shadow: 0 0 0 8px rgb(139 232 198 / 0); } }
+@keyframes ring { to { stroke-dashoffset: -200; } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes kenburns { from { transform: scale(1.02); } to { transform: scale(1.08) translateY(-1%); } }
+@keyframes sweep { 0% { left: -60%; } 30%, 100% { left: 130%; } }
+@keyframes spark { 0%, 100% { opacity: 0; transform: translateY(6px) scale(0.6); } 50% { opacity: 0.9; transform: translateY(-10px) scale(1); } }
 @keyframes ticks { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: none; } }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes shine { 0% { left: -70%; } 55%, 100% { left: 120%; } }
@@ -693,4 +631,18 @@ function callSupport() {
 @keyframes draw { from { stroke-dashoffset: 150; } }
 @keyframes sheen { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
 @keyframes bar { from { width: 0; } }
+@media (max-height: 720px) {
+  .cover { min-height: 330px; }
+  .cover-bottom { bottom: 36px; }
+  .gauge { width: 186px; }
+  .cover-bottom h1 { font-size: 27px; }
+  .hl-sub { font-size: 12px; margin-top: 6px; }
+  .name-tag { top: 80px; }
+  .login-card { padding: 18px 16px calc(14px + env(safe-area-inset-bottom)); }
+  .login-form { gap: 10px; }
+  .field-wrap, .btn-primary { height: 50px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover-img, .cover-sweep, .sparks i, .g-tip, .gold-text { animation: none !important; }
+}
 </style>
