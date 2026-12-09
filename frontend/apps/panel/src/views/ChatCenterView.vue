@@ -1,10 +1,19 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { extractErrorMessage } from '@heidari/api'
+import {
+  CHAT_MESSAGE_SENT_EVENT,
+  createEchoClient,
+  extractErrorMessage,
+  isEchoConnected,
+  subscribeEchoConnection,
+  type ChatMessagePayload,
+  type EchoConnectionState,
+  type HeidariEcho,
+} from '@heidari/api'
 import { formatNumber, formatTimeFa, imagePrepareErrorMessage, LatestOtpCard, PhotoLightbox, prepareUploadImage, toFaDigits } from '@heidari/ui'
 import { ClientAvatar } from '@heidari/ui'
-import { panelApi } from '../api'
+import { getPanelToken, panelApi } from '../api'
 import { usePanelToastStore } from '../stores/toast'
 
 const route = useRoute()
@@ -28,9 +37,16 @@ const compressing = ref(false)
 const dragOver = ref(false)
 const lightboxSrc = ref<string | null>(null)
 const mobileThreadOpen = ref(false)
-let pollTimer: number | null = null
+const liveConnected = ref(false)
 
-const COLS = ['#1f8a5f', '#c9a25a', '#3f6f8f', '#8a5a9a', '#b5603a', '#2f7d74', '#6d7b3a', '#a14a64']
+const POLL_MS_LIVE = 30_000
+const POLL_MS_FALLBACK = 6_000
+
+let pollTimer: number | null = null
+let echo: HeidariEcho | null = null
+let unbindConnection: (() => void) | null = null
+let subscribedConversationId: number | null = null
+
 const QUICK_REPLIES = [
   'از تقویم برای همون روز ثبت کن',
   'مقدار رو دقیق‌تر بنویس تا درست حساب بشه',
@@ -39,6 +55,80 @@ const QUICK_REPLIES = [
 
 function messagePhoto(m: any): string | null {
   return m?.photo_url || m?.attachment_url || null
+}
+
+function upsertMessage(msg: ChatMessagePayload | any) {
+  if (!msg?.id) return
+  const idx = messages.value.findIndex((m) => m.id === msg.id)
+  if (idx >= 0) {
+    messages.value[idx] = { ...messages.value[idx], ...msg }
+    return
+  }
+  messages.value.push(msg)
+}
+
+function clearPoll() {
+  if (pollTimer) {
+    window.clearInterval(pollTimer)
+    pollTimer = null
+  }
+}
+
+function startPoll(ms: number) {
+  clearPoll()
+  pollTimer = window.setInterval(() => {
+    void loadList()
+    if (activeConvId.value) void loadDetail(false)
+  }, ms)
+}
+
+function onConnectionState(state: EchoConnectionState) {
+  liveConnected.value = state === 'connected'
+  startPoll(state === 'connected' ? POLL_MS_LIVE : POLL_MS_FALLBACK)
+}
+
+function leaveChatChannel() {
+  if (echo && subscribedConversationId != null) {
+    echo.leave(`chat.${subscribedConversationId}`)
+    subscribedConversationId = null
+  }
+}
+
+function subscribeConversation(id: number | null) {
+  if (!echo || !id) return
+  if (subscribedConversationId === id) return
+  leaveChatChannel()
+  subscribedConversationId = id
+  echo.private(`chat.${id}`).listen(CHAT_MESSAGE_SENT_EVENT, async (payload: ChatMessagePayload) => {
+    if (payload.conversation_id !== activeConvId.value) {
+      void loadList()
+      return
+    }
+    upsertMessage(payload)
+    await nextTick()
+    if (msgScroll.value) msgScroll.value.scrollTop = msgScroll.value.scrollHeight
+    void loadList()
+  })
+}
+
+function setupEcho() {
+  echo = createEchoClient({
+    apiBaseURL: import.meta.env.VITE_PANEL_API_BASE || '/panel/v1',
+    getToken: getPanelToken,
+    key: String(import.meta.env.VITE_REVERB_APP_KEY || ''),
+    host: String(import.meta.env.VITE_REVERB_HOST || ''),
+    port: import.meta.env.VITE_REVERB_PORT,
+    scheme: import.meta.env.VITE_REVERB_SCHEME,
+    authURL: import.meta.env.VITE_BROADCAST_AUTH_URL,
+  })
+  if (!echo) {
+    liveConnected.value = false
+    startPoll(POLL_MS_FALLBACK)
+    return
+  }
+  unbindConnection = subscribeEchoConnection(echo, onConnectionState)
+  if (!isEchoConnected(echo)) startPoll(POLL_MS_FALLBACK)
+  subscribeConversation(activeConvId.value)
 }
 
 async function loadList() {
@@ -74,22 +164,26 @@ async function loadDetail(scrollToBottom = false) {
 }
 
 onMounted(async () => {
+  setupEcho()
   await loadList()
   await loadDetail(true)
-  pollTimer = window.setInterval(() => {
-    loadList()
-    if (activeConvId.value) loadDetail(false)
-  }, 6000)
+  subscribeConversation(activeConvId.value)
 })
 
 onUnmounted(() => {
-  if (pollTimer) window.clearInterval(pollTimer)
+  clearPoll()
+  leaveChatChannel()
+  unbindConnection?.()
+  unbindConnection = null
+  echo?.disconnect()
+  echo = null
   if (pendingPreview.value) URL.revokeObjectURL(pendingPreview.value)
 })
 
 watch(filter, loadList)
 watch(activeConvId, () => {
   clearPending()
+  subscribeConversation(activeConvId.value)
   loadDetail(true)
 })
 

@@ -1,14 +1,24 @@
 <script setup lang="ts">
 import { nextTick, onMounted, onUnmounted, ref } from 'vue'
-import { extractErrorMessage } from '@heidari/api'
+import {
+  CHAT_MESSAGE_SENT_EVENT,
+  createEchoClient,
+  extractErrorMessage,
+  isEchoConnected,
+  subscribeEchoConnection,
+  type ChatMessagePayload,
+  type EchoConnectionState,
+  type HeidariEcho,
+} from '@heidari/api'
 import { formatTimeFa, imagePrepareErrorMessage, PhotoLightbox, prepareUploadImage, toFaDigits } from '@heidari/ui'
-import { clientApi } from '../api'
+import { clientApi, getClientToken } from '../api'
 import { useClientToastStore } from '../stores/toast'
 
 const toast = useClientToastStore()
 
 const loading = ref(true)
 const closed = ref(false)
+const conversationId = ref<number | null>(null)
 const messages = ref<any[]>([])
 const draft = ref('')
 const sending = ref(false)
@@ -19,7 +29,15 @@ const pendingFile = ref<File | null>(null)
 const pendingPreview = ref<string | null>(null)
 const compressing = ref(false)
 const lightboxSrc = ref<string | null>(null)
+const liveConnected = ref(false)
+
+const POLL_MS_LIVE = 30_000
+const POLL_MS_FALLBACK = 6_000
+
 let pollTimer: number | undefined
+let echo: HeidariEcho | null = null
+let unbindConnection: (() => void) | null = null
+let subscribedConversationId: number | null = null
 
 const quickReplies = [
   'ناهارم رو یادم رفت ثبت کنم',
@@ -31,11 +49,79 @@ function messagePhoto(m: any): string | null {
   return m?.photo_url || m?.attachment_url || null
 }
 
+function upsertMessage(msg: ChatMessagePayload | any) {
+  if (!msg?.id) return
+  const idx = messages.value.findIndex((m) => m.id === msg.id)
+  if (idx >= 0) {
+    messages.value[idx] = { ...messages.value[idx], ...msg }
+    return
+  }
+  messages.value.push(msg)
+}
+
+function clearPoll() {
+  if (pollTimer) {
+    window.clearInterval(pollTimer)
+    pollTimer = undefined
+  }
+}
+
+function startPoll(ms: number) {
+  clearPoll()
+  pollTimer = window.setInterval(() => load(false), ms)
+}
+
+function onConnectionState(state: EchoConnectionState) {
+  liveConnected.value = state === 'connected'
+  startPoll(state === 'connected' ? POLL_MS_LIVE : POLL_MS_FALLBACK)
+}
+
+function leaveChatChannel() {
+  if (echo && subscribedConversationId != null) {
+    echo.leave(`chat.${subscribedConversationId}`)
+    subscribedConversationId = null
+  }
+}
+
+function subscribeConversation(id: number | null) {
+  if (!echo || !id) return
+  if (subscribedConversationId === id) return
+  leaveChatChannel()
+  subscribedConversationId = id
+  echo.private(`chat.${id}`).listen(CHAT_MESSAGE_SENT_EVENT, async (payload: ChatMessagePayload) => {
+    upsertMessage(payload)
+    await nextTick()
+    if (logEl.value) logEl.value.scrollTop = logEl.value.scrollHeight
+  })
+}
+
+function setupEcho() {
+  echo = createEchoClient({
+    apiBaseURL: import.meta.env.VITE_API_BASE || '/client/v1',
+    getToken: getClientToken,
+    key: String(import.meta.env.VITE_REVERB_APP_KEY || ''),
+    host: String(import.meta.env.VITE_REVERB_HOST || ''),
+    port: import.meta.env.VITE_REVERB_PORT,
+    scheme: import.meta.env.VITE_REVERB_SCHEME,
+    authURL: import.meta.env.VITE_BROADCAST_AUTH_URL,
+  })
+  if (!echo) {
+    liveConnected.value = false
+    startPoll(POLL_MS_FALLBACK)
+    return
+  }
+  unbindConnection = subscribeEchoConnection(echo, onConnectionState)
+  if (!isEchoConnected(echo)) startPoll(POLL_MS_FALLBACK)
+  subscribeConversation(conversationId.value)
+}
+
 async function load(scroll = false) {
   try {
     const { data } = await clientApi.get('/chat', scroll ? undefined : { headers: { 'X-Silent': '1' } })
     closed.value = data.chat_enabled === false || Boolean(data.closed)
+    conversationId.value = data.conversation_id ?? null
     messages.value = data.messages || []
+    subscribeConversation(conversationId.value)
     if (scroll) {
       await nextTick()
       if (logEl.value) logEl.value.scrollTop = logEl.value.scrollHeight
@@ -53,7 +139,7 @@ async function sendText(text?: string) {
   sending.value = true
   try {
     const { data } = await clientApi.post('/chat/messages', { body })
-    if (data.message) messages.value.push(data.message)
+    if (data.message) upsertMessage(data.message)
     if (!text) draft.value = ''
     await nextTick()
     if (logEl.value) logEl.value.scrollTop = logEl.value.scrollHeight
@@ -105,7 +191,7 @@ async function sendPendingPhoto() {
       },
     })
     uploadProgress.value = 100
-    if (data.message) messages.value.push(data.message)
+    if (data.message) upsertMessage(data.message)
     draft.value = ''
     clearPending()
     await nextTick()
@@ -119,12 +205,17 @@ async function sendPendingPhoto() {
 }
 
 onMounted(() => {
-  load(true)
-  pollTimer = window.setInterval(() => load(false), 6000)
+  setupEcho()
+  void load(true)
 })
 
 onUnmounted(() => {
-  if (pollTimer) window.clearInterval(pollTimer)
+  clearPoll()
+  leaveChatChannel()
+  unbindConnection?.()
+  unbindConnection = null
+  echo?.disconnect()
+  echo = null
   if (pendingPreview.value) URL.revokeObjectURL(pendingPreview.value)
 })
 </script>

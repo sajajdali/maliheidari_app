@@ -17,6 +17,15 @@ export default defineConfig({
         target: process.env.VITE_API_TARGET || 'http://127.0.0.1:8091',
         changeOrigin: true,
       },
+      '/broadcasting': {
+        target: process.env.VITE_API_TARGET || 'http://127.0.0.1:8091',
+        changeOrigin: true,
+      },
+      '/app': {
+        target: process.env.VITE_REVERB_TARGET || 'http://127.0.0.1:8080',
+        changeOrigin: true,
+        ws: true,
+      },
     },
   },
 })
