@@ -12,6 +12,9 @@
   width: 100%;
   max-width: 440px;
   min-height: 100dvh;
+  /* installed on iPhone: never draw under the clock / notch */
+  padding-top: env(safe-area-inset-top, 0px);
+  box-sizing: border-box;
   position: relative;
   display: flex;
   flex-direction: column;

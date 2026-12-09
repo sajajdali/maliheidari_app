@@ -273,7 +273,7 @@ onUnmounted(() => {
   position: relative;
   width: 100%;
   max-width: 420px;
-  height: 100dvh;
+  height: calc(100dvh - env(safe-area-inset-top, 0px));
   overflow: hidden;
   font-family: Vazirmatn, Tahoma, sans-serif;
   color: #0d2a21;

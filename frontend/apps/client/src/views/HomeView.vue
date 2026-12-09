@@ -19,7 +19,7 @@ import LogChooseSheet from '../components/LogChooseSheet.vue'
 import LogDayGatePanel from '../components/LogDayGatePanel.vue'
 import PushCard from '../components/PushCard.vue'
 import WelcomeGuide from '../components/WelcomeGuide.vue'
-import BodySchematic from '../components/BodySchematic.vue'
+import { playChime, unlockChimeOnFirstTouch } from '../utils/chime'
 import { evaluateLogDay } from '../utils/programDay'
 import { LOGO_HD_SRC } from '../branding/logo'
 
@@ -41,7 +41,6 @@ const gatePromptOpen = ref(false)
 const confirmDelete = ref<{ logId: number; name: string; meal: string; kcal: number } | null>(null)
 const deleting = ref(false)
 const dismissedNotices = ref<string[]>([])
-const noticeIdx = ref(0)
 
 function dismissedStorageKey(): string | null {
   const id = auth.client?.id
@@ -71,28 +70,36 @@ watch(
   () => auth.client?.id,
   () => {
     dismissedNotices.value = loadDismissedNotices()
-    noticeIdx.value = 0
   },
   { immediate: true },
 )
 
-async function loadHome(day?: string) {
-  loading.value = true
+async function loadHome(day?: string, silent = false) {
+  if (!silent) loading.value = true
   try {
-    const { data } = await clientApi.get('/home/today', { params: day ? { day } : {} })
+    const { data } = await clientApi.get('/home/today', { params: day ? { day } : {}, headers: silent ? { 'X-Silent': '1' } : undefined })
     home.value = data
     selectedDay.value = data.day
   } catch (err) {
-    toast.error(extractErrorMessage(err))
+    if (!silent) toast.error(extractErrorMessage(err))
   } finally {
     loading.value = false
   }
 }
 
 onMounted(() => loadHome())
+// quietly check for new messages every minute while the app is open
+let pollTimer: number | undefined
+onMounted(() => {
+  unlockChimeOnFirstTouch()
+  pollTimer = window.setInterval(() => {
+    if (document.visibilityState === 'visible') loadHome(selectedDay.value || undefined, true)
+  }, 60000)
+})
+onBeforeUnmount(() => window.clearInterval(pollTimer))
 
 // A notification arrived while the app is open → refresh badges / counts quietly.
-const onPushArrived = () => loadHome(selectedDay.value || undefined)
+const onPushArrived = () => loadHome(selectedDay.value || undefined, true)
 onMounted(() => window.addEventListener('hd-push', onPushArrived))
 onBeforeUnmount(() => window.removeEventListener('hd-push', onPushArrived))
 
@@ -239,6 +246,29 @@ const activeSheetMeal = computed(() => mealRows.value.find((m: any) => m.id === 
 const notices = computed(() => {
   const day = selectedDay.value || home.value?.day || ''
   const list: Array<{ id: string; cls: string; title: string; body: string; cta: string; action: () => void }> = []
+  const chatN = Number(home.value?.unread_chat || 0)
+  if (chatN > 0) {
+    list.push({
+      id: `chat-${chatN}`,
+      cls: 'chat',
+      title: chatN > 1 ? `${toFaDigits(chatN)} پیغام جدید از کارشناس` : 'پیغام جدید از کارشناس',
+      body: 'کارشناست در گفتگو برات پیغام فرستاده.',
+      cta: 'باز کردن گفتگو',
+      action: () => router.push('/chat'),
+    })
+  }
+  const popN = (home.value?.popups || []).length
+  const inboxN = Number(home.value?.unread_inbox || 0) - popN
+  if (inboxN > 0) {
+    list.push({
+      id: `inbox-${inboxN}`,
+      cls: 'read',
+      title: inboxN > 1 ? `${toFaDigits(inboxN)} پیغام خوانده‌نشده از کلینیک` : 'یک پیغام خوانده‌نشده از کلینیک',
+      body: 'پیغام‌های کلینیک را ببین.',
+      cta: 'دیدن پیغام‌ها',
+      action: () => router.push('/messages'),
+    })
+  }
   for (const pop of home.value?.popups || []) {
     const title = String(pop.title || '')
     const looksLikeOverCap = /سقف|عبور/.test(title)
@@ -294,27 +324,123 @@ const notices = computed(() => {
       action: () => router.push(`/blog/${art.slug}`),
     })
   }
+  if (care.value?.evaluation_due) {
+    list.push({
+      id: `eval-${care.value.evaluation_due.days_left}-${day}`,
+      cls: 'due',
+      title: 'وقت ارزیابی و جلسهٔ بعدی',
+      body: `تا ${toFaDigits(care.value.evaluation_due.days_left)} روز آینده برای InBody، اندازه‌گیری و جلسهٔ بعدی به کلینیک بیا.`,
+      cta: 'هماهنگی',
+      action: () => router.push('/chat'),
+    })
+  }
+  if (care.value?.checkin && !checkinDone.value) {
+    list.push({
+      id: `checkin-${day}`,
+      cls: 'read',
+      title: care.value.checkin.title || 'حالت چطوره؟',
+      body: 'با یک لمس به ما بگو؛ اگر خوب نیستی مشاورت زود پیگیری می‌کند.',
+      cta: 'جواب بده',
+      action: () => {
+        centerOpen.value = false
+        checkinOpen.value = true
+      },
+    })
+  }
+  if (care.value?.day_report) {
+    const r = care.value.day_report
+    list.push({
+      id: `report-${r.day}`,
+      cls: r.tone === 'good' ? 'read' : 'due',
+      title: r.day === todayIso.value ? 'گزارش امروز' : 'گزارش دیروز',
+      body: r.text,
+      cta: 'باشه',
+      action: () => dismissNotice(`report-${r.day}`),
+    })
+  }
   return list.filter((n) => !dismissedNotices.value.includes(n.id))
 })
 
-const currentNotice = computed(() => {
-  if (!notices.value.length) return null
-  return notices.value[noticeIdx.value % notices.value.length]
-})
+// ---------- notification center (bell) + "new message" popup ----------
+const centerOpen = ref(false)
+const checkinOpen = ref(false)
+const seenNotices = ref<string[]>([])
+const alertedNotices = ref<string[]>([])
+const newPopup = ref<Array<{ id: string; title: string; cls: string }>>([])
+const storeKey = (k: string) => (auth.client?.id != null ? `heidari.client.${k}.${auth.client.id}` : null)
+function readIds(k: string): string[] {
+  const key = storeKey(k)
+  try {
+    const v = key ? JSON.parse(localStorage.getItem(key) || '[]') : []
+    return Array.isArray(v) ? v.filter((x: unknown): x is string => typeof x === 'string').slice(-300) : []
+  } catch {
+    return []
+  }
+}
+function writeIds(k: string, ids: string[]) {
+  const key = storeKey(k)
+  if (key) localStorage.setItem(key, JSON.stringify(ids.slice(-300)))
+}
+watch(
+  () => auth.client?.id,
+  () => {
+    seenNotices.value = readIds('seenNotices')
+    alertedNotices.value = readIds('alertedNotices')
+  },
+  { immediate: true },
+)
+const unseenNotices = computed(() => notices.value.filter((n) => !seenNotices.value.includes(n.id)))
 
-function nextNotice() {
-  noticeIdx.value++
+/** counters like chat-3 also cover chat-1 and chat-2 (reading one message must not re-alert) */
+function expandIds(id: string): string[] {
+  const m = /^(chat|inbox)-(\d+)$/.exec(id)
+  if (!m) return [id]
+  return Array.from({ length: Number(m[2]) }, (_, i) => `${m[1]}-${i + 1}`)
 }
 
-/** ✕ closes every current notice at once and they don't come back */
-async function dismissCurrentNotice() {
+// started on mount: `notices` reads blocks declared further down in this file
+onMounted(() => watch(
+  () => unseenNotices.value.map((n) => n.id).join('|'),
+  () => {
+    if (!home.value || !isTodaySelected.value) return
+    const fresh = unseenNotices.value.filter((n) => !alertedNotices.value.includes(n.id))
+    if (!fresh.length) return
+    alertedNotices.value = Array.from(new Set([...alertedNotices.value, ...fresh.flatMap((n) => expandIds(n.id))]))
+    writeIds('alertedNotices', alertedNotices.value)
+    if (centerOpen.value) return
+    newPopup.value = fresh.map((n) => ({ id: n.id, title: n.title, cls: n.cls }))
+    playChime()
+  },
+  { immediate: true },
+))
+
+function openCenter() {
+  newPopup.value = []
+  centerOpen.value = true
+  seenNotices.value = Array.from(new Set([...seenNotices.value, ...notices.value.flatMap((n) => expandIds(n.id))]))
+  writeIds('seenNotices', seenNotices.value)
+}
+
+function runNotice(n: { id: string; action: () => void }) {
+  if (n.id.startsWith('pop-')) dismissNotice(n.id)
+  if (!n.id.startsWith('checkin-')) centerOpen.value = false
+  n.action()
+}
+
+function dismissNotice(id: string) {
+  const next = Array.from(new Set([...dismissedNotices.value, id]))
+  dismissedNotices.value = next
+  persistDismissedNotices(next)
+  if (id.startsWith('pop-')) clientApi.post(`/inbox/${id.slice(4)}/read`, null, { headers: { 'X-Silent': '1' } }).catch(() => null)
+}
+
+/** "پاک کردن همه": every current notification goes away and doesn't come back */
+async function clearAllNotices() {
   const ids = notices.value.map((n) => n.id)
   if (!ids.length) return
   const next = Array.from(new Set([...dismissedNotices.value, ...ids]))
   dismissedNotices.value = next
   persistDismissedNotices(next)
-  noticeIdx.value = 0
-  // Inbox popups: also mark seen on server so they never return in /home/today
   await Promise.all(
     ids
       .filter((id) => id.startsWith('pop-'))
@@ -481,6 +607,7 @@ async function sendCheckin() {
   try {
     await clientApi.post(`/care/checkins/${care.value.checkin.id}`, { response: checkinPick.value, note: checkinNote.value.trim() || null })
     checkinDone.value = true
+    checkinOpen.value = false
     toast.ok(checkinPick.value === 'good' ? 'خیلی خوشحالیم! همین‌طور ادامه بده 🌿' : 'ممنون که گفتی؛ مشاورت به‌زودی پیام می‌دهد.')
   } catch (err) {
     toast.error(extractErrorMessage(err))
@@ -552,29 +679,6 @@ onMounted(() => {
       </div>
 
       <!-- floating in-page notice card -->
-      <Transition name="ntc" mode="out-in">
-      <div v-if="currentNotice" :key="currentNotice.id" class="toast" :class="currentNotice.cls" role="status" aria-live="polite" data-testid="home-notice">
-        <span class="t-ico" aria-hidden="true">
-          <svg v-if="currentNotice.cls === 'read'" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z" /><path d="m4 7 8 6 8-6" /></svg>
-          <svg v-else width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z" /><path d="M10 20a2 2 0 0 0 4 0" /></svg>
-        </span>
-        <div class="t-main">
-          <span class="t-title">{{ currentNotice.title }}</span>
-          <span class="t-body">{{ currentNotice.body }}</span>
-          <span class="t-actions">
-            <button type="button" class="t-cta" @click="currentNotice.action">{{ currentNotice.cta }}</button>
-            <button v-if="notices.length > 1" type="button" class="t-next" @click="nextNotice">
-              بعدی
-              <span class="t-dots" aria-hidden="true"><i v-for="(n, i) in notices" :key="n.id" :class="{ on: i === noticeIdx % notices.length }" /></span>
-            </button>
-          </span>
-        </div>
-        <button type="button" class="t-close" :aria-label="notices.length > 1 ? 'بستن همهٔ پیغام‌ها' : 'بستن پیغام'" data-testid="home-notice-close" @click="dismissCurrentNotice">
-          <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
-        </button>
-      </div>
-      </Transition>
-
       <!-- header: greeting + logo + bell (layout from the clinic's design) -->
       <header class="hdr up">
         <div class="user-box">
@@ -588,166 +692,19 @@ onMounted(() => {
           <router-link to="/blog" aria-label="مقاله‌ها و آموزش">
             <img :src="logoHd" alt="لوگوی Heidari Diet" class="hdr-logo" />
           </router-link>
-          <router-link to="/messages" class="icon-btn" aria-label="پیغام‌ها">
+          <button type="button" class="icon-btn bell-btn" :class="{ ring: unseenNotices.length > 0 }" :aria-label="`اعلان‌ها${unseenNotices.length ? ` — ${unseenNotices.length} جدید` : ''}`" data-testid="home-bell" @click="openCenter">
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z" />
               <path d="M10 20a2 2 0 0 0 4 0" />
             </svg>
-            <span v-if="(home?.unread_inbox || 0) > 0" aria-hidden="true" class="bell-dot" />
-          </router-link>
+            <span v-if="unseenNotices.length" aria-hidden="true" class="bell-count">{{ toFaDigits(unseenNotices.length) }}</span>
+          </button>
         </div>
       </header>
 
       <!-- invitation to turn on real phone notifications (hidden once on / dismissed) -->
       <PushCard variant="home" />
       <WelcomeGuide />
-
-      <!-- hero banner -->
-      <section class="hero up" aria-label="کلینیک حیدری" style="animation-delay: 0.03s">
-        <div class="hero-txt">
-          <h2>{{ banner.title }}</h2>
-          <p>{{ banner.subtitle }}</p>
-          <router-link :to="banner.url || '/blog'" class="hero-cta">
-            <span class="hc-arrow" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-            </span>
-            {{ banner.cta }}
-          </router-link>
-        </div>
-        <img src="/assets/2868d8d23f989ae00bfdeaca8e32cc49.jpg" alt="" class="hero-img" loading="lazy" />
-        <span class="hero-tag" aria-hidden="true">SLIMMER<br />HEALTHIER<br />HAPPIER<br />YOU</span>
-      </section>
-
-      <!-- quick actions -->
-      <nav class="quick up" aria-label="دسترسی سریع" style="animation-delay: 0.06s">
-        <button type="button" class="qk" data-testid="quick-log" @click="openLogChoose()">
-          <span class="qk-ic" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-1.5-2.2-5.5-2.4-6.8.6-1.4 3.3.6 8.4 3.3 11.2 1 1 2.2 1 3.5.3 1.3.7 2.5.7 3.5-.3 2.7-2.8 4.7-7.9 3.3-11.2C17.5 4.6 13.5 4.8 12 7z" /><path d="M12 7c0-2 1-3.5 3-4" /></svg>
-          </span>
-          <b>ثبت غذا</b>
-          <small>کالری‌شماری</small>
-        </button>
-        <router-link to="/progress" class="qk" data-testid="quick-progress">
-          <span class="qk-ic" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="4" /><path d="M8.5 9.5a4.6 4.6 0 0 1 7 0" /><path d="M12 9.5l1.3-1.6" /></svg>
-          </span>
-          <b>وزن و اندازه‌ها</b>
-          <small>InBody و بدن من</small>
-        </router-link>
-        <router-link to="/sessions" class="qk" data-testid="quick-sessions">
-          <span class="qk-ic" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3" /><path d="M8 3v4M16 3v4M3.5 10h17" /><path d="M8 14h2M14 14h2M8 17h2" /></svg>
-          </span>
-          <b>جلسات من</b>
-          <small>و مراقبت‌ها</small>
-        </router-link>
-        <router-link to="/blog" class="qk">
-          <span class="qk-ic" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13.5C7 18 10 18.5 12 20c2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z" /><path d="M12 6.5V20" /></svg>
-          </span>
-          <b>آموزش‌ها</b>
-          <small>مراقبت و نکات</small>
-        </router-link>
-      </nav>
-
-      <!-- progress since day one -->
-      <section class="prog up" aria-label="پیشرفت شما" style="animation-delay: 0.09s" data-testid="home-progress">
-        <div class="prog-hdr">
-          <span class="prog-ic" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8" /><path d="M15 7h6v6" /></svg>
-          </span>
-          <div class="prog-t">
-            <b>پیشرفت شما</b>
-            <span>از روز اول تا امروز</span>
-          </div>
-          <router-link to="/progress" class="prog-more">
-            مشاهدهٔ جزئیات
-            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6" /></svg>
-          </router-link>
-        </div>
-        <dl class="prog-stats">
-          <div v-for="p in progressStats" :key="p.k">
-            <dt>{{ p.label }}</dt>
-            <dd dir="ltr" :class="p.cls">
-              <template v-if="p.delta !== null">{{ p.text }} <span class="arr" aria-hidden="true">{{ p.arrow }}</span></template>
-              <template v-else>—</template>
-            </dd>
-            <small v-if="p.delta === null">{{ p.empty }}</small>
-            <small v-else-if="p.note">{{ p.note }}</small>
-          </div>
-        </dl>
-      </section>
-
-      <!-- day 40: time for evaluation -->
-      <section v-if="care?.evaluation_due" class="eval up" role="status">
-        <span class="ev-ic" aria-hidden="true">📅</span>
-        <div class="ev-t">
-          <b>وقت ارزیابی و جلسهٔ بعدی</b>
-          <span>تا {{ toFaDigits(care.evaluation_due.days_left) }} روز آینده برای InBody، اندازه‌گیری و جلسهٔ بعدی به کلینیک بیا.</span>
-        </div>
-        <router-link to="/chat" class="ev-cta">هماهنگی</router-link>
-      </section>
-
-      <!-- periodic "how are you?" -->
-      <section v-if="care?.checkin && !checkinDone" class="checkin glass up" aria-labelledby="ci-title" data-testid="home-checkin">
-        <h2 id="ci-title">{{ care.checkin.title || 'حالت چطوره؟' }}</h2>
-        <p>با یک لمس به ما بگو؛ اگر خوب نیستی مشاورت زود پیگیری می‌کند.</p>
-        <div class="ci-opts">
-          <button type="button" :class="{ on: checkinPick === 'good' }" @click="pickCheckin('good')"><span>😊</span>خوبم</button>
-          <button type="button" :class="{ on: checkinPick === 'ok' }" @click="pickCheckin('ok')"><span>😐</span>معمولی</button>
-          <button type="button" :class="{ on: checkinPick === 'bad' }" @click="pickCheckin('bad')"><span>😔</span>خوب نیستم</button>
-        </div>
-        <template v-if="checkinPick && checkinPick !== 'good'">
-          <textarea v-model="checkinNote" rows="2" placeholder="اگر دوست داری بنویس چه حسی داری یا چه مشکلی هست…" />
-        </template>
-        <button v-if="checkinPick" type="button" class="ci-send" :disabled="checkinSending" @click="sendCheckin">{{ checkinSending ? 'در حال ارسال…' : 'ارسال' }}</button>
-      </section>
-
-      <!-- next clinic session -->
-      <router-link v-if="care?.next_session" to="/sessions" class="session glass up" data-testid="home-next-session" style="animation-delay: 0.12s">
-        <span class="ses-art" aria-hidden="true">
-          <svg width="58" height="58" viewBox="0 0 64 64" fill="none">
-            <rect x="10" y="8" width="44" height="48" rx="14" fill="#e3efe8" />
-            <rect x="17" y="15" width="30" height="22" rx="7" fill="#0f4a37" />
-            <path d="M32 19v14M26 22l12 8M38 22l-12 8" stroke="#bfe6d4" stroke-width="2" stroke-linecap="round" />
-            <rect x="20" y="42" width="24" height="6" rx="3" fill="#2a8a66" opacity="0.5" />
-          </svg>
-        </span>
-        <span class="ses-main">
-          <span class="ses-k">
-            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3" /><path d="M8 3v4M16 3v4M3.5 10h17" /></svg>
-            جلسهٔ بعدی شما
-          </span>
-          <b class="ses-t">{{ care.next_session.treatment }}<template v-if="care.next_session.area"> – {{ care.next_session.area }}</template></b>
-          <span class="ses-d">{{ sessionDateLabel }} | ساعت {{ toFaDigits(care.next_session.time) }}</span>
-        </span>
-        <span class="ses-count" :class="{ word: !sessionCountdown?.n }" aria-hidden="false">
-          <b v-if="sessionCountdown?.n">{{ sessionCountdown.n }}</b>
-          <small>{{ sessionCountdown?.t }}</small>
-        </span>
-      </router-link>
-      <router-link v-else-if="care" to="/sessions" class="session glass up none" data-testid="home-no-session" style="animation-delay: 0.12s">
-        <span class="ses-main">
-          <span class="ses-k">جلسهٔ بعدی</span>
-          <b class="ses-t">هنوز تعیین نشده</b>
-          <span class="ses-d">برای درخواست جلسه بزن</span>
-        </span>
-        <span class="ses-req">+ درخواست</span>
-      </router-link>
-
-      <!-- water -->
-      <section v-if="care?.water?.enabled" id="water" class="water up" :class="{ full: waterFull }" aria-label="آب امروز" data-testid="home-water" style="animation-delay: 0.14s">
-        <span class="w-drop" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5S5 10.2 5 14.6A7 7 0 0 0 19 14.6C19 10.2 12 2.5 12 2.5z" /></svg>
-        </span>
-        <span class="w-main">
-          <b>{{ waterFull ? 'آفرین! آب امروزت کامل شد 💚' : 'یادت نره امروز آب کافی بنوشی!' }}</b>
-          <span class="w-dots" aria-hidden="true"><i v-for="n in waterTarget" :key="n" :class="{ on: n <= waterGlasses }" /></span>
-        </span>
-        <span class="w-amt"><b>{{ waterLiters }}</b>/{{ waterTargetLiters }} لیتر</span>
-        <button v-if="waterGlasses > 0" type="button" class="w-btn minus" aria-label="یک لیوان کم کن" @click="addWater(-1)">−</button>
-        <button type="button" class="w-btn" aria-label="یک لیوان آب نوشیدم" data-testid="water-plus" @click="addWater(1)">+</button>
-      </section>
 
       <!-- week strip -->
       <nav class="up week-strip" aria-label="روزهای هفته" style="animation-delay: 0.16s">
@@ -835,27 +792,6 @@ onMounted(() => {
         </div>
       </section>
 
-      <!-- walk check + day report -->
-      <section v-if="care?.walk?.enabled" id="walk" class="walk glass up" aria-labelledby="walk-title" data-testid="home-walk">
-        <span class="wk-ic" aria-hidden="true">🚶‍♀️</span>
-        <div class="wk-t">
-          <h2 id="walk-title">{{ walkTitle }}</h2>
-          <span>هدف: دست‌کم {{ toFaDigits(care.walk.minutes) }} دقیقه پیاده‌روی</span>
-        </div>
-        <div class="wk-btns">
-          <button type="button" :class="{ on: care.walk.walked === true }" data-testid="walk-yes" @click="setWalk(true)">✓ کردم</button>
-          <button type="button" :class="{ on: care.walk.walked === false, no: true }" @click="setWalk(false)">نکردم</button>
-        </div>
-      </section>
-
-      <section v-if="care?.day_report" class="report up" :class="care.day_report.tone" aria-label="گزارش روز">
-        <span class="rp-ic" aria-hidden="true">{{ care.day_report.tone === 'good' ? '🌿' : '💡' }}</span>
-        <div>
-          <b>{{ care.day_report.day === todayIso ? 'گزارش امروز' : 'گزارش دیروز' }}</b>
-          <p>{{ care.day_report.text }}</p>
-        </div>
-      </section>
-
       <!-- meals -->
       <section aria-labelledby="meals-title" class="meals-sec">
         <div class="up meals-hdr" style="animation-delay: 0.24s">
@@ -902,25 +838,69 @@ onMounted(() => {
         </button>
       </section>
 
-      <!-- before/after + nutrition guide -->
-      <div class="duo up">
-        <router-link to="/progress?tab=body" class="duo-card">
-          <span class="duo-art body" aria-hidden="true">
-            <BodySchematic :gender="care?.body?.gender" :height-cm="care?.body?.height_cm" :weight-kg="care?.body?.weight_kg" :start-weight-kg="care?.body?.start_weight_kg" :first="care?.body?.first" :latest="care?.body?.latest" :labels="false" compact />
-          </span>
-          <span class="duo-t">
+      <!-- today's small habits -->
+      <section v-if="care?.water?.enabled" id="water" class="water up" :class="{ full: waterFull }" aria-label="آب امروز" data-testid="home-water" style="animation-delay: 0.14s">
+        <span class="w-drop" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5S5 10.2 5 14.6A7 7 0 0 0 19 14.6C19 10.2 12 2.5 12 2.5z" /></svg>
+        </span>
+        <span class="w-main">
+          <b>{{ waterFull ? 'آفرین! آب امروزت کامل شد 💚' : 'یادت نره امروز آب کافی بنوشی!' }}</b>
+          <span class="w-dots" aria-hidden="true"><i v-for="n in waterTarget" :key="n" :class="{ on: n <= waterGlasses }" /></span>
+        </span>
+        <span class="w-amt"><b>{{ waterLiters }}</b>/{{ waterTargetLiters }} لیتر</span>
+        <button v-if="waterGlasses > 0" type="button" class="w-btn minus" aria-label="یک لیوان کم کن" @click="addWater(-1)">−</button>
+        <button type="button" class="w-btn" aria-label="یک لیوان آب نوشیدم" data-testid="water-plus" @click="addWater(1)">+</button>
+      </section>
+
+      
+      <section v-if="care?.walk?.enabled" id="walk" class="walk glass up" aria-labelledby="walk-title" data-testid="home-walk">
+        <span class="wk-ic" aria-hidden="true">🚶‍♀️</span>
+        <div class="wk-t">
+          <h2 id="walk-title">{{ walkTitle }}</h2>
+          <span>هدف: دست‌کم {{ toFaDigits(care.walk.minutes) }} دقیقه پیاده‌روی</span>
+        </div>
+        <div class="wk-btns">
+          <button type="button" :class="{ on: care.walk.walked === true }" data-testid="walk-yes" @click="setWalk(true)">✓ کردم</button>
+          <button type="button" :class="{ on: care.walk.walked === false, no: true }" @click="setWalk(false)">نکردم</button>
+        </div>
+      </section>
+
+      <!-- everything else: one tap away -->
+      <section class="more up" aria-labelledby="more-title">
+        <h2 id="more-title">دسترسی‌ها</h2>
+        <div class="more-grid">
+          <router-link to="/progress" class="mg" data-testid="quick-progress">
+            <span class="mg-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="4" /><path d="M8.5 9.5a4.6 4.6 0 0 1 7 0" /><path d="M12 9.5l1.3-1.6" /></svg></span>
+            <b>وزن و اندازه‌ها</b>
+            <small dir="auto">{{ progressStats[0]?.delta ? progressStats[0].text : 'InBody و بدن من' }}</small>
+          </router-link>
+          <router-link to="/sessions" class="mg" data-testid="quick-sessions">
+            <span class="mg-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3" /><path d="M8 3v4M16 3v4M3.5 10h17" /></svg></span>
+            <b>جلسات</b>
+            <small>{{ care?.next_session ? `جلسهٔ بعد: ${sessionCountdown?.n ? sessionCountdown.n + ' ' : ''}${sessionCountdown?.t || ''}` : 'درخواست جلسه' }}</small>
+          </router-link>
+          <router-link to="/progress?tab=body" class="mg">
+            <span class="mg-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.2" /><path d="M8 21l1-7-2-4h10l-2 4 1 7" /></svg></span>
             <b>قبل و بعد</b>
-            <small>پیشرفت بدنت را ببین</small>
-          </span>
-        </router-link>
-        <router-link :to="home?.featured_article ? `/blog/${home.featured_article.slug}` : '/blog'" class="duo-card">
-          <img :src="home?.featured_article?.cover_url || '/assets/ec0b5230fa33aa3af0511a1ea5aabcb8.jpg'" alt="" class="duo-art" loading="lazy" />
-          <span class="duo-t">
-            <b>{{ home?.featured_article ? 'مقالهٔ امروز' : 'راهنمای تغذیهٔ سالم' }}</b>
-            <small>{{ home?.featured_article?.title || 'نکته‌های کاربردی برای نتیجهٔ بهتر' }}</small>
-          </span>
-        </router-link>
-      </div>
+            <small>پیشرفت بدنت</small>
+          </router-link>
+          <router-link to="/blog" class="mg">
+            <span class="mg-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13.5C7 18 10 18.5 12 20c2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z" /><path d="M12 6.5V20" /></svg></span>
+            <b>آموزش‌ها</b>
+            <small>مقاله و ویدئو</small>
+          </router-link>
+          <router-link to="/chat" class="mg">
+            <span class="mg-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /></svg></span>
+            <b>گفتگو</b>
+            <small>با کارشناس</small>
+          </router-link>
+          <router-link to="/messages" class="mg">
+            <span class="mg-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z" /><path d="m4 7 8 6 8-6" /></svg></span>
+            <b>پیغام‌ها</b>
+            <small>از کلینیک</small>
+          </router-link>
+        </div>
+      </section>
 
       <!-- meal detail sheet -->
       <div v-if="activeSheetMeal" class="modal-root">
@@ -1004,6 +984,84 @@ onMounted(() => {
           </div>
         </section>
       </div>
+
+      <!-- notification center -->
+      <Transition name="nc">
+        <div v-if="centerOpen" class="nc-root" data-testid="notif-center">
+          <button type="button" class="nc-scrim" aria-label="بستن" @click="centerOpen = false" />
+          <section class="nc-sheet" role="dialog" aria-modal="true" aria-labelledby="nc-title">
+            <span class="nc-handle" aria-hidden="true" />
+            <div class="nc-hdr">
+              <h2 id="nc-title">اعلان‌ها</h2>
+              <button v-if="notices.length" type="button" class="nc-clear" @click="clearAllNotices">پاک کردن همه</button>
+              <button type="button" class="nc-x" aria-label="بستن" @click="centerOpen = false">
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+              </button>
+            </div>
+            <ul v-if="notices.length" class="nc-list">
+              <li v-for="n in notices" :key="n.id" class="nc-item" :class="n.cls">
+                <span class="nc-ic" aria-hidden="true">
+                  <svg v-if="n.cls === 'chat'" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /></svg>
+                  <svg v-else-if="n.cls === 'read'" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z" /><path d="m4 7 8 6 8-6" /></svg>
+                  <svg v-else width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5" /><path d="M12 9.5V13l2.5 2M9 3h6" /></svg>
+                </span>
+                <div class="nc-t">
+                  <b>{{ n.title }}</b>
+                  <span>{{ n.body }}</span>
+                  <button type="button" class="nc-cta" @click="runNotice(n)">{{ n.cta }}</button>
+                </div>
+                <button type="button" class="nc-del" aria-label="حذف این اعلان" @click="dismissNotice(n.id)">
+                  <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                </button>
+              </li>
+            </ul>
+            <div v-else class="nc-empty">
+              <span aria-hidden="true">🌿</span>
+              <b>اعلان تازه‌ای نداری</b>
+              <small>هر پیغام یا یادآوری جدید اینجا می‌آید.</small>
+            </div>
+            <router-link to="/messages" class="nc-all" @click="centerOpen = false">همهٔ پیغام‌های کلینیک</router-link>
+          </section>
+        </div>
+      </Transition>
+
+      <!-- "you have a new message" popup -->
+      <Transition name="np">
+        <div v-if="newPopup.length" class="np-root" role="alertdialog" aria-modal="true" aria-labelledby="np-title" data-testid="new-popup">
+          <button type="button" class="nc-scrim" aria-label="بعداً" @click="newPopup = []" />
+          <section class="np-card">
+            <span class="np-bell" aria-hidden="true">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z" /><path d="M10 20a2 2 0 0 0 4 0" /></svg>
+              <i>{{ toFaDigits(newPopup.length) }}</i>
+            </span>
+            <h2 id="np-title">{{ newPopup.length > 1 ? `${toFaDigits(newPopup.length)} اعلان جدید داری` : 'پیغام جدید داری' }}</h2>
+            <ul class="np-list">
+              <li v-for="n in newPopup.slice(0, 3)" :key="n.id" :class="n.cls">{{ n.title }}</li>
+            </ul>
+            <button type="button" class="np-go" data-testid="new-popup-open" @click="openCenter">دیدن اعلان‌ها</button>
+            <button type="button" class="np-later" @click="newPopup = []">بعداً</button>
+          </section>
+        </div>
+      </Transition>
+
+      <!-- "how are you?" (from the notification center) -->
+      <Transition name="nc">
+        <div v-if="checkinOpen && care?.checkin && !checkinDone" class="nc-root">
+          <button type="button" class="nc-scrim" aria-label="بستن" @click="checkinOpen = false" />
+          <section class="nc-sheet checkin" role="dialog" aria-modal="true" aria-labelledby="ci-title" data-testid="home-checkin">
+            <span class="nc-handle" aria-hidden="true" />
+            <h2 id="ci-title">{{ care.checkin.title || 'حالت چطوره؟' }}</h2>
+            <p>با یک لمس به ما بگو؛ اگر خوب نیستی مشاورت زود پیگیری می‌کند.</p>
+            <div class="ci-opts">
+              <button type="button" :class="{ on: checkinPick === 'good' }" @click="pickCheckin('good')"><span>😊</span>خوبم</button>
+              <button type="button" :class="{ on: checkinPick === 'ok' }" @click="pickCheckin('ok')"><span>😐</span>معمولی</button>
+              <button type="button" :class="{ on: checkinPick === 'bad' }" @click="pickCheckin('bad')"><span>😔</span>خوب نیستم</button>
+            </div>
+            <textarea v-if="checkinPick && checkinPick !== 'good'" v-model="checkinNote" rows="2" placeholder="اگر دوست داری بنویس چه حسی داری یا چه مشکلی هست…" />
+            <button v-if="checkinPick" type="button" class="ci-send" :disabled="checkinSending" @click="sendCheckin">{{ checkinSending ? 'در حال ارسال…' : 'ارسال' }}</button>
+          </section>
+        </div>
+      </Transition>
 
       <!-- LogChoose Bottom Sheet overlay -->
       <LogChooseSheet
@@ -2004,4 +2062,64 @@ onMounted(() => {
   .qk b { font-size: 11px; }
   .hero-txt h2 { font-size: 18px; }
 }
+
+/* bell */
+.bell-btn { position: relative; border: 0; cursor: pointer; font: inherit; }
+.bell-count { position: absolute; top: -4px; left: -4px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; display: grid; place-items: center; background: #c8412f; color: #fff; font-size: 11px; font-weight: 900; box-shadow: 0 0 0 2px #fff; }
+.bell-btn.ring svg { animation: bell-ring 2.4s ease-in-out infinite; transform-origin: 50% 10%; }
+@keyframes bell-ring { 0%, 70%, 100% { transform: rotate(0); } 74% { transform: rotate(14deg); } 80% { transform: rotate(-12deg); } 86% { transform: rotate(8deg); } 92% { transform: rotate(-4deg); } }
+/* notification center */
+.nc-root, .np-root { position: fixed; inset: 0; z-index: 70; display: flex; justify-content: center; align-items: flex-end; }
+.np-root { align-items: center; padding: 24px; z-index: 75; }
+.nc-scrim { position: absolute; inset: 0; border: 0; background: rgb(8 30 23 / 0.45); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.nc-sheet { position: relative; width: 100%; max-width: 440px; max-height: calc(88dvh - env(safe-area-inset-top, 0px)); overflow-y: auto; box-sizing: border-box; padding: 10px 16px calc(18px + env(safe-area-inset-bottom, 0px)); border-radius: 26px 26px 0 0; background: #fbfaf7; display: flex; flex-direction: column; gap: 12px; }
+.nc-handle { align-self: center; width: 42px; height: 5px; border-radius: 3px; background: rgb(13 42 33 / 0.15); }
+.nc-hdr { display: flex; align-items: center; gap: 8px; }
+.nc-hdr h2 { margin: 0; flex: 1; font-size: 17px; font-weight: 900; }
+.nc-clear { border: 0; background: transparent; color: #a4321f; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; padding: 6px; }
+.nc-x, .nc-del { border: 0; display: grid; place-items: center; cursor: pointer; color: #6a776f; background: rgb(13 42 33 / 0.06); }
+.nc-x { width: 32px; height: 32px; border-radius: 10px; }
+.nc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.nc-item { --tc: #1b6e52; display: flex; align-items: flex-start; gap: 10px; padding: 12px; border-radius: 16px; background: #fff; border: 1px solid rgb(13 42 33 / 0.06); }
+.nc-item.missed { --tc: #c8412f; }
+.nc-item.due { --tc: #c9962a; }
+.nc-item.chat { --tc: #3d5f86; }
+.nc-ic { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; color: var(--tc); background: color-mix(in srgb, var(--tc) 12%, white); }
+.nc-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.nc-t b { font-size: 13.5px; font-weight: 900; color: #0d2a21; }
+.nc-t span { font-size: 12px; line-height: 1.8; color: #5d6a63; }
+.nc-cta { align-self: flex-start; margin-top: 6px; border: 0; padding: 7px 13px; border-radius: 10px; background: var(--tc); color: #fff; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+.nc-del { width: 24px; height: 24px; border-radius: 8px; flex: 0 0 auto; }
+.nc-empty { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 26px 0 10px; text-align: center; }
+.nc-empty span { font-size: 30px; }
+.nc-empty b { font-size: 14px; }
+.nc-empty small { font-size: 12px; color: #6a776f; }
+.nc-all { align-self: center; padding: 8px 14px; font-size: 12.5px; font-weight: 800; color: #1b6e52; text-decoration: none; }
+.nc-sheet.checkin h2 { margin: 0; font-size: 17px; font-weight: 900; }
+.nc-sheet.checkin p { margin: 0; font-size: 12.5px; line-height: 1.9; color: #5d6a63; }
+.nc-enter-active, .nc-leave-active { transition: opacity 0.25s; }
+.nc-enter-active .nc-sheet, .nc-leave-active .nc-sheet { transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.nc-enter-from, .nc-leave-to { opacity: 0; }
+.nc-enter-from .nc-sheet, .nc-leave-to .nc-sheet { transform: translateY(40px); }
+/* new message popup */
+.np-card { position: relative; width: 100%; max-width: 330px; padding: 26px 20px 16px; border-radius: 26px; background: #fff; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; box-shadow: 0 30px 60px -24px rgb(8 30 23 / 0.6); }
+.np-bell { position: relative; width: 66px; height: 66px; border-radius: 22px; display: grid; place-items: center; color: #fff; background: linear-gradient(150deg, #1b6e52, #0f4a37); box-shadow: 0 14px 28px -12px rgb(15 74 55 / 0.8); margin-bottom: 4px; }
+.np-bell svg { animation: bell-ring 1.6s ease-in-out infinite; transform-origin: 50% 10%; }
+.np-bell i { position: absolute; top: -6px; left: -6px; min-width: 24px; height: 24px; border-radius: 12px; display: grid; place-items: center; background: #c8412f; color: #fff; font-style: normal; font-size: 12px; font-weight: 900; box-shadow: 0 0 0 3px #fff; }
+.np-card h2 { margin: 0; font-size: 18px; font-weight: 900; color: #0d2a21; }
+.np-list { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: #4b5a52; line-height: 1.8; }
+.np-go { width: 100%; height: 48px; border: 0; border-radius: 15px; background: linear-gradient(150deg, #1b6e52, #0f4a37); color: #fff; font: inherit; font-size: 14px; font-weight: 900; cursor: pointer; }
+.np-later { border: 0; background: transparent; color: #6a776f; font: inherit; font-size: 13px; font-weight: 700; padding: 8px; cursor: pointer; }
+.np-enter-active, .np-leave-active { transition: opacity 0.25s; }
+.np-enter-active .np-card { transition: transform 0.35s cubic-bezier(0.2, 1.3, 0.4, 1); }
+.np-enter-from, .np-leave-to { opacity: 0; }
+.np-enter-from .np-card { transform: scale(0.85); }
+/* everything else grid */
+.more { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+.more h2 { margin: 0; font-size: 15px; font-weight: 900; }
+.more-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mg { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 6px 12px; border-radius: 18px; background: rgb(255 255 255 / 0.8); border: 1px solid rgb(255 255 255 / 0.9); box-shadow: 0 10px 24px -20px rgb(13 42 33 / 0.5); text-decoration: none; color: #0d2a21; text-align: center; min-width: 0; }
+.mg-ic { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; color: #1b6e52; background: rgb(27 110 82 / 0.09); margin-bottom: 2px; }
+.mg b { font-size: 12.5px; font-weight: 900; }
+.mg small { font-size: 10.5px; color: #6a776f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 </style>

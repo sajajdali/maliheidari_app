@@ -5,6 +5,7 @@
   RewriteRule ^client/v1(?:/|$) - [L]
   # Missing brand/static files must 404 (never return index.html as a fake image).
   RewriteRule ^(assets|icons|fonts)/ - [L]
+  RewriteRule ^apple-touch-icon - [L]
   RewriteRule ^index\.html$ - [L]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
@@ -17,4 +18,9 @@
     Header set Cache-Control "no-cache, no-store, must-revalidate"
     Header set Pragma "no-cache"
   </FilesMatch>
+</IfModule>
+
+# manifest needs its own type (iOS/Android read the app name and icons from it)
+<IfModule mod_mime.c>
+  AddType application/manifest+json .webmanifest
 </IfModule>
