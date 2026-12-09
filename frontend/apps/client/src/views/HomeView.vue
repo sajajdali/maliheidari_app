@@ -706,6 +706,22 @@ onMounted(() => {
       <PushCard variant="home" />
       <WelcomeGuide />
 
+      <!-- hero banner with her photo -->
+      <section class="hero up" aria-label="کلینیک حیدری" style="animation-delay: 0.03s" data-testid="home-hero">
+        <div class="hero-txt">
+          <h2>{{ banner.title }}</h2>
+          <p>{{ banner.subtitle }}</p>
+          <router-link :to="banner.url || '/blog'" class="hero-cta">
+            <span class="hc-arrow" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </span>
+            {{ banner.cta }}
+          </router-link>
+        </div>
+        <img src="/assets/2868d8d23f989ae00bfdeaca8e32cc49.jpg" alt="" class="hero-img" loading="lazy" />
+        <span class="hero-tag" aria-hidden="true">SLIMMER<br />HEALTHIER<br />HAPPIER<br />YOU</span>
+      </section>
+
       <!-- week strip -->
       <nav class="up week-strip" aria-label="روزهای هفته" style="animation-delay: 0.16s">
         <button type="button" class="arrow" aria-label="روز قبل" @click="shiftDay(-1)">
