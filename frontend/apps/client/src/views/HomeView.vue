@@ -103,6 +103,12 @@ const onPushArrived = () => loadHome(selectedDay.value || undefined, true)
 onMounted(() => window.addEventListener('hd-push', onPushArrived))
 onBeforeUnmount(() => window.removeEventListener('hd-push', onPushArrived))
 
+const selectedMonthLabel = computed(() => {
+  const iso = selectedDay.value || todayIso.value
+  if (!iso) return 'روزهای هفته'
+  const parts = formatJalaliFull(iso).split(' ') // «سه‌شنبه ۲۵ آذر ۱۴۰۵»
+  return parts.length >= 4 ? `${parts[parts.length - 2]} ${parts[parts.length - 1]}` : formatJalaliFull(iso)
+})
 const dateLabel = computed(() => (selectedDay.value ? formatJalaliFull(selectedDay.value) : ''))
 
 const DOT_COLORS: Record<string, string> = {
@@ -723,29 +729,48 @@ onMounted(() => {
       </section>
 
       <!-- week strip -->
-      <nav class="up week-strip" aria-label="روزهای هفته" style="animation-delay: 0.16s">
-        <button type="button" class="arrow" aria-label="روز قبل" @click="shiftDay(-1)">
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 6l6 6-6 6" />
-          </svg>
-        </button>
-        <button
-          v-for="d in weekStrip"
-          :key="d.iso"
-          type="button"
-          :class="d.cls"
-          @click="loadHome(d.iso)"
-        >
-          <span class="d1">{{ d.short }}</span>
-          <span class="d2">{{ d.num }}</span>
-          <span aria-hidden="true" class="d-dot" :style="{ background: d.dot }" />
-        </button>
-        <button type="button" class="arrow" aria-label="روز بعد" @click="shiftDay(1)">
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M15 6l-6 6 6 6" />
-          </svg>
-        </button>
-      </nav>
+      <section class="up wk" aria-label="انتخاب روز" style="animation-delay: 0.16s" data-testid="home-week">
+        <div class="wk-hdr">
+          <router-link to="/calendar" class="wk-title" aria-label="باز کردن تقویم ماه">
+            <span class="wk-cal" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3" /><path d="M8 3v4M16 3v4M3.5 10h17" /></svg>
+            </span>
+            <span class="wk-tt">
+              <b>{{ selectedMonthLabel }}</b>
+              <small>روی هر روز بزن تا گزارشش را ببینی</small>
+            </span>
+          </router-link>
+          <button v-if="!isTodaySelected" type="button" class="wk-today" @click="goToToday">امروز</button>
+          <div class="wk-nav">
+            <button type="button" aria-label="هفتهٔ قبل" @click="shiftDay(-7)">
+              <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+            </button>
+            <button type="button" aria-label="هفتهٔ بعد" @click="shiftDay(7)">
+              <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6" /></svg>
+            </button>
+          </div>
+        </div>
+        <div class="wk-days" role="tablist">
+          <button
+            v-for="d in weekStrip"
+            :key="d.iso"
+            type="button"
+            role="tab"
+            :aria-selected="d.cls.includes(' on')"
+            :class="d.cls"
+            @click="loadHome(d.iso)"
+          >
+            <span class="d1">{{ d.short === 'امروز' ? 'امروز' : d.short }}</span>
+            <span class="d2">{{ d.num }}</span>
+            <span aria-hidden="true" class="d-dot" :style="{ background: d.dot }" />
+          </button>
+        </div>
+        <div class="wk-key" aria-hidden="true">
+          <span><i style="background: #1b6e52" />در حد برنامه</span>
+          <span><i style="background: #d9a62b" />نزدیک سقف / ناقص</span>
+          <span><i style="background: #c8412f" />بیش از سقف</span>
+        </div>
+      </section>
 
       <!-- today's nutrition: calories bar + one bar per nutrient -->
       <section class="glass up nutri" aria-labelledby="nutri-title" style="animation-delay: 0.18s" data-testid="home-nutrition">
@@ -1288,93 +1313,32 @@ onMounted(() => {
   font-weight: 600;
   color: #5d6a63;
 }
-.week-strip {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.arrow {
-  width: 30px;
-  height: 52px;
-  border-radius: 12px;
-  border: 0;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  color: #0d2a21;
-  background: rgb(255 255 255 / 0.55);
-}
-.day {
-  width: 39px;
-  height: 52px;
-  border-radius: 16px;
-  border: 0;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  font-family: Vazirmatn, sans-serif;
-  background: transparent;
-  color: #4f5d56;
-  transition: background 0.25s, color 0.25s, transform 0.25s;
-}
-.day.on {
-  background: #0f4a37;
-  color: #ffffff;
-  box-shadow: 0 10px 22px -10px rgb(15 74 55 / 0.8);
-  transform: translateY(-2px);
-}
-.day.today {
-  box-shadow: inset 0 0 0 1.5px #c9a25a;
-  background: rgb(201 162 90 / 0.08);
-}
-.day.today .d1 {
-  font-size: 9px;
-  font-weight: 900;
-  color: #8a6a32;
-}
-.day.today.on {
-  background: #0f4a37;
-  color: #ffffff;
-  box-shadow: 0 10px 22px -10px rgb(15 74 55 / 0.8), 0 0 0 2px #c9a25a;
-}
-.day.today.on .d1 {
-  color: #f3dfaa;
-}
-.day.over {
-  background: #c8412f;
-  color: #ffffff;
-}
-.day.today.on.over {
-  background: #c8412f;
-}
-.day.near.on {
-  background: #b9861d;
-}
-.day.today.near.on {
-  background: #b9861d;
-}
-.day .d1 {
-  font-size: 11px;
-  font-weight: 600;
-}
-.day .d2 {
-  font-size: 15px;
-  font-weight: 800;
-}
-.d-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  margin-top: 1px;
-}
-.day.on .d-dot {
-  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.8);
-}
+.wk { padding: 12px 12px 10px; border-radius: 22px; background: rgb(255 255 255 / 0.78); border: 1px solid rgb(255 255 255 / 0.9); box-shadow: 0 12px 28px -22px rgb(13 42 33 / 0.5); }
+.wk-hdr { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.wk-title { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; text-decoration: none; color: #0d2a21; }
+.wk-cal { width: 34px; height: 34px; flex: 0 0 auto; border-radius: 11px; display: grid; place-items: center; color: #1b6e52; background: rgb(27 110 82 / 0.1); }
+.wk-tt { display: flex; flex-direction: column; min-width: 0; }
+.wk-tt b { font-size: 14px; font-weight: 900; }
+.wk-tt small { font-size: 10.5px; color: #7a867f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wk-today { border: 0; padding: 6px 11px; border-radius: 999px; background: #0f4a37; color: #fff; font: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; }
+.wk-nav { display: flex; gap: 4px; }
+.wk-nav button { width: 30px; height: 30px; border: 0; border-radius: 10px; display: grid; place-items: center; color: #3d4b44; background: rgb(13 42 33 / 0.05); cursor: pointer; }
+.wk-key { display: flex; justify-content: center; gap: 12px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgb(13 42 33 / 0.08); font-size: 10px; color: #7a867f; }
+.wk-key span { display: inline-flex; align-items: center; gap: 4px; }
+.wk-key i { width: 6px; height: 6px; border-radius: 50%; }
+.wk-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.day { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 0 6px; border: 0; border-radius: 14px; background: transparent; font: inherit; color: #0d2a21; cursor: pointer; transition: background 0.15s; }
+.day:hover { background: rgb(13 42 33 / 0.04); }
+.day .d1 { font-size: 10.5px; font-weight: 700; color: #8a968f; }
+.day .d2 { font-size: 16px; font-weight: 900; line-height: 1.3; }
+.d-dot { width: 5px; height: 5px; border-radius: 50%; }
+.day.today .d1 { color: #1b6e52; font-weight: 900; }
+.day.today:not(.on) .d2 { color: #1b6e52; }
+.day.on { background: #0f4a37; color: #fff; box-shadow: 0 8px 18px -10px rgb(15 74 55 / 0.9); }
+.day.on .d1 { color: rgb(255 255 255 / 0.75); }
+.day.on .d-dot { background: #f0cf86 !important; }
+.day.on.over { background: #a4321f; }
+.day.on.near { background: #9c6e0e; }
 .summary-card {
   border-radius: 28px;
   padding: 18px 16px 16px;
