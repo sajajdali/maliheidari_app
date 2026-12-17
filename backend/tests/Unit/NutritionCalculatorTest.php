@@ -25,12 +25,13 @@ it('prefers InBody BMR and recommended kcal when available', function () {
     expect($result['source'])->toBe('inbody')
         ->and($result['bmr_kcal'])->toBe(1450)
         ->and($result['maintenance_kcal'])->toBe(2250)
-        ->and($result['adjustment_kcal'])->toBe(-800)
-        ->and($result['daily_kcal'])->toBe(1450)
+        // clinic rule: women lose with recommended − 300
+        ->and($result['adjustment_kcal'])->toBe(-300)
+        ->and($result['daily_kcal'])->toBe(1950)
         ->and($result['below_bmr_warning'])->toBeFalse()
         ->and($result['protein_g'])->toBe(80)
-        ->and($result['fat_g'])->toBe(44)
-        ->and($result['fiber_g'])->toBe(20);
+        ->and($result['fat_g'])->toBe((int) round(1950 * 0.27 / 9))
+        ->and($result['fiber_g'])->toBe((int) round(1950 / 1000 * 14));
 });
 
 it('falls back to Mifflin-St Jeor when InBody values are absent', function () {
@@ -58,7 +59,8 @@ it('flags below_bmr_warning when target kcal drops under BMR', function () {
         'bmr_kcal' => 1500,
         'recommended_kcal' => 2100,
         'goal' => 'lose',
-        'pace' => 'fast', // -1000 => 1100 < 1500
+        'pace' => 'fast',
+        'override_kcal' => 1100, // expert sets 1100 < BMR 1500
     ]);
 
     expect($result['daily_kcal'])->toBe(1100)

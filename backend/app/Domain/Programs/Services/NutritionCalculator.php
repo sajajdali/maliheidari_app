@@ -85,6 +85,11 @@ class NutritionCalculator
             'maintain' => ['slow' => 0, 'medium' => 0, 'fast' => 0],
         ]);
         $adjustment = (int) ($adjustments[$goal][$pace] ?? 0);
+        // Clinic rule: weight loss = device's recommended calories (or maintenance) minus
+        // 300 kcal for women, 500 kcal for men — regardless of pace.
+        if ($goal === 'lose') {
+            $adjustment = -self::lossDeficit($gender);
+        }
 
         // 4. Target kcal rounded to nearest 10
         $rawTarget = isset($input['override_kcal']) && (int) $input['override_kcal'] > 0
@@ -182,5 +187,11 @@ class NutritionCalculator
         }
 
         return array_merge($calc, ['meals' => $meals]);
+    }
+
+    /** Daily deficit for weight loss: women 300, men 500 (unknown → 500). */
+    public static function lossDeficit(?string $gender): int
+    {
+        return $gender === 'female' ? 300 : 500;
     }
 }

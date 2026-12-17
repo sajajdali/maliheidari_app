@@ -4,7 +4,7 @@
  * First time: gender, age, height, wrist + today's weight. Later visits: only today's weight.
  * Server returns BMR, suggested calories and macros; staff confirms and goes on to activation.
  */
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { extractErrorMessage } from '@heidari/api'
 import { formatJalaliInputValue, parseJalaliToIso, toEnDigits, toFaDigits } from '@heidari/ui'
@@ -28,6 +28,37 @@ const confirming = ref(false)
 const TGT_KEYS = ['bmr_kcal', 'maintenance_kcal', 'daily_kcal', 'protein_g', 'carbs_g', 'fat_g', 'fiber_g'] as const
 function fillTargets(e: any) {
   for (const k of TGT_KEYS) tgt[k] = e?.[k] != null ? String(Math.round(Number(e[k]))) : ''
+}
+/** editing daily calories rescales protein/carbs/fat/fiber in the same proportion (formula, instant) */
+let scaling = false
+let lastKcal = 0 // last valid daily kcal (typing "1400" passes through "1", "14", "140")
+watch(
+  () => tgt.daily_kcal,
+  (now) => {
+    const b = n(String(now ?? ''))
+    if (scaling) {
+      if (b && b >= 800) lastKcal = b
+      return
+    }
+    const a = lastKcal
+    if (!b || b < 800 || b > 6000) return
+    lastKcal = b
+    if (!a || a === b) return
+    const r = b / a
+    scaling = true
+    const p = Math.round((n(tgt.protein_g) || 0) * r)
+    const f = Math.round((n(tgt.fat_g) || 0) * r)
+    tgt.protein_g = String(p)
+    tgt.fat_g = String(f)
+    tgt.carbs_g = String(Math.max(0, Math.round((b - p * 4 - f * 9) / 4)))
+    tgt.fiber_g = String(Math.max(5, Math.round((b / 1000) * 14)))
+    scaling = false
+  },
+)
+function fillTargetsQuiet(e: any) {
+  scaling = true
+  fillTargets(e)
+  scaling = false
 }
 const isEdited = computed(() => !!result.value && TGT_KEYS.some((k) => n(tgt[k]) !== Math.round(Number(result.value[k] ?? 0))))
 const ageFromBirth = computed(() => {
@@ -80,7 +111,7 @@ async function submit() {
     const { data } = await panelApi.post(`/clients/${props.clientId}/body-estimate`, payload)
     result.value = data.estimate
     weightUsed.value = weight
-    fillTargets(data.estimate)
+    fillTargetsQuiet(data.estimate)
     editMode.value = false
     if (props.client) props.client.body_profile = data.profile
     if (props.client) props.client.body_estimate = data.estimate

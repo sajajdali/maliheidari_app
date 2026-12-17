@@ -22,14 +22,37 @@ class FoodAnalyzerService
         $started = microtime(true);
 
         try {
-            // Strictly no PII (no name/mobile) sent to OpenAI
-            $result = $client->analyzeFood([
+            // Strictly no PII (no name/mobile) sent to OpenAI.
+            // The AI proxy sometimes exits in a refused region (403) or the model returns nothing:
+            // retry a couple of times before giving up, so the client doesn't get a 0-calorie result.
+            $payload = [
                 'title' => $log->title,
                 'raw_input' => $log->raw_input,
                 'image_path' => $log->photos->first()?->image_path,
                 'remaining_kcal' => max(0, $remainingKcal),
                 'meal_name' => $log->programMeal?->name ?? 'وعده',
-            ]);
+            ];
+            $result = null;
+            $lastError = null;
+            for ($attempt = 1; $attempt <= 3; $attempt++) {
+                try {
+                    $result = $client->analyzeFood($payload);
+                    if (! empty($result['items'])) {
+                        break;
+                    }
+                } catch (Throwable $e) {
+                    $lastError = $e;
+                }
+                if ($attempt < 3 && ! $client->isSimulated()) {
+                    usleep(1_200_000);
+                }
+            }
+            if ($result === null) {
+                throw $lastError ?? new \RuntimeException('food analysis failed');
+            }
+            if (empty($result['items'])) {
+                throw new \RuntimeException('food analysis returned no items');
+            }
 
             $log->items()->delete();
             $totalKcal = 0;

@@ -39,6 +39,25 @@ const quickMsgBody = ref('')
 const sendingQuick = ref(false)
 let otpPoll: number | null = null
 
+// ---------- InBody sheets: full-size viewer + delete ----------
+const sheetView = ref<any>(null)
+const deletingSheet = ref<number | null>(null)
+async function deleteSheet(sh: any) {
+  const when = sh.scan_date ? formatJalaliShort(sh.scan_date) : formatJalaliShort(sh.created_at)
+  if (!window.confirm(`برگهٔ InBody تاریخ ${when} حذف شود؟ فایل و وزن ثبت‌شده از آن هم پاک می‌شود و قابل برگشت نیست.`)) return
+  deletingSheet.value = sh.id
+  try {
+    await panelApi.delete(`/inbody/${sh.id}`)
+    sheetView.value = null
+    toast.ok('برگهٔ InBody حذف شد.')
+    await load()
+  } catch (err) {
+    toast.error(extractErrorMessage(err))
+  } finally {
+    deletingSheet.value = null
+  }
+}
+
 async function load() {
   try {
     const res = await panelApi.get(`/clients/${clientId.value}`)
@@ -478,25 +497,23 @@ async function sendQuickMessage() {
             <router-link :to="`/clients/${clientId}/inbody`" class="btn gh sm">+ بارگذاری</router-link>
           </div>
           <div v-if="(data?.inbody_sheets || []).length" class="ib-grid">
-            <router-link
-              v-for="sh in data.inbody_sheets"
-              :key="sh.id"
-              :to="{ path: `/clients/${clientId}/inbody`, query: { scan: String(sh.id) } }"
-              class="ib-item"
-              :title="'باز کردن تحلیل InBody'"
-            >
-              <span class="ib-thumb">
+            <div v-for="sh in data.inbody_sheets" :key="sh.id" class="ib-item">
+              <button type="button" class="ib-thumb" :title="'دیدن فایل در اندازهٔ بزرگ'" data-testid="inbody-sheet-open" @click="sheetView = sh">
                 <img v-if="sh.url && !sh.is_pdf" :src="sh.url" alt="برگهٔ InBody" loading="lazy" />
                 <span v-else class="ib-pdf">PDF</span>
                 <span v-if="sh.status !== 'confirmed'" class="ib-badge">تأیید نشده</span>
-                <span class="ib-open">مشاهدهٔ تحلیل</span>
-              </span>
+                <span class="ib-open">بزرگ‌نمایی</span>
+              </button>
               <b>{{ sh.scan_date ? formatJalaliShort(sh.scan_date) : formatJalaliShort(sh.created_at) }}</b>
               <span class="sub ib-meta">
                 <template v-if="sh.weight_kg">{{ toFaDigits(sh.weight_kg) }} کیلو</template>
                 <template v-if="sh.pbf"> · چربی {{ toFaDigits(sh.pbf) }}٪</template>
               </span>
-            </router-link>
+              <span class="ib-acts">
+                <router-link :to="{ path: `/clients/${clientId}/inbody`, query: { scan: String(sh.id) } }" class="ib-a">تحلیل</router-link>
+                <button type="button" class="ib-a del" :disabled="deletingSheet === sh.id" data-testid="inbody-sheet-delete" @click="deleteSheet(sh)">{{ deletingSheet === sh.id ? '…' : 'حذف' }}</button>
+              </span>
+            </div>
           </div>
           <span v-else class="sub">هنوز برگهٔ InBody برای این مراجع بارگذاری نشده است.</span>
         </section>
@@ -567,7 +584,27 @@ async function sendQuickMessage() {
         </div>
       </div>
     </div>
+    <div v-if="sheetView" class="sv-root" role="dialog" aria-modal="true" aria-label="برگهٔ InBody" data-testid="inbody-viewer" @keydown.esc="sheetView = null">
+    <button type="button" class="sv-scrim" aria-label="بستن" @click="sheetView = null" />
+    <div class="sv-box">
+      <header class="sv-hdr">
+        <b>برگهٔ InBody · {{ sheetView.scan_date ? formatJalaliShort(sheetView.scan_date) : formatJalaliShort(sheetView.created_at) }}</b>
+        <span class="sub" dir="ltr">{{ sheetView.file_name }}</span>
+        <span class="sv-acts">
+          <a v-if="sheetView.url" :href="sheetView.url" target="_blank" rel="noopener" class="btn gh sm">باز کردن در تب جدید</a>
+          <router-link :to="{ path: `/clients/${clientId}/inbody`, query: { scan: String(sheetView.id) } }" class="btn gh sm">تحلیل</router-link>
+          <button type="button" class="btn gh sm sv-del" :disabled="deletingSheet === sheetView.id" @click="deleteSheet(sheetView)">حذف</button>
+          <button type="button" class="sv-x" aria-label="بستن" @click="sheetView = null">✕</button>
+        </span>
+      </header>
+      <div class="sv-body">
+        <iframe v-if="sheetView.is_pdf && sheetView.url" :src="sheetView.url" title="فایل PDF برگهٔ InBody" class="sv-pdf" />
+        <img v-else-if="sheetView.url" :src="sheetView.url" alt="برگهٔ InBody" class="sv-img" />
+        <span v-else class="sub">فایل این برگه در دسترس نیست.</span>
+      </div>
+    </div>
   </div>
+</div>
 </template>
 
 <style scoped>
@@ -655,6 +692,21 @@ async function sendQuickMessage() {
 .v-open { font-size: 11.5px; font-weight: 800; color: #1b6e52; }
 .ib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
 .ib-item { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit; }
+button.ib-thumb { padding: 0; cursor: zoom-in; font: inherit; width: 100%; }
+.ib-acts { display: flex; gap: 6px; }
+.ib-a { flex: 1; text-align: center; padding: 4px 0; border-radius: 8px; border: 1px solid rgb(13 42 33 / 0.12); background: #fff; font: inherit; font-size: 11px; font-weight: 800; color: #1b6e52; cursor: pointer; text-decoration: none; }
+.ib-a.del { color: #a4321f; border-color: rgb(200 65 47 / 0.25); }
+.sv-root { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 20px; }
+.sv-scrim { position: absolute; inset: 0; border: 0; background: rgb(8 30 23 / 0.7); cursor: zoom-out; }
+.sv-box { position: relative; width: min(1000px, 100%); height: min(92vh, 1200px); display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; background: #fbfaf7; box-shadow: 0 30px 70px -20px rgb(0 0 0 / 0.6); }
+.sv-hdr { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; border-bottom: 1px solid rgb(13 42 33 / 0.08); }
+.sv-hdr > b { font-size: 14px; }
+.sv-acts { margin-inline-start: auto; display: flex; align-items: center; gap: 6px; }
+.sv-del { color: #a4321f !important; }
+.sv-x { width: 34px; height: 34px; border: 0; border-radius: 10px; background: rgb(13 42 33 / 0.07); cursor: pointer; font-size: 14px; }
+.sv-body { flex: 1; min-height: 0; overflow: auto; display: grid; place-items: start center; background: #e9ece9; }
+.sv-img { max-width: 100%; height: auto; display: block; }
+.sv-pdf { width: 100%; height: 100%; border: 0; }
 .ib-item b { font-size: 12.5px; font-weight: 900; color: #16342a; }
 .ib-meta { font-size: 11px; }
 .ib-thumb { position: relative; display: block; aspect-ratio: 3/4; border-radius: 12px; overflow: hidden; background: #eef2ef; border: 1px solid rgb(13 42 33 / 0.1); transition: transform 0.15s, box-shadow 0.15s; }

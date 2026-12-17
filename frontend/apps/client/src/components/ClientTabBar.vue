@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { toFaDigits } from '@heidari/ui'
 
@@ -23,7 +24,16 @@ const route = useRoute()
 const router = useRouter()
 const is = (names: string[]) => names.includes(String(route.name || ''))
 
+/** first-use guide above the + button; gone for good after the first tap (or ✕) */
+const HINT_KEY = 'heidari.client.fabHintDone'
+const showHint = ref(localStorage.getItem(HINT_KEY) !== '1')
+function hideHint() {
+  showHint.value = false
+  localStorage.setItem(HINT_KEY, '1')
+}
+
 function onFabClick() {
+  hideHint()
   if (props.locked) {
     router.push('/renew')
     return
@@ -54,10 +64,19 @@ function onFabClick() {
     </router-link>
 
     <div class="fab-slot">
+      <Transition name="fh">
+        <div v-if="showHint && !locked" class="fab-hint" role="note" data-testid="fab-hint">
+          <button type="button" class="fh-x" aria-label="بستن راهنما" @click="hideHint">
+            <svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+          <b>ثبت غذا از اینجا 👇</b>
+          <span>هر وعده را با عکس یا نوشتن ثبت کن</span>
+        </div>
+      </Transition>
       <button
         type="button"
         class="fab"
-        :class="{ locked }"
+        :class="{ locked, pulse: showHint && !locked }"
         :aria-label="locked ? 'ثبت وعده قفل است — تمدید اشتراک' : 'ثبت وعدهٔ جدید'"
         data-testid="fab-log"
         @click="onFabClick"
@@ -70,6 +89,7 @@ function onFabClick() {
           <path d="M12 5v14M5 12h14" />
         </svg>
       </button>
+      <span class="fab-lbl" aria-hidden="true">ثبت غذا</span>
     </div>
 
     <router-link :to="locked ? '/renew' : '/chat'" class="tab" :class="{ on: is(['chat']), muted: locked }">
@@ -160,9 +180,58 @@ function onFabClick() {
 }
 .fab-slot {
   flex: 1 1 0;
+  position: relative;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
 }
+.fab-lbl { font: 800 10px/1 Vazirmatn, sans-serif; color: #0f4a37; }
+.fab.pulse::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 24px;
+  border: 2.5px solid #c9a25a;
+  animation: fab-pulse 1.6s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes fab-pulse { from { transform: scale(0.92); opacity: 1; } to { transform: scale(1.25); opacity: 0; } }
+.fab-hint {
+  position: absolute;
+  bottom: calc(100% + 54px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 230px;
+  padding: 11px 30px 11px 14px;
+  border-radius: 16px;
+  background: linear-gradient(150deg, #f6dc9c, #d6ac5c);
+  color: #0b2a20;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-shadow: 0 18px 34px -14px rgb(8 30 23 / 0.7), 0 0 0 3px rgb(255 255 255 / 0.85);
+  animation: fh-bob 1.8s ease-in-out infinite;
+  z-index: 2;
+}
+.fab-hint::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -8px;
+  border: 8px solid transparent;
+  border-top-color: #d6ac5c;
+}
+.fab-hint b { font-size: 13.5px; font-weight: 900; }
+.fab-hint span { font-size: 11px; font-weight: 700; opacity: 0.75; }
+.fh-x { position: absolute; top: 7px; right: 7px; width: 20px; height: 20px; border: 0; border-radius: 7px; display: grid; place-items: center; background: rgb(11 42 32 / 0.1); color: #0b2a20; cursor: pointer; }
+@keyframes fh-bob { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-6px); } }
+.fh-enter-active, .fh-leave-active { transition: opacity 0.25s; }
+.fh-enter-from, .fh-leave-to { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .fab-hint, .fab.pulse::after { animation: none; } }
 .fab {
   width: 58px;
   height: 58px;

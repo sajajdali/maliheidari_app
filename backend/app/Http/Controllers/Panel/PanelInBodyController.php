@@ -86,6 +86,31 @@ class PanelInBodyController extends Controller
         return response()->json(['scan' => $this->serializeScan($scan)]);
     }
 
+    /** Delete an uploaded InBody sheet (file + its weight entry and visit). */
+    public function destroy(Request $request, InBodyScan $scan): JsonResponse
+    {
+        /** @var Staff $staff */
+        $staff = $request->user();
+        abort_unless($staff->canAccessClient($scan->client, 'inbody.upload') || $staff->canAccessClient($scan->client, 'clients.edit'), 403);
+
+        $path = $scan->image_path;
+        \Illuminate\Support\Facades\DB::transaction(function () use ($scan) {
+            WeightEntry::where('inbody_scan_id', $scan->id)->delete();
+            \App\Domain\Clients\Models\ClientVisit::where('inbody_scan_id', $scan->id)->delete();
+            $scan->delete();
+        });
+        if ($path) {
+            try {
+                \Illuminate\Support\Facades\Storage::disk('private')->delete($path);
+            } catch (\Throwable) {
+                // file already gone: nothing to do
+            }
+        }
+        AuditLog::record($staff, 'inbody.deleted', $scan, null, ['file' => $scan->file_name], $request->ip());
+
+        return response()->json(['ok' => true]);
+    }
+
     public function confirm(Request $request, InBodyScan $scan, InBodyExtractorService $extractor): JsonResponse
     {
         /** @var Staff $staff */

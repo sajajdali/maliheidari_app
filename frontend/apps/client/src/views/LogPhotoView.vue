@@ -442,6 +442,7 @@ async function doRunAnalysis(hintText: string, isFixed: boolean) {
     items.value = mapped
     seenKcal.value = mapped.reduce((s, it) => s + Math.round(it.kcal_per_unit * it.seen_qty), 0) || Math.round(Number(log.total_kcal || 0))
     isSimulated.value = Boolean(log.is_simulated)
+    analysisFailed.value = log.status === 'failed' || !mapped.length
     fixed.value = isFixed
     phase.value = 'result'
   } catch (err) {
@@ -495,6 +496,14 @@ async function runConfirmLog() {
   } finally {
     saving.value = false
   }
+}
+
+/** analysis failed or came back with 0 calories → same photo, analyse again */
+const analysisFailed = ref(false)
+const zeroKcal = computed(() => !analysisFailed.value && items.value.length > 0 && items.value.every((it) => it.kcal_per_unit <= 0))
+function retryAnalysis() {
+  const hint = [realName.value.trim() || draft.value.trim() || detectedTitle.value.trim(), note.value.trim()].filter(Boolean).join(' — ')
+  runAnalysis(hint, false)
 }
 
 function reanalyze() {
@@ -636,6 +645,17 @@ watch(phase, () => window.scrollTo({ top: 0, behavior: 'smooth' }))
             <div v-if="fixed" class="fixed-banner">با توضیح تو دوباره تحلیل شد.</div>
             <div v-if="isSimulated" class="sim-banner" role="status">حالت آزمایشی — این اعداد از فایل خوانده نشده‌اند</div>
 
+            <section v-if="analysisFailed || zeroKcal" class="card retry-card" role="alert" data-testid="photo-retry-card">
+              <span class="rt-ic" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7" /><path d="M21 4v5h-5" /></svg>
+              </span>
+              <div class="rt-t">
+                <b>{{ analysisFailed ? 'تحلیل این عکس کامل نشد' : 'کالری صفر تشخیص داده شد' }}</b>
+                <span>{{ analysisFailed ? 'ارتباط با سرویس تحلیل لحظه‌ای قطع شد. یک بار دیگر امتحان کن.' : 'اگه این غذا کالری دارد، دوباره تحلیلش کن.' }}</span>
+              </div>
+              <button type="button" class="rt-btn" data-testid="photo-retry" @click="retryAnalysis">تحلیل مجدد</button>
+            </section>
+
             <section class="card det-card" aria-labelledby="det-title">
               <div class="det-thumb">
                 <img v-if="previewUrl" :src="previewUrl" alt="" class="det-img" />
@@ -694,7 +714,11 @@ watch(phase, () => window.scrollTo({ top: 0, behavior: 'smooth' }))
             </div>
           </div>
 
-          <button type="button" class="btn-primary" :disabled="saving" data-testid="photo-confirm" @click="confirmLog">
+          <button v-if="analysisFailed" type="button" class="btn-primary" data-testid="photo-retry-main" @click="retryAnalysis">
+            تحلیل مجدد
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7" /><path d="M21 4v5h-5" /></svg>
+          </button>
+          <button v-else type="button" class="btn-primary" :disabled="saving" data-testid="photo-confirm" @click="confirmLog">
             {{ saving ? 'در حال ثبت…' : 'تأیید و ثبت' }}
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
               <path d="M5 12.5l4.5 4.5L19 7.5" />
@@ -1107,4 +1131,10 @@ textarea {
 @keyframes scan { 0% { top: 6%; } 50% { top: 90%; } 100% { top: 6%; } }
 @keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
 @keyframes flash { 0% { opacity: 0; } 20% { opacity: 0.95; } 100% { opacity: 0; } }
+.retry-card { display: flex; align-items: center; gap: 10px; padding: 14px; border: 1.5px solid rgb(201 150 42 / 0.45); background: #fff8ea; }
+.rt-ic { width: 40px; height: 40px; flex: 0 0 auto; border-radius: 13px; display: grid; place-items: center; color: #9c6e0e; background: rgb(201 150 42 / 0.16); }
+.rt-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rt-t b { font-size: 13.5px; font-weight: 900; color: #5c3f06; }
+.rt-t span { font-size: 11.5px; line-height: 1.8; color: #7a5a1c; }
+.rt-btn { flex: 0 0 auto; border: 0; padding: 9px 13px; border-radius: 12px; background: #c9962a; color: #fff; font: inherit; font-size: 12.5px; font-weight: 900; cursor: pointer; }
 </style>

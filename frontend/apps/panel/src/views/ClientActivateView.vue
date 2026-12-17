@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { extractErrorMessage } from '@heidari/api'
 import { addDaysIso, formatJalaliShort, formatNumber, toEnDigits, toFaDigits } from '@heidari/ui'
@@ -72,14 +72,18 @@ const bmr = computed(() => Number(latestScan.value?.bmr_kcal || estimate.value?.
 const ffm = computed(() => Number(latestScan.value?.ffm_kg || latestScan.value?.slm_kg || estimate.value?.ffm_kg || 55))
 const curWeight = computed(() => latestScan.value?.weight_kg || estimate.value?.weight_kg || null)
 const targetWeight = computed(() => latestScan.value?.target_weight_kg || estimate.value?.target_weight_kg || null)
-const tdee = computed(() => Math.round(bmr.value * 1.32))
+/** maintenance = the InBody sheet's «Recommended calorie» (no device: estimated maintenance) */
+const deviceRecommended = computed(() => Number(latestScan.value?.recommended_kcal || 0) || null)
+const tdee = computed(() => deviceRecommended.value || Number(estimate.value?.maintenance_kcal || 0) || Math.round(bmr.value * 1.32))
+/** clinic rule: women −300, men −500 */
+const isFemale = computed(() => (client.value?.gender || estimate.value?.gender) === 'female')
+const lossDeficit = computed(() => (isFemale.value ? 300 : 500))
 
-const speedDeltasLoss = [450, 750, 950]
 const speedDeltasGain = [300, 500, 700]
 
 const diffKcal = computed(() => {
   if (goal.value === 'maintain') return 0
-  return goal.value === 'loss' ? -speedDeltasLoss[speed.value] : speedDeltasGain[speed.value]
+  return goal.value === 'loss' ? -lossDeficit.value : speedDeltasGain[speed.value]
 })
 
 const dailyKcal = computed(() => customKcal.value ?? Math.max(1100, tdee.value + diffKcal.value))
@@ -99,10 +103,40 @@ const selectedPkg = computed(() => packages.value.find((p) => p.id === selectedP
 const selectedDiet = computed(() => diets.value.find((d) => d.id === selectedDietId.value) || diets.value[0] || null)
 const endDateIso = computed(() => addDaysIso(todayIso, Number(selectedPkg.value?.duration_days || 30)))
 
-function onKcalChange(ev: Event) {
-  const n = parseInt(toEnDigits((ev.target as HTMLInputElement).value).replace(/\D/g, ''), 10)
-  if (!Number.isNaN(n) && n >= 800) customKcal.value = n
+/**
+ * New calorie total → every macro follows in proportion (same energy split), fiber 14 g / 1000 kcal.
+ * Pure formula, instant, no AI.
+ */
+function applyKcal(n: number) {
+  n = Math.round(Math.min(6000, Math.max(800, n)))
+  const old = dailyKcal.value
+  if (!old || n === old) {
+    customKcal.value = n
+    return
+  }
+  const r = n / old
+  const p = proteinG.value * r, c = carbsG.value * r, f = fatG.value * r
+  customKcal.value = n
+  customProtein.value = Math.round(p)
+  customFat.value = Math.round(f)
+  // carbs absorb rounding so grams add up to the calories
+  customCarbs.value = Math.max(0, Math.round((n - Math.round(p) * 4 - Math.round(f) * 9) / 4)) || Math.round(c)
+  customFiber.value = Math.max(5, Math.round((n / 1000) * 14))
 }
+const kcalFocused = ref(false)
+const kcalDraft = ref('')
+function onKcalInput(ev: Event) {
+  kcalDraft.value = (ev.target as HTMLInputElement).value
+  const n = parseInt(toEnDigits(kcalDraft.value).replace(/\D/g, ''), 10)
+  if (!Number.isNaN(n) && n >= 800 && n <= 6000) applyKcal(n)
+}
+function onKcalChange() {
+  kcalFocused.value = false
+}
+/** goal changed → back to the formula (device recommended − deficit) */
+watch(goal, () => {
+  customKcal.value = customProtein.value = customCarbs.value = customFat.value = customFiber.value = null
+})
 
 async function activate() {
   if (!selectedPkg.value || !selectedDiet.value) {
@@ -183,7 +217,10 @@ async function activate() {
             </div>
           </div>
 
-          <div v-if="goal !== 'maintain'" class="row-between">
+          <div v-if="goal === 'loss'" class="rule-note">
+            کالری کاهش وزن = کالری پیشنهادی {{ deviceRecommended ? 'دستگاه InBody' : 'نگهداری' }} ({{ formatNumber(tdee) }}) − {{ toFaDigits(lossDeficit) }} ({{ isFemale ? 'خانم‌ها ۳۰۰' : 'آقایان ۵۰۰' }})
+          </div>
+          <div v-if="goal === 'gain'" class="row-between">
             <span class="sub" style="font-weight: 800; color: #34433c">
               {{ goal === 'gain' ? 'می‌خواهد چقدر وزن اضافه کند؟ (کیلو در هفته)' : 'می‌خواهد هفته‌ای چقدر وزن کم کند؟ (کیلو در هفته)' }}
             </span>
@@ -273,7 +310,7 @@ async function activate() {
         <h2 class="h2">پیشنهاد سیستم</h2>
         <div class="sum-lines">
           <div><span class="sub">هدف مراجع</span><b>{{ goal === 'loss' ? 'کاهش وزن' : goal === 'gain' ? 'افزایش وزن' : 'تثبیت وزن' }}</b></div>
-          <div><span class="sub">کالری نگهداری (پیشنهاد سیستم)</span><b>{{ formatNumber(tdee) }}</b></div>
+          <div><span class="sub">{{ deviceRecommended ? 'کالری پیشنهادی دستگاه (Recommended)' : 'کالری نگهداری (تخمینی)' }}</span><b>{{ formatNumber(tdee) }}</b></div>
           <div>
             <span class="sub">{{ goal === 'loss' ? 'کسری کالری روزانه' : goal === 'gain' ? 'مازاد کالری روزانه' : 'تغییر کالری' }}</span>
             <b :style="{ color: diffKcal < 0 ? '#a4321f' : '#14553f' }">
@@ -286,7 +323,22 @@ async function activate() {
           <label for="kc" class="sub" style="font-weight: 800; color: #34433c">
             {{ goal === 'loss' ? 'کالری کاهش وزن (سقف روزانه)' : goal === 'gain' ? 'کالری افزایش وزن (روزانه)' : 'کالری تثبیت (روزانه)' }}
           </label>
-          <input id="kc" class="ni big-kc" :value="formatNumber(dailyKcal)" @change="onKcalChange" />
+          <div class="kc-row">
+            <button type="button" class="kc-step" aria-label="۵۰ کالری کمتر" @click="applyKcal(dailyKcal - 50)">−</button>
+            <input
+              id="kc"
+              class="ni big-kc"
+              inputmode="numeric"
+              :value="kcalFocused ? kcalDraft : formatNumber(dailyKcal)"
+              data-testid="activate-kcal"
+              @focus="kcalFocused = true; kcalDraft = String(dailyKcal)"
+              @input="onKcalInput"
+              @change="onKcalChange"
+              @blur="onKcalChange"
+            />
+            <button type="button" class="kc-step" aria-label="۵۰ کالری بیشتر" @click="applyKcal(dailyKcal + 50)">+</button>
+          </div>
+          <span class="sub" style="font-size: 11px">با تغییر کالری، کربوهیدرات، پروتئین، چربی و فیبر همان لحظه به همان نسبت عوض می‌شوند.</span>
         </div>
 
         <div v-if="dailyKcal < bmr" class="warn">کمتر از متابولیسم پایه ({{ formatNumber(bmr) }}) است؛ با احتیاط.</div>
@@ -506,4 +558,9 @@ async function activate() {
   .mac-grid { grid-template-columns: 1fr; }
   .m-wiz-t { font-size: 10.5px; }
 }
+.rule-note { padding: 9px 12px; border-radius: 12px; background: rgb(201 162 90 / 0.13); color: #6b4f1d; font-size: 12.5px; font-weight: 800; line-height: 1.9; }
+.kc-row { display: flex; align-items: center; gap: 8px; }
+.kc-row .big-kc { flex: 1; min-width: 0; }
+.kc-step { width: 44px; height: 44px; flex: 0 0 auto; border-radius: 12px; border: 1px solid rgb(13 42 33 / 0.12); background: #fff; font: inherit; font-size: 22px; font-weight: 900; color: #0f4a37; cursor: pointer; }
+.kc-step:hover { background: rgb(27 110 82 / 0.08); }
 </style>

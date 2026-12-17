@@ -122,8 +122,12 @@ async function analyze() {
   })
 }
 
+/** analysis failed (AI unreachable / nothing found) → offer «تحلیل مجدد» instead of a 0-calorie result */
+const analysisFailed = ref(false)
+
 async function runAnalyze() {
   phase.value = 'scan'
+  analysisFailed.value = false
   try {
     const { data } = await clientApi.post('/food-logs', {
       raw_input: draft.value.trim(),
@@ -149,6 +153,7 @@ async function runAnalyze() {
         fiber_per_unit: qty > 0 ? Number(it.fiber_g || 0) / qty : 0,
       }
     })
+    analysisFailed.value = log.status === 'failed' || !items.value.length
     phase.value = 'result'
   } catch (err) {
     toast.error(extractErrorMessage(err))
@@ -294,7 +299,17 @@ watch(phase, () => window.scrollTo({ top: 0, behavior: 'smooth' }))
 
       <!-- 3. recommendation -->
       <div v-if="phase === 'result'" class="result-wrap">
-        <section aria-labelledby="rec-title" class="rec-sec">
+        <section v-if="analysisFailed" class="retry-card" role="alert" data-testid="manual-retry-card">
+          <span class="rt-ic" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7" /><path d="M21 4v5h-5" /></svg>
+          </span>
+          <div class="rt-t">
+            <b>تحلیل «{{ draft }}» کامل نشد</b>
+            <span>ارتباط با سرویس تحلیل لحظه‌ای قطع شد. یک بار دیگر امتحان کن.</span>
+          </div>
+          <button type="button" class="rt-btn" data-testid="manual-retry" @click="analyze">تحلیل مجدد</button>
+        </section>
+        <section v-if="!analysisFailed" aria-labelledby="rec-title" class="rec-sec">
           <div class="rec-hdr">
             <h2 id="rec-title">پیشنهاد ما برای این وعده</h2>
             <span>بر اساس برنامهٔ تو</span>
@@ -348,7 +363,7 @@ watch(phase, () => window.scrollTo({ top: 0, behavior: 'smooth' }))
           </div>
         </section>
 
-        <section class="glass up sum-card" aria-label="جمع این وعده">
+        <section class="glass up sum-card" :class="{ failed: analysisFailed }" aria-label="جمع این وعده">
           <div class="sum-top">
             <span class="sum-lbl">جمع این وعده</span>
             <span class="sum-kcal">{{ formatNumber(totals.kcal) }} <span>کالری</span></span>
@@ -372,7 +387,7 @@ watch(phase, () => window.scrollTo({ top: 0, behavior: 'smooth' }))
             {{ leftAfter < 0 ? ' کالری از سقف امروز بیشتر می‌شود.' : ' کالری تا سقف امروز جا داری.' }}
           </div>
           <div class="sum-acts">
-            <button type="button" class="btn-primary" :disabled="saving" data-testid="manual-confirm" @click="confirmLog">
+            <button v-if="!analysisFailed" type="button" class="btn-primary" :disabled="saving" data-testid="manual-confirm" @click="confirmLog">
               {{ saving ? 'در حال ثبت…' : 'تأیید و ثبت' }}
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M5 12.5l4.5 4.5L19 7.5" />
@@ -590,4 +605,11 @@ watch(phase, () => window.scrollTo({ top: 0, behavior: 'smooth' }))
 @keyframes skel { from { background-position: 200% 0; } to { background-position: 0 0; } }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes sparkle { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.15) rotate(12deg); } }
+.retry-card { display: flex; align-items: center; gap: 10px; padding: 14px; border-radius: 18px; border: 1.5px solid rgb(201 150 42 / 0.45); background: #fff8ea; margin-bottom: 12px; }
+.rt-ic { width: 40px; height: 40px; flex: 0 0 auto; border-radius: 13px; display: grid; place-items: center; color: #9c6e0e; background: rgb(201 150 42 / 0.16); }
+.rt-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rt-t b { font-size: 13.5px; font-weight: 900; color: #5c3f06; }
+.rt-t span { font-size: 11.5px; line-height: 1.8; color: #7a5a1c; }
+.rt-btn { flex: 0 0 auto; border: 0; padding: 9px 13px; border-radius: 12px; background: #c9962a; color: #fff; font: inherit; font-size: 12.5px; font-weight: 900; cursor: pointer; }
+.sum-card.failed > *:not(:last-child) { display: none; }
 </style>

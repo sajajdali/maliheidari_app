@@ -113,6 +113,8 @@ Route::middleware(['auth:staff'])->group(function () {
         ->middleware('staff.perm:inbody.upload,clients.edit.own');
     Route::post('/inbody/{scan}/confirm', [PanelInBodyController::class, 'confirm'])
         ->middleware('staff.perm:inbody.upload,clients.edit.own');
+    Route::delete('/inbody/{scan}', [PanelInBodyController::class, 'destroy'])
+        ->middleware('staff.perm:inbody.upload,clients.edit.own');
 
     // Programs & Monitoring
     Route::get('/programs', [PanelProgramController::class, 'index'])
