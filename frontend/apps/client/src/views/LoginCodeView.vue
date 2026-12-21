@@ -91,9 +91,32 @@ async function resend() {
     const { data } = await clientApi.post('/auth/request-otp', { mobile: auth.pendingMobile })
     auth.pendingDevCode = data.dev_code || null
     startTimer()
+    listenForSmsCode()
     toast.ok('کد تأیید دوباره ارسال شد.')
   } catch (err) {
     toast.error(extractErrorMessage(err))
+  }
+}
+
+/**
+ * Android Chrome: read the code straight from the SMS (WebOTP API) and log in, no typing.
+ * Works when the SMS ends with the line "@<this domain> #<code>".
+ * iPhone: autocomplete="one-time-code" shows the code above the keyboard; one tap fills it and we auto-submit.
+ */
+let otpAbort: AbortController | null = null
+async function listenForSmsCode() {
+  if (!('OTPCredential' in window) || !navigator.credentials) return
+  otpAbort?.abort()
+  otpAbort = new AbortController()
+  try {
+    const cred: any = await navigator.credentials.get({ otp: { transport: ['sms'] }, signal: otpAbort.signal } as any)
+    const got = toEnDigits(String(cred?.code || '')).replace(/\D/g, '').slice(0, 4)
+    if (got.length === 4 && !verifying.value) {
+      code.value = got
+      verify()
+    }
+  } catch {
+    // aborted / user dismissed / unsupported: manual entry still works
   }
 }
 
@@ -104,10 +127,12 @@ onMounted(() => {
   }
   startTimer()
   inputEl.value?.focus()
+  listenForSmsCode()
 })
 
 onUnmounted(() => {
   if (iv) window.clearInterval(iv)
+  otpAbort?.abort()
 })
 </script>
 

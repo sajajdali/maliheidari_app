@@ -66,6 +66,22 @@ class SmsManager
         $targetMobile = $normalized ?? $mobile;
         $provider = $this->client()->providerName();
 
+        // Never send an SMS with blank placeholders (e.g. «عزیز،  روز است…»): log it as failed instead.
+        if ($template && count($positionalParams) > 0 && in_array('', array_map('trim', $positionalParams), true)) {
+            return SmsLog::create([
+                'client_id' => $clientId,
+                'mobile' => mb_substr($normalized ?? $mobile, 0, 15),
+                'provider' => $provider,
+                'sms_template_id' => $template->id,
+                'template_name' => $templateName,
+                'params' => $positionalParams,
+                'segments' => $segments,
+                'cost_toman' => 0,
+                'status' => 'failed',
+                'error' => 'missing_params',
+            ]);
+        }
+
         if ($normalized === null) {
             return SmsLog::create([
                 'client_id' => $clientId,
@@ -200,9 +216,17 @@ class SmsManager
 
         if ($template && is_array($template->params_map) && count($template->params_map) > 0) {
             $ordered = [];
+            // params_map is either [{token, var}, …] (seeded) or ["name", "days"] (saved from the panel)
+            $aliases = ['fullname' => ['fullname', 'full_name', 'name'], 'name' => ['name', 'first_name', 'fullname']];
             foreach ($template->params_map as $entry) {
-                $var = (string) ($entry['var'] ?? '');
-                $val = $var !== '' && array_key_exists($var, $variables) ? $variables[$var] : '';
+                $var = is_array($entry) ? (string) ($entry['var'] ?? '') : (string) $entry;
+                $val = '';
+                foreach ($aliases[$var] ?? [$var] as $key) {
+                    if ($key !== '' && isset($variables[$key]) && trim((string) $variables[$key]) !== '') {
+                        $val = $variables[$key];
+                        break;
+                    }
+                }
                 $ordered[] = ShsmsClient::stripBidiIsolates((string) ($val ?? ''));
             }
 

@@ -319,7 +319,7 @@ class CoreCatalogSeeder extends Seeder
                 'condition_params' => ['n' => 2],
                 'frequency_cap' => 'weekly',
                 'channel_app' => true,
-                'channel_sms' => true,
+                'channel_sms' => false,
                 'app_body' => '{نام} عزیز، دو روز است وعده‌ای ثبت نکرده‌ای. هر سوالی داری از کارشناست بپرس.',
                 'sms_template_id' => $map['we-miss-you']->id,
                 'is_active' => true,

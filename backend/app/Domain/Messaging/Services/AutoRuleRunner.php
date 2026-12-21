@@ -300,6 +300,8 @@ class AutoRuleRunner
      */
     private function dispatchToClient(AutoRule $rule, Client $client, string $runKey, array $vars): bool
     {
+        $vars['fullname'] ??= (string) ($client->full_name ?: $client->first_name);
+
         try {
             AutoRuleRun::create([
                 'auto_rule_id' => $rule->id,
