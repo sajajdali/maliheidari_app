@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import QtyStepper from '../components/QtyStepper.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { extractErrorMessage } from '@heidari/api'
@@ -27,6 +28,9 @@ const router = useRouter()
 const toast = useClientToastStore()
 
 const phase = ref<'input' | 'scan' | 'result'>('input')
+/** suggest = "what should I eat, how much?" · eaten = "I ate 5 dates" → count exactly that */
+const mode = computed<'suggest' | 'eaten'>(() => (route.query.mode === 'eaten' ? 'eaten' : 'suggest'))
+const eaten = computed(() => mode.value === 'eaten')
 const mealSlotId = ref<number | null>(route.query.meal ? Number(route.query.meal) : null)
 const mealName = ref('شام')
 const day = ref(String(route.query.day || ''))
@@ -131,6 +135,7 @@ async function runAnalyze() {
   try {
     const { data } = await clientApi.post('/food-logs', {
       raw_input: draft.value.trim(),
+      mode: mode.value,
       program_meal_id: mealSlotId.value,
       day: day.value || undefined,
     })
@@ -159,12 +164,6 @@ async function runAnalyze() {
     toast.error(extractErrorMessage(err))
     phase.value = 'input'
   }
-}
-
-function setQty(id: number, delta: number) {
-  const row = items.value.find((r) => r.id === id)
-  if (!row) return
-  row.qty = Math.max(0.5, Math.round((row.qty + delta) * 2) / 2)
 }
 
 function askRemove(row: ManualRow) {
@@ -241,15 +240,15 @@ watch(phase, () => window.scrollTo({ top: 0, behavior: 'smooth' }))
             <path d="M9 6l6 6-6 6" />
           </svg>
         </router-link>
-        <h1>{{ phase === 'result' ? 'مقدار مناسب تو' : 'ثبت با نوشتن' }}</h1>
+        <h1>{{ eaten ? (phase === 'result' ? 'چیزی که خوردی' : 'ثبت چیزی که خوردم') : phase === 'result' ? 'مقدار مناسب تو' : 'ثبت با نوشتن' }}</h1>
         <span class="meal-pill">{{ mealName }}</span>
       </header>
 
       <!-- 1. what do you want to eat -->
       <form v-if="phase === 'input'" class="input-form" @submit.prevent="analyze">
         <div class="up intro" style="animation-delay: 0.05s">
-          <label for="want">چه می‌خواهی بخوری؟</label>
-          <p>فقط اسم غذا را بنویس. ما می‌گوییم چه چیزهایی دارد و چقدر از آن بخوری.</p>
+          <label for="want">{{ eaten ? 'چه خوردی و چقدر؟' : 'چه می‌خواهی بخوری؟' }}</label>
+          <p>{{ eaten ? 'غذا را با مقدارش بنویس؛ دقیقاً همان مقدار را برایت حساب می‌کنیم.' : 'فقط اسم غذا را بنویس. ما می‌گوییم چه چیزهایی دارد و چقدر از آن بخوری.' }}</p>
         </div>
 
         <textarea
@@ -257,7 +256,7 @@ watch(phase, () => window.scrollTo({ top: 0, behavior: 'smooth' }))
           v-model="draft"
           class="big-in up"
           style="animation-delay: 0.1s"
-          placeholder="مثلاً املت و نان سنگک"
+          :placeholder="eaten ? 'مثلاً ۵ عدد خرما و یک لیوان چای' : 'مثلاً املت و نان سنگک'"
           data-testid="manual-food-input"
         />
 
@@ -281,7 +280,7 @@ watch(phase, () => window.scrollTo({ top: 0, behavior: 'smooth' }))
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="sparkle">
             <path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z" />
           </svg>
-          چقدر بخورم؟
+          {{ eaten ? 'حساب کن' : 'چقدر بخورم؟' }}
         </button>
       </form>
 
@@ -289,7 +288,7 @@ watch(phase, () => window.scrollTo({ top: 0, behavior: 'smooth' }))
       <div v-if="phase === 'scan'" class="glass scan-card">
         <div class="scan-status">
           <span aria-hidden="true" class="spinner" />
-          <span>در حال محاسبهٔ مقدار مناسب برای تو…</span>
+          <span>{{ eaten ? 'در حال محاسبهٔ کالری…' : 'در حال محاسبهٔ مقدار مناسب برای تو…' }}</span>
         </div>
         <div class="skel" style="width: 70%" />
         <div class="skel" style="width: 90%" />
@@ -311,8 +310,8 @@ watch(phase, () => window.scrollTo({ top: 0, behavior: 'smooth' }))
         </section>
         <section v-if="!analysisFailed" aria-labelledby="rec-title" class="rec-sec">
           <div class="rec-hdr">
-            <h2 id="rec-title">پیشنهاد ما برای این وعده</h2>
-            <span>بر اساس برنامهٔ تو</span>
+            <h2 id="rec-title">{{ eaten ? 'چیزی که خوردی' : 'پیشنهاد ما برای این وعده' }}</h2>
+            <span>{{ eaten ? 'اگر مقدار فرق دارد، عددش را عوض کن' : 'بر اساس برنامهٔ تو' }}</span>
           </div>
           <div class="rec-list">
             <article v-for="r in items" :key="r.id" class="glass food">
@@ -332,7 +331,7 @@ watch(phase, () => window.scrollTo({ top: 0, behavior: 'smooth' }))
               </div>
               <div class="rec">
                 <div class="rec-left">
-                  <span class="rec-k">
+                  <span v-if="!eaten" class="rec-k">
                     <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
                       <path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z" />
                     </svg>
@@ -345,19 +344,11 @@ watch(phase, () => window.scrollTo({ top: 0, behavior: 'smooth' }))
                     }}
                   </span>
                   <span class="rec-v">{{ toFaDigits(r.qty) }}<small>{{ r.unit }}</small></span>
-                  <span class="rec-kcal" :style="{ color: r.qty > r.recommended_qty ? '#a4321f' : '#14553f' }">
+                  <span class="rec-kcal" :style="{ color: !eaten && r.qty > r.recommended_qty ? '#a4321f' : '#14553f' }">
                     ≈ {{ formatNumber(Math.round(r.kcal_per_unit * r.qty)) }} کالری
                   </span>
                 </div>
-                <div class="step" :aria-label="`تغییر مقدار ${r.name}`">
-                  <button type="button" aria-label="بیشتر" @click="setQty(r.id, 0.5)">
-                    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
-                  </button>
-                  <output>{{ toFaDigits(r.qty) }}</output>
-                  <button type="button" aria-label="کمتر" @click="setQty(r.id, -0.5)">
-                    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M5 12h14" /></svg>
-                  </button>
-                </div>
+                <QtyStepper v-model="r.qty" :label="`مقدار ${r.name}`" />
               </div>
             </article>
           </div>

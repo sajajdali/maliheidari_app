@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { disableStaffPush, enableStaffPush, staffPushState, type StaffPushState } from '../utils/staffPush'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { extractErrorMessage } from '@heidari/api'
@@ -197,6 +198,69 @@ async function sendPendingPhoto() {
     uploadProgress.value = 0
   }
 }
+
+// ---------- edit / delete a message (applies to both sides) ----------
+const editingId = ref<number | null>(null)
+const editDraft = ref('')
+function startEdit(m: any) {
+  editingId.value = m.id
+  editDraft.value = String(m.body || '')
+}
+async function saveEdit(m: any) {
+  const body = editDraft.value.trim()
+  if (!body) return
+  try {
+    const { data } = await panelApi.patch(`/chat/messages/${m.id}`, { body })
+    Object.assign(m, data.message)
+    editingId.value = null
+  } catch (err) {
+    toast.error(extractErrorMessage(err))
+  }
+}
+async function deleteMsg(m: any) {
+  if (!window.confirm('این پیام برای هر دو طرف حذف شود؟')) return
+  try {
+    await panelApi.delete(`/chat/messages/${m.id}`)
+    messages.value = messages.value.filter((x: any) => x.id !== m.id)
+    toast.ok('پیام حذف شد.')
+  } catch (err) {
+    toast.error(extractErrorMessage(err))
+  }
+}
+
+// ---------- notifications on this device for new client messages ----------
+const pushState = ref<StaffPushState>('off')
+const pushBusy = ref(false)
+const pushLabel = computed(() =>
+  pushState.value === 'on' ? 'اعلان پیام‌ها روشن است' : pushState.value === 'denied' ? 'اعلان در مرورگر بسته است' : pushState.value === 'unsupported' ? 'این مرورگر اعلان ندارد' : 'روشن کردن اعلان پیام‌ها',
+)
+const pushHint = computed(() =>
+  pushState.value === 'denied'
+    ? 'از تنظیمات مرورگر (آیکون قفل کنار آدرس) اجازهٔ Notifications را برای این سایت روشن کنید.'
+    : pushState.value === 'on'
+      ? 'وقتی مراجعی پیام بدهد، روی همین دستگاه اعلان می‌آید. برای خاموش کردن کلیک کنید.'
+      : 'با روشن کردن، هر پیام جدید مراجع روی این دستگاه اعلان می‌شود؛ حتی وقتی پنل بسته است.',
+)
+async function togglePush() {
+  pushBusy.value = true
+  try {
+    if (pushState.value === 'on') {
+      if (!window.confirm('اعلان پیام‌های چت روی این دستگاه خاموش شود؟')) return
+      pushState.value = await disableStaffPush()
+    } else {
+      pushState.value = await enableStaffPush()
+      if (pushState.value === 'on') toast.ok('اعلان روشن شد؛ پیام‌های جدید مراجعان روی این دستگاه نشان داده می‌شود.')
+      else if (pushState.value === 'denied') toast.error('مرورگر اجازهٔ اعلان نداد. از تنظیمات سایت آن را روشن کنید.')
+    }
+  } catch (err) {
+    toast.error(extractErrorMessage(err))
+  } finally {
+    pushBusy.value = false
+  }
+}
+onMounted(async () => {
+  pushState.value = await staffPushState()
+})
 </script>
 
 <template>
@@ -209,6 +273,18 @@ async function sendPendingPhoto() {
         <span class="crumb">ارتباط</span>
         <h1>چت آنلاین</h1>
       </div>
+      <button
+        type="button"
+        class="push-btn"
+        :class="pushState"
+        data-testid="staff-push-toggle"
+        :disabled="pushBusy || pushState === 'unsupported'"
+        :title="pushHint"
+        @click="togglePush"
+      >
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.7 21a2 2 0 0 1-3.4 0" /></svg>
+        {{ pushLabel }}
+      </button>
       <span class="sub">
         {{ toFaDigits(stats.open_count) }} گفتگوی باز · {{ toFaDigits(stats.unread_messages_count) }} پیام خوانده‌نشده · میانگین پاسخ {{ toFaDigits(stats.avg_reply_minutes) }} دقیقه
       </span>
@@ -288,8 +364,21 @@ async function sendPendingPhoto() {
               >
                 <img :src="messagePhoto(m)!" alt="عکس ارسالی" class="msg-img" />
               </button>
-              <span v-if="m.body">{{ m.body }}</span>
-              <small>{{ m.sender_type === 'staff' ? 'کارشناس · ' : '' }}{{ formatTimeFa(m.created_at) }}</small>
+              <template v-if="editingId === m.id">
+                <textarea v-model="editDraft" class="edit-in" rows="2" data-testid="chat-edit-input" @keydown.enter.exact.prevent="saveEdit(m)" @keydown.esc="editingId = null" />
+                <span class="edit-acts">
+                  <button type="button" class="ea save" :disabled="!editDraft.trim()" data-testid="chat-edit-save" @click="saveEdit(m)">ذخیره</button>
+                  <button type="button" class="ea" @click="editingId = null">انصراف</button>
+                </span>
+              </template>
+              <span v-else-if="m.body">{{ m.body }}</span>
+              <small>
+                {{ m.sender_type === 'staff' ? 'کارشناس · ' : '' }}{{ formatTimeFa(m.created_at) }}<template v-if="m.edited_at"> · ویرایش شد</template>
+              </small>
+              <span v-if="editingId !== m.id" class="msg-acts">
+                <button v-if="m.sender_type === 'staff' && m.body" type="button" class="ma" title="ویرایش برای هر دو طرف" data-testid="chat-msg-edit" @click="startEdit(m)">ویرایش</button>
+                <button type="button" class="ma del" title="حذف برای هر دو طرف" data-testid="chat-msg-delete" @click="deleteMsg(m)">حذف</button>
+              </span>
             </div>
             <span v-if="isClosed" class="closed-note">چت توسط مدیر بسته شد · مراجع نمی‌تواند پیام جدید بفرستد</span>
           </div>
@@ -406,6 +495,18 @@ async function sendPendingPhoto() {
 .b.them { align-self: flex-start; background: #ffffff; border: 1px solid rgb(13 42 33 / 0.07); border-top-right-radius: 4px; }
 .b.us { align-self: flex-end; color: #ffffff; background: linear-gradient(170deg, #1b6e52, #0f4a37); border-top-left-radius: 4px; }
 .b small { font-size: 10.5px; font-weight: 600; opacity: 0.65; }
+.b { position: relative; }
+.msg-acts { display: flex; gap: 4px; opacity: 0; max-height: 0; overflow: hidden; transition: opacity 0.15s; }
+.b:hover .msg-acts, .b:focus-within .msg-acts { opacity: 1; max-height: 40px; }
+@media (hover: none) { .msg-acts { opacity: 1; max-height: 40px; } }
+.ma { border: 0; border-radius: 7px; padding: 2px 8px; font: inherit; font-size: 10.5px; font-weight: 800; cursor: pointer; background: rgb(13 42 33 / 0.07); color: inherit; }
+.b.us .ma { background: rgb(255 255 255 / 0.16); }
+.ma.del { color: #a4321f; }
+.b.us .ma.del { color: #ffd9cf; }
+.edit-in { width: 100%; min-width: 220px; border: 0; border-radius: 9px; padding: 7px 9px; font: inherit; font-size: 13px; line-height: 1.8; color: #0d2a21; resize: vertical; }
+.edit-acts { display: flex; gap: 6px; }
+.ea { border: 0; border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; background: rgb(255 255 255 / 0.2); color: inherit; }
+.ea.save { background: #fff; color: #0f4a37; }
 .msg-img-btn { border: 0; padding: 0; background: transparent; cursor: zoom-in; border-radius: 9px; overflow: hidden; align-self: stretch; }
 .msg-img { display: block; max-width: 220px; width: 100%; border-radius: 9px; }
 .closed-note { align-self: center; font-size: 12px; font-weight: 800; color: #a4321f; padding: 6px 12px; border-radius: 8px; background: rgb(200 65 47 / 0.08); }
@@ -494,4 +595,9 @@ async function sendPendingPhoto() {
   .tabs button { min-height: 40px; }
   .qr { min-height: 36px; padding: 8px 12px; }
 }
+.push-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 13px; border-radius: 12px; border: 1px solid rgb(13 42 33 / 0.14); background: #fff; font: inherit; font-size: 12.5px; font-weight: 800; color: #0f4a37; cursor: pointer; }
+.push-btn.off { background: #c9a25a; border-color: #c9a25a; color: #fff; box-shadow: 0 8px 18px -10px rgb(150 110 40 / 0.8); }
+.push-btn.on { background: rgb(27 110 82 / 0.1); border-color: rgb(27 110 82 / 0.25); }
+.push-btn.denied, .push-btn.unsupported { color: #8a5a12; background: #fff4e5; border-color: rgb(138 90 18 / 0.2); }
+.push-btn:disabled { opacity: 0.7; cursor: default; }
 </style>

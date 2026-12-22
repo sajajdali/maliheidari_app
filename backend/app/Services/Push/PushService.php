@@ -208,6 +208,71 @@ class PushService
         return $this->sendMany([['client_id' => $clientId, 'payload' => $payload, 'category' => $category]]);
     }
 
+    /**
+     * Notify panel staff devices (e.g. «سارا پیام داد»). Expired devices are removed.
+     *
+     * @param  list<int>  $staffIds
+     * @return array{sent:int, failed:int, devices:int}
+     */
+    public function sendToStaff(array $staffIds, string $title, string $body, string $url, string $tag): array
+    {
+        $stats = ['sent' => 0, 'failed' => 0, 'devices' => 0];
+        if ($staffIds === [] || ! $this->isConfigured()) {
+            return $stats;
+        }
+        $subs = \App\Domain\Messaging\Models\StaffPushSubscription::query()->whereIn('staff_id', $staffIds)->get();
+        if ($subs->isEmpty()) {
+            return $stats;
+        }
+        $payload = json_encode([
+            'title' => Str::limit(trim(strip_tags($title)), 80, '…'),
+            'body' => Str::limit(trim(preg_replace('/\s+/u', ' ', strip_tags($body)) ?? ''), 180, '…'),
+            'url' => str_starts_with($url, '/') && ! str_starts_with($url, '//') ? $url : '/',
+            'tag' => $tag,
+            'icon' => '/icons/apple-touch-icon.png',
+            'ts' => now()->getTimestampMs(),
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+        $webPush = $this->makeWebPush();
+        $byEndpoint = [];
+        foreach ($subs as $sub) {
+            $webPush->queueNotification(
+                Subscription::create([
+                    'endpoint' => $sub->endpoint,
+                    'publicKey' => $sub->public_key,
+                    'authToken' => $sub->auth_token,
+                    'contentEncoding' => $sub->content_encoding ?: 'aes128gcm',
+                ]),
+                $payload,
+                ['TTL' => 3600, 'urgency' => 'high', 'topic' => 'chat'],
+            );
+            $byEndpoint[$sub->endpoint] = $sub;
+            $stats['devices']++;
+        }
+        try {
+            foreach ($webPush->flush(100) as $report) {
+                $sub = $byEndpoint[$report->getEndpoint()] ?? null;
+                if (! $sub) {
+                    continue;
+                }
+                if ($report->isSuccess()) {
+                    $stats['sent']++;
+                    $sub->forceFill(['last_success_at' => now(), 'failures' => 0])->save();
+                } elseif ($report->isSubscriptionExpired()) {
+                    $stats['failed']++;
+                    $sub->delete();
+                } else {
+                    $stats['failed']++;
+                    $sub->forceFill(['failures' => (int) $sub->failures + 1])->save();
+                }
+            }
+        } catch (Throwable $e) {
+            Log::warning('push.staff_flush_failed', ['error' => $e->getMessage()]);
+        }
+
+        return $stats;
+    }
+
     /** Unread inbox + unread chat — shown as the app-icon badge. */
     public function unreadCount(int $clientId): int
     {

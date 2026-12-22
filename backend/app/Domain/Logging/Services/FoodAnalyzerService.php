@@ -3,6 +3,7 @@
 namespace App\Domain\Logging\Services;
 
 use App\Domain\Logging\Models\AiRequest;
+use App\Domain\Logging\Models\FoodCatalog;
 use App\Domain\Logging\Models\FoodLog;
 use App\Domain\Logging\Models\FoodLogItem;
 use App\Services\AI\AiManager;
@@ -11,11 +12,17 @@ use Throwable;
 
 class FoodAnalyzerService
 {
+    /** @var \Illuminate\Support\Collection<int, FoodCatalog>|null */
+    private ?\Illuminate\Support\Collection $catalog = null;
+
     public function __construct(
         private readonly AiManager $ai,
     ) {}
 
-    public function analyze(FoodLog $log, int $remainingKcal = 500): FoodLog
+    /**
+     * @param  string  $mode  suggest = AI proposes a fitting amount · eaten = count exactly the amount the client wrote
+     */
+    public function analyze(FoodLog $log, int $remainingKcal = 500, string $mode = 'suggest'): FoodLog
     {
         $log->loadMissing('programMeal', 'photos');
         $client = $this->ai->client('food');
@@ -28,6 +35,7 @@ class FoodAnalyzerService
             $payload = [
                 'title' => $log->title,
                 'raw_input' => $log->raw_input,
+                'mode' => $mode,
                 'image_path' => $log->photos->first()?->image_path,
                 'remaining_kcal' => max(0, $remainingKcal),
                 'meal_name' => $log->programMeal?->name ?? 'وعده',
@@ -53,6 +61,8 @@ class FoodAnalyzerService
             if (empty($result['items'])) {
                 throw new \RuntimeException('food analysis returned no items');
             }
+
+            $result['items'] = $this->normalizeUnits(array_values($result['items']), (string) $log->raw_input);
 
             $log->items()->delete();
             $totalKcal = 0;
@@ -147,5 +157,63 @@ class FoodAnalyzerService
         }
 
         return $log->fresh(['items', 'photos']);
+    }
+
+    /**
+     * The AI sometimes picks unusual household units (rice in «لیوان», bread in «کفگیر»).
+     * When an item matches the clinic food catalog, convert it to the catalog's customary unit
+     * (rice → قاشق غذاخوری, sangak → کف دست) keeping the same grams/calories.
+     * A unit the client typed themselves is never changed.
+     *
+     * @param  array<int, array<string, mixed>>  $items
+     * @return array<int, array<string, mixed>>
+     */
+    public function normalizeUnits(array $items, string $rawInput = ''): array
+    {
+        $catalog = $this->catalog ??= FoodCatalog::query()->where('grams_per_unit', '>', 0)->get(['name', 'default_unit', 'grams_per_unit', 'aliases']);
+        if ($catalog->isEmpty()) {
+            return $items;
+        }
+
+        foreach ($items as &$item) {
+            $name = trim((string) ($item['name'] ?? ''));
+            $unit = trim((string) ($item['unit'] ?? ''));
+            $grams = (float) ($item['grams'] ?? 0);
+            if ($name === '' || $grams <= 0 || $unit === '' || in_array($unit, ['گرم', 'g', 'میلی‌لیتر'], true)) {
+                continue;
+            }
+            if ($rawInput !== '' && mb_strpos($rawInput, $unit) !== false) {
+                continue; // client said this unit explicitly
+            }
+            $match = null;
+            $best = 0;
+            foreach ($catalog as $food) {
+                $names = array_filter(array_merge([(string) $food->name], (array) ($food->aliases ?? [])));
+                foreach ($names as $n) {
+                    $n = trim((string) $n);
+                    // catalog name inside the item name («نان سنگک تازه»), or the item is the catalog's
+                    // leading word(s) («برنج» → «برنج سفید…»; «سیب» must not match «سیب‌زمینی»)
+                    $hit = mb_strpos($name, $n) !== false || str_starts_with($n, $name.' ');
+                    if ($n !== '' && $hit && mb_strlen($n) > $best) {
+                        $match = $food;
+                        $best = mb_strlen($n);
+                    }
+                }
+            }
+            $catUnit = (string) $match?->default_unit;
+            // same unit family («عدد» vs «عدد متوسط»): leave as is
+            if (! $match || $catUnit === $unit || str_starts_with($catUnit, $unit) || str_starts_with($unit, $catUnit)) {
+                continue;
+            }
+            $amount = round(($grams / (float) $match->grams_per_unit) * 2) / 2;
+            if ($amount < 0.5) {
+                continue;
+            }
+            $item['amount'] = $amount;
+            $item['unit'] = (string) $match->default_unit;
+        }
+        unset($item);
+
+        return $items;
     }
 }

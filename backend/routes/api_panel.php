@@ -134,11 +134,19 @@ Route::middleware(['auth:staff'])->group(function () {
     Route::patch('/contact-requests/{contactRequest}', [PanelContactRequestController::class, 'update'])
         ->middleware('staff.perm:clients.view,clients.view.own');
 
+    // this staff member's devices for chat notifications
+    Route::get('/me/push', [\App\Http\Controllers\Panel\PanelStaffPushController::class, 'config']);
+    Route::post('/me/push/subscribe', [\App\Http\Controllers\Panel\PanelStaffPushController::class, 'subscribe']);
+    Route::post('/me/push/unsubscribe', [\App\Http\Controllers\Panel\PanelStaffPushController::class, 'unsubscribe']);
     Route::get('/chat/conversations', [PanelChatController::class, 'index'])
         ->middleware('staff.perm:chat.reply,chat.reply.own');
     Route::get('/chat/conversations/{conversation}', [PanelChatController::class, 'show'])
         ->middleware('staff.perm:chat.reply,chat.reply.own');
     Route::post('/chat/conversations/{conversation}/messages', [PanelChatController::class, 'sendMessage'])
+        ->middleware('staff.perm:chat.reply,chat.reply.own');
+    Route::patch('/chat/messages/{message}', [PanelChatController::class, 'updateMessage'])
+        ->middleware('staff.perm:chat.reply,chat.reply.own');
+    Route::delete('/chat/messages/{message}', [PanelChatController::class, 'destroyMessage'])
         ->middleware('staff.perm:chat.reply,chat.reply.own');
 
     // Auto-rules & Broadcasts

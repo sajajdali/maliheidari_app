@@ -89,7 +89,39 @@ class ClientChatController extends Controller
             // Optional Reverb
         }
 
+        $this->notifyStaff($client, $msg);
+
         return response()->json(['message' => $this->serializeMessage($msg, collect())], 201);
+    }
+
+    /** Push «سارا پیام داد» to staff who can answer this client's chat (after the response is sent). */
+    private function notifyStaff(Client $client, ChatMessage $msg): void
+    {
+        $clientId = $client->id;
+        $msgId = $msg->id;
+        dispatch(function () use ($clientId, $msgId) {
+            $client = Client::find($clientId);
+            $msg = ChatMessage::find($msgId);
+            if (! $client || ! $msg) {
+                return;
+            }
+            $staffIds = \App\Domain\Messaging\Models\StaffPushSubscription::query()->distinct()->pluck('staff_id');
+            $ids = \App\Domain\Staff\Models\Staff::query()->whereIn('id', $staffIds)->where('is_active', true)->get()
+                ->filter(fn ($s) => $s->canAccessClient($client, 'chat.reply'))
+                ->pluck('id')->all();
+            if ($ids === []) {
+                return;
+            }
+            $name = trim((string) ($client->full_name ?: $client->first_name)) ?: 'مراجع';
+            $body = trim((string) $msg->body) !== '' ? (string) $msg->body : '📷 یک عکس فرستاد';
+            app(\App\Services\Push\PushService::class)->sendToStaff(
+                array_map('intval', $ids),
+                "{$name} پیام داد",
+                $body,
+                '/chat?client='.$client->id,
+                'chat-'.$client->id,
+            );
+        })->afterResponse();
     }
 
     private function serializeMessage(ChatMessage $m, $articles): array
@@ -116,6 +148,34 @@ class ClientChatController extends Controller
             ] : null,
             'read_at' => $m->read_at?->toIso8601String(),
             'created_at' => $m->created_at?->toIso8601String(),
+            'edited_at' => $m->edited_at?->toIso8601String(),
         ];
     }
+
+    /** Edit a text message; the change shows on both sides with «ویرایش شد». */
+    public function updateMessage(Request $request, ChatMessage $message): JsonResponse
+    {
+        /** @var Client $client */
+        $client = $request->user();
+        abort_unless($message->conversation?->client_id === $client->id, 404);
+        abort_if($message->sender_type !== 'client', 403, 'فقط پیام‌های خودتان را می‌توانید ویرایش کنید.');
+        $data = $request->validate(['body' => ['required', 'string', 'max:2000']]);
+        $message->update(['body' => trim($data['body']), 'edited_at' => now()]);
+
+        return response()->json(['message' => $this->serializeMessage($message->fresh(), collect())]);
+    }
+
+    /** Delete a message for both sides (kept soft-deleted on the server). */
+    public function destroyMessage(Request $request, ChatMessage $message): JsonResponse
+    {
+        /** @var Client $client */
+        $client = $request->user();
+        abort_unless($message->conversation?->client_id === $client->id, 404);
+        abort_if($message->sender_type !== 'client', 403, 'فقط پیام‌های خودتان را می‌توانید حذف کنید.');
+        $message->forceFill(['deleted_by' => 'client'])->save();
+        $message->delete();
+
+        return response()->json(['ok' => true]);
+    }
 }
+

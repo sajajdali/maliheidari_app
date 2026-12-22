@@ -13,12 +13,12 @@ class ChatMessage extends Model
 
     protected $fillable = [
         'conversation_id', 'sender_type', 'sender_id', 'body',
-        'attachment_path', 'article_id', 'read_at',
+        'attachment_path', 'article_id', 'read_at', 'edited_at', 'deleted_by',
     ];
 
     protected function casts(): array
     {
-        return ['read_at' => 'datetime'];
+        return ['read_at' => 'datetime', 'edited_at' => 'datetime'];
     }
 
     public function conversation(): BelongsTo

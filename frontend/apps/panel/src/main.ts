@@ -12,3 +12,8 @@ app.use(createPinia())
 app.use(router)
 app.use(VueQueryPlugin)
 app.mount('#app')
+
+// keep this device's chat-notification subscription fresh (only when logged in and already allowed)
+import('./api').then(({ getPanelToken }) => {
+  if (getPanelToken()) import('./utils/staffPush').then((m) => m.syncStaffPush())
+})

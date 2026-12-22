@@ -27,7 +27,10 @@ class OpenAiClient implements AiClientInterface
         $userText = "وعده: {$payload['meal_name']}\n"
             ."نام غذا: {$payload['title']}\n"
             .'توضیح: '.($payload['raw_input'] ?? '')."\n"
-            ."کالری باقی‌مانده امروز: {$payload['remaining_kcal']}";
+            ."کالری باقی‌مانده امروز: {$payload['remaining_kcal']}"
+            .(($payload['mode'] ?? 'suggest') === 'eaten'
+                ? "\nحالت: مراجع این غذا را «خورده است». amount و unit هر قلم را دقیقاً از متن مراجع بردار (مثلاً «۵ عدد خرما» → amount=5, unit=عدد) و کالری و درشت‌مغذی همان مقدار را حساب کن؛ مقدار را کم یا زیاد نکن. اگر مقداری ننوشته، یک واحد معمول در نظر بگیر."
+                : "\nحالت: مراجع می‌خواهد بداند «چقدر بخورد». برای هر قلم مقدار مناسب را با توجه به کالری باقی‌مانده پیشنهاد بده.");
 
         $userContent = $this->buildUserContent($userText, $payload['image_path'] ?? null);
 

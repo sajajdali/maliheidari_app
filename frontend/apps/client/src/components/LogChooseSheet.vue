@@ -39,8 +39,8 @@ watch(
   { immediate: true }
 )
 
-function go(path: string) {
-  const query: Record<string, string> = {}
+function go(path: string, extra: Record<string, string> = {}) {
+  const query: Record<string, string> = { ...extra }
   if (activeMealId.value) query.meal = String(activeMealId.value)
   if (props.day) query.day = props.day
   emit('close')
@@ -110,8 +110,24 @@ function go(path: string) {
             </svg>
           </span>
           <span class="opt-body">
-            <span class="opt-t">خودم وارد می‌کنم</span>
+            <span class="opt-t">می‌پرسم چقدر بخورم</span>
             <span class="opt-d">بنویس چه می‌خواهی بخوری؛ می‌گوییم چه چیزهایی دارد و چقدر از آن بخوری.</span>
+          </span>
+          <svg class="arrow-go" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 6l-6 6 6 6" />
+          </svg>
+        </button>
+
+        <button type="button" class="opt opt-man opt-ate up" style="animation-delay: 0.32s" data-testid="choose-eaten" @click="go('/log/manual', { mode: 'eaten' })">
+          <span class="opt-ico ico-ate" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 6h12M8 12h12M8 18h12" />
+              <path d="M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2" />
+            </svg>
+          </span>
+          <span class="opt-body">
+            <span class="opt-t">خوردم؛ با مقدارش می‌نویسم</span>
+            <span class="opt-d">مثلاً «۵ عدد خرما»؛ همان مقدار را حساب و ثبت می‌کنیم.</span>
           </span>
           <svg class="arrow-go" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M15 6l-6 6 6 6" />
@@ -119,7 +135,7 @@ function go(path: string) {
         </button>
       </div>
 
-      <p class="up remain-note" style="animation-delay: 0.34s">
+      <p class="up remain-note" style="animation-delay: 0.4s">
         <b>{{ formatNumber(Math.max(0, remainingKcal)) }}</b> کالری تا سقف امروز جا داری
       </p>
     </section>
@@ -300,6 +316,10 @@ function go(path: string) {
 .ico-ai {
   background: rgb(255 255 255 / 0.14);
   border: 1px solid rgb(255 255 255 / 0.2);
+}
+.ico-ate {
+  background: rgb(201 162 90 / 0.16);
+  color: #8a6420;
 }
 .ico-man {
   background: rgb(27 110 82 / 0.08);

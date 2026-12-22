@@ -41,6 +41,7 @@ class ClientFoodLogController extends Controller
             'items.*.fat_g' => ['nullable', 'numeric', 'min:0'],
             'items.*.fiber_g' => ['nullable', 'numeric', 'min:0'],
             'auto_confirm' => ['nullable', 'boolean'],
+            'mode' => ['nullable', 'in:suggest,eaten'],
         ]);
 
         $programMeal = ProgramMeal::where('id', $data['program_meal_id'])
@@ -136,7 +137,7 @@ class ClientFoodLogController extends Controller
             ->where('status', 'confirmed')
             ->sum('total_kcal');
 
-        $log = $analyzer->analyze($log, max(0, $program->daily_kcal - $existingKcal));
+        $log = $analyzer->analyze($log, max(0, $program->daily_kcal - $existingKcal), $data['mode'] ?? 'suggest');
 
         return response()->json(['log' => $this->serializeLog($log)], 201);
     }

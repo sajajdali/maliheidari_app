@@ -127,6 +127,37 @@ onUnmounted(() => {
   if (pollTimer) window.clearInterval(pollTimer)
   if (pendingPreview.value) URL.revokeObjectURL(pendingPreview.value)
 })
+
+// ---------- edit / delete own messages (both sides see the change) ----------
+const actionsFor = ref<number | null>(null)
+const editingId = ref<number | null>(null)
+const editDraft = ref('')
+function startEdit(m: any) {
+  editingId.value = m.id
+  editDraft.value = String(m.body || '')
+  actionsFor.value = null
+}
+async function saveEdit(m: any) {
+  const body = editDraft.value.trim()
+  if (!body) return
+  try {
+    const { data } = await clientApi.patch(`/chat/messages/${m.id}`, { body })
+    Object.assign(m, data.message)
+    editingId.value = null
+  } catch (err) {
+    toast.error(extractErrorMessage(err))
+  }
+}
+async function deleteMsg(m: any) {
+  if (!window.confirm('این پیام برای هر دو طرف حذف شود؟')) return
+  try {
+    await clientApi.delete(`/chat/messages/${m.id}`)
+    messages.value = messages.value.filter((x: any) => x.id !== m.id)
+    actionsFor.value = null
+  } catch (err) {
+    toast.error(extractErrorMessage(err))
+  }
+}
 </script>
 
 <template>
@@ -192,7 +223,33 @@ onUnmounted(() => {
             >
               <img :src="messagePhoto(m)!" alt="تصویر ارسال‌شده" class="msg-img" />
             </button>
-            <div v-if="m.body" class="bubble">{{ m.body }}</div>
+            <div v-if="editingId === m.id" class="bubble edit-bub">
+              <textarea v-model="editDraft" class="edit-in" rows="2" data-testid="chat-edit-input" />
+              <span class="edit-acts">
+                <button type="button" class="ea save" :disabled="!editDraft.trim()" data-testid="chat-edit-save" @click="saveEdit(m)">ذخیره</button>
+                <button type="button" class="ea" @click="editingId = null">انصراف</button>
+              </span>
+            </div>
+            <button
+              v-else-if="m.body && m.sender_type === 'client'"
+              type="button"
+              class="bubble bub-btn"
+              :aria-expanded="actionsFor === m.id"
+              data-testid="chat-own-bubble"
+              @click="actionsFor = actionsFor === m.id ? null : m.id"
+            >{{ m.body }}</button>
+            <div v-else-if="m.body" class="bubble">{{ m.body }}</div>
+            <span v-if="m.sender_type === 'client' && actionsFor === m.id && editingId !== m.id" class="own-acts">
+              <button v-if="m.body" type="button" class="oa" data-testid="chat-msg-edit" @click="startEdit(m)">ویرایش</button>
+              <button type="button" class="oa del" data-testid="chat-msg-delete" @click="deleteMsg(m)">حذف</button>
+            </span>
+            <button
+              v-else-if="m.sender_type === 'client' && !m.body && messagePhoto(m) && actionsFor !== m.id"
+              type="button"
+              class="oa-more"
+              aria-label="گزینه‌های عکس"
+              @click="actionsFor = m.id"
+            >⋯</button>
             <router-link v-if="m.article" :to="`/blog/${m.article.slug}`" class="art-embed">
               <img :src="m.article.cover_url || '/assets/2868d8d23f989ae00bfdeaca8e32cc49.jpg'" alt="" class="art-e-img" />
               <span class="art-e-txt">
@@ -202,10 +259,10 @@ onUnmounted(() => {
             </router-link>
             <span class="meta">
               <template v-if="m.sender_type === 'client'">
-                <span dir="ltr">{{ formatTimeFa(m.created_at) }}</span> · {{ m.read_at ? 'خوانده شد' : 'ارسال شد' }}
+                <span dir="ltr">{{ formatTimeFa(m.created_at) }}</span> · {{ m.read_at ? 'خوانده شد' : 'ارسال شد' }}<template v-if="m.edited_at"> · ویرایش شد</template>
               </template>
               <template v-else>
-                کلینیک · <span dir="ltr">{{ formatTimeFa(m.created_at) }}</span>
+                کلینیک · <span dir="ltr">{{ formatTimeFa(m.created_at) }}</span><template v-if="m.edited_at"> · ویرایش شد</template>
               </template>
             </span>
           </div>
@@ -412,4 +469,14 @@ onUnmounted(() => {
 .c-btn.send:disabled { opacity: 0.45; cursor: not-allowed; }
 @keyframes msgIn { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgb(46 184 128 / 0.55); } 100% { box-shadow: 0 0 0 8px rgb(46 184 128 / 0); } }
+.bub-btn { border: 0; font: inherit; text-align: inherit; cursor: pointer; }
+.own-acts { display: flex; gap: 6px; margin-top: 4px; animation: up 0.2s ease both; }
+.oa { border: 1px solid rgb(13 42 33 / 0.12); background: #fff; border-radius: 10px; padding: 5px 12px; font: inherit; font-size: 12px; font-weight: 800; color: #1b6e52; cursor: pointer; }
+.oa.del { color: #a4321f; border-color: rgb(196 65 47 / 0.25); }
+.oa-more { border: 0; background: rgb(13 42 33 / 0.06); border-radius: 9px; padding: 0 10px; font-size: 16px; line-height: 24px; cursor: pointer; color: #4f5d56; margin-top: 3px; }
+.edit-bub { display: flex; flex-direction: column; gap: 6px; min-width: 220px; }
+.edit-in { width: 100%; border: 0; border-radius: 10px; padding: 8px 10px; font: inherit; font-size: 16px; line-height: 1.7; color: #0d2a21; resize: none; }
+.edit-acts { display: flex; gap: 6px; }
+.ea { border: 0; border-radius: 9px; padding: 5px 12px; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; background: rgb(255 255 255 / 0.22); color: inherit; }
+.ea.save { background: #fff; color: #0f4a37; }
 </style>

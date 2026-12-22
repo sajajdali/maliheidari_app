@@ -69,6 +69,8 @@ Route::middleware(['auth:client', 'client.last_seen'])->group(function () {
 
         Route::get('/chat', [ClientChatController::class, 'show']);
         Route::post('/chat/messages', [ClientChatController::class, 'storeMessage']);
+        Route::patch('/chat/messages/{message}', [ClientChatController::class, 'updateMessage']);
+        Route::delete('/chat/messages/{message}', [ClientChatController::class, 'destroyMessage']);
 
         Route::get('/articles', [ClientArticleController::class, 'index']);
         Route::get('/articles/{slug}', [ClientArticleController::class, 'show']);

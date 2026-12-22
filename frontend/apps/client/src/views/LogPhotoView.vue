@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import QtyStepper from '../components/QtyStepper.vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import { extractErrorMessage } from '@heidari/api'
@@ -451,12 +452,6 @@ async function doRunAnalysis(hintText: string, isFixed: boolean) {
   }
 }
 
-function adjustQty(idx: number, delta: number) {
-  const it = items.value[idx]
-  if (!it) return
-  it.qty = Math.max(0, Math.round((it.qty + delta) * 2) / 2)
-}
-
 const totalKcal = computed(() => items.value.reduce((s, it) => s + Math.round(it.kcal_per_unit * it.qty), 0))
 const leftAfter = computed(() => remainingBefore.value - totalKcal.value)
 
@@ -690,15 +685,7 @@ watch(phase, () => window.scrollTo({ top: 0, behavior: 'smooth' }))
                   </span>
                   <span class="r-seen">در عکس حدود {{ toFaDigits(it.seen_qty) }} {{ it.unit }} دیدیم · الان: {{ toFaDigits(it.qty) }} {{ it.unit }}</span>
                 </div>
-                <div class="step" :aria-label="`مقدار ${it.name}`">
-                  <button type="button" aria-label="بیشتر" @click="adjustQty(idx, 0.5)">
-                    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
-                  </button>
-                  <output>{{ toFaDigits(it.qty) }}</output>
-                  <button type="button" aria-label="کمتر" @click="adjustQty(idx, -0.5)">
-                    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M5 12h14" /></svg>
-                  </button>
-                </div>
+                <QtyStepper v-model="it.qty" :min="0" :label="`مقدار ${it.name}`" />
               </div>
             </section>
 

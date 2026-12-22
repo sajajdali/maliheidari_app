@@ -1,0 +1,14 @@
+{
+  "name": "پنل مدیریت Heidari Diet",
+  "short_name": "پنل حیدری",
+  "start_url": "/chat",
+  "scope": "/",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "fa",
+  "background_color": "#0f3b2e",
+  "theme_color": "#0f3b2e",
+  "icons": [
+    { "src": "/icons/apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}

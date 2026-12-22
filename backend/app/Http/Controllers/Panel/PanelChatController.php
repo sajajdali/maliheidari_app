@@ -204,6 +204,33 @@ class PanelChatController extends Controller
             ] : null,
             'read_at' => $m->read_at?->toIso8601String(),
             'created_at' => $m->created_at?->toIso8601String(),
+            'edited_at' => $m->edited_at?->toIso8601String(),
         ];
     }
+
+    /** Edit a text message; the change shows on both sides with «ویرایش شد». */
+    public function updateMessage(Request $request, ChatMessage $message): JsonResponse
+    {
+        /** @var Staff $staff */
+        $staff = $request->user();
+        abort_unless($staff->canAccessClient($message->conversation->client, 'chat.reply'), 403);
+        abort_if($message->sender_type !== 'staff', 403, 'فقط پیام‌های خودتان را می‌توانید ویرایش کنید.');
+        $data = $request->validate(['body' => ['required', 'string', 'max:2000']]);
+        $message->update(['body' => trim($data['body']), 'edited_at' => now()]);
+
+        return response()->json(['message' => $this->serializeMessage($message->fresh(), collect())]);
+    }
+
+    /** Delete a message for both sides (kept soft-deleted on the server). */
+    public function destroyMessage(Request $request, ChatMessage $message): JsonResponse
+    {
+        /** @var Staff $staff */
+        $staff = $request->user();
+        abort_unless($staff->canAccessClient($message->conversation->client, 'chat.reply'), 403);
+        $message->forceFill(['deleted_by' => 'staff'])->save();
+        $message->delete();
+
+        return response()->json(['ok' => true]);
+    }
 }
+
