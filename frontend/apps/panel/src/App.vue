@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router'
-import { ToastHost } from '@heidari/ui'
+import { AppUpdateBanner, ToastHost } from '@heidari/ui'
+import { APP_BUILD } from './version'
 import PanelShell from './components/PanelShell.vue'
 import { usePanelAuthStore } from './stores/auth'
 import { usePanelToastStore } from './stores/toast'
@@ -25,4 +26,5 @@ registerPanelApiHooks({
     <router-view />
   </PanelShell>
   <ToastHost :items="toast.items" @dismiss="toast.dismiss" />
+  <AppUpdateBanner :build="APP_BUILD" />
 </template>

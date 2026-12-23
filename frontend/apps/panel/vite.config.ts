@@ -1,8 +1,9 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import { appVersionPlugin } from '../../build/appVersion'
 
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [vue(), appVersionPlugin()],
   server: {
     host: '0.0.0.0',
     port: 5174,

@@ -1,10 +1,12 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import { appVersionPlugin } from '../../build/appVersion'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
   plugins: [
     vue(),
+    appVersionPlugin(),
     VitePWA({
       registerType: 'autoUpdate',
       // Custom SW (precache + Web Push notifications). Built to /sw-leaf7.js — same URL as before,

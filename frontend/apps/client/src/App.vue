@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ToastHost } from '@heidari/ui'
+import { AppUpdateBanner, ToastHost } from '@heidari/ui'
+import { APP_BUILD } from './version'
 import { useToastStore } from './stores/toast'
 import AppLoader from './components/AppLoader.vue'
 
@@ -13,5 +14,6 @@ const toast = useToastStore()
     </div>
     <ToastHost :items="toast.items" @dismiss="toast.dismiss" />
     <AppLoader />
+    <AppUpdateBanner :build="APP_BUILD" :bottom="104" />
   </div>
 </template>

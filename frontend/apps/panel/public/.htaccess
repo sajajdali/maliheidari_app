@@ -10,7 +10,7 @@
 </IfModule>
 
 <IfModule mod_headers.c>
-  <FilesMatch "^(index\.html|panel-sw\.js|manifest\.webmanifest)$">
+  <FilesMatch "^(version\.json|index\.html|panel-sw\.js|manifest\.webmanifest)$">
     Header set Cache-Control "no-cache, no-store, must-revalidate"
     Header set Pragma "no-cache"
   </FilesMatch>

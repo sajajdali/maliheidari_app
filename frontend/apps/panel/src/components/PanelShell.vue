@@ -196,6 +196,7 @@ async function logout() {
   await auth.logout()
   router.replace('/login')
 }
+import { APP_VERSION } from '../version'
 </script>
 
 <template>
@@ -261,6 +262,7 @@ async function logout() {
           </svg>
         </button>
       </div>
+      <span class="ver" dir="ltr" data-testid="panel-version">v{{ APP_VERSION }}</span>
     </aside>
 
     <div class="stage">
@@ -689,4 +691,5 @@ async function logout() {
     animation: none !important;
   }
 }
+.ver { display: block; text-align: center; font-size: 10px; font-weight: 600; letter-spacing: 0.04em; color: rgb(255 255 255 / 0.32); padding: 6px 0 2px; }
 </style>

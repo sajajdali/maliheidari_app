@@ -125,6 +125,7 @@ function logout() {
   router.replace('/')
 }
 const { show: openGuide } = useWelcomeGuide()
+import { APP_VERSION } from '../version'
 </script>
 
 <template>
@@ -297,6 +298,7 @@ const { show: openGuide } = useWelcomeGuide()
             خروج از حساب
           </button>
         </section>
+        <p class="app-ver" data-testid="app-version">Heidari Diet · نسخهٔ <span dir="ltr">{{ toFaDigits(APP_VERSION) }}</span></p>
       </div>
 
       <ClientTabBar />
@@ -361,6 +363,7 @@ const { show: openGuide } = useWelcomeGuide()
 .row-link { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 4px; font-size: 14px; font-weight: 700; color: #0d2a21; border: 0; border-bottom: 1px solid rgb(13 42 33 / 0.06); background: transparent; cursor: pointer; text-decoration: none; font-family: Vazirmatn, sans-serif; width: 100%; text-align: right; }
 .row-link:last-child { border-bottom: 0; }
 .logout-row { color: #a4321f; }
+.app-ver { margin: 4px 0 0; text-align: center; font-size: 10.5px; font-weight: 600; color: rgb(13 42 33 / 0.38); letter-spacing: 0.02em; }
 .nopkg-card { display: flex; flex-direction: column; gap: 12px; background: linear-gradient(150deg, #14553f, #0b3a2b); color: #fff; }
 .nopkg-card h2 { margin: 0; font-size: 16px; font-weight: 900; }
 .nopkg-card p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.9; opacity: 0.85; }
