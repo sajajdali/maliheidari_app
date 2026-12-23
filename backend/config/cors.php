@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'paths' => ['api/*', 'client/*', 'panel/*', 'sanctum/csrf-cookie', 'media/*'],
+    'paths' => ['api/*', 'client/*', 'panel/*', 'broadcasting/*', 'sanctum/csrf-cookie', 'media/*'],
 
     'allowed_methods' => ['*'],
 

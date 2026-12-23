@@ -24,6 +24,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->group(base_path('routes/api_panel.php'));
         },
     )
+    ->withBroadcasting(
+        __DIR__.'/../routes/channels.php',
+        ['middleware' => ['api', 'auth:client,staff']],
+    )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'client.active_sub' => EnsureActiveSubscription::class,

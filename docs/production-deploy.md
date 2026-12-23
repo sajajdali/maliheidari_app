@@ -59,6 +59,10 @@ Proxy `/client/v1`, `/panel/v1`, `/media` from SPA hosts to the API host if you 
 
 `deploy.sh` restarts **only** `php-fpm-83` — never MySQL or nginx globally.
 
+## Realtime chat (Reverb)
+
+See [realtime-chat-reverb.md](./realtime-chat-reverb.md) for Echo wiring and the **Sajjad-approval** server steps (Reverb process + nginx `/app` WSS proxy + `REVERB_*` / `VITE_REVERB_*`). Until those are live, chat keeps working via HTTP poll fallback.
+
 ## 4) Auto-update on push (webhook)
 
 On server:
